@@ -120,6 +120,29 @@ final class SpeechModelCapabilityRegistryTests: XCTestCase {
         XCTAssertEqual(current.voices?.count, 13)
     }
 
+    /// Google Gemini TTS models on OpenRouter only accept `wav` and `pcm` (not `mp3`).
+    func testOpenRouterGeminiTTSModelsRestrictResponseFormatsToWAVAndPCM() {
+        for modelID in [
+            "google/gemini-3.1-flash-tts-preview",
+            "google/gemini-3.8-flash-tts",
+            "google/gemini-3.8-flash-lite-tts",
+            "google/gemini-2.5-flash-tts",
+            "google/gemini-2.5-pro-tts"
+        ] {
+            let caps = SpeechModelCapabilityRegistry.synthesisCapabilities(
+                provider: .openRouter,
+                modelID: modelID
+            )
+            XCTAssertEqual(caps.responseFormats, ["wav", "pcm"], "Unexpected formats for \(modelID)")
+        }
+
+        let eleven = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .openRouter,
+            modelID: "elevenlabs/eleven-v4"
+        )
+        XCTAssertTrue(eleven.responseFormats.contains("mp3"))
+    }
+
     /// v3 rejects `speed` and only accepts three discrete stability values.
     func testElevenLabsV3RejectsSpeedAndQuantizesStability() {
         let v3 = SpeechModelCapabilityRegistry.synthesisCapabilities(

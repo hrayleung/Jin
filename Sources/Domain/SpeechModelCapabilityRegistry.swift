@@ -172,15 +172,7 @@ enum SpeechModelCapabilityRegistry {
         case .openai:
             return openAISynthesisCapabilities(model: model)
         case .openRouter:
-            return SpeechSynthesisCapabilities(
-                voices: nil,
-                responseFormats: openRouterResponseFormats,
-                supportsInstructions: false,
-                supportsSpeed: false,
-                stabilityValues: nil,
-                maxInputCharacters: 4096,
-                streaming: nil
-            )
+            return openRouterSynthesisCapabilities(model: model)
         case .groq:
             return groqSynthesisCapabilities(model: model)
         case .mistral:
@@ -198,6 +190,34 @@ enum SpeechModelCapabilityRegistry {
         case .xiaomiMiMo:
             return miMoSynthesisCapabilities(model: model)
         }
+    }
+
+    /// Google Gemini TTS models on OpenRouter only accept `pcm` or `wav` (MP3 returns HTTP 400).
+    /// Verified against `GET /api/v1/audio/speech/models/{slug}`.
+    private static let openRouterGeminiTTSModelIDs: Set<String> = [
+        "google/gemini-3.1-flash-tts-preview",
+        "google/gemini-3.8-flash-tts",
+        "google/gemini-3.8-flash-lite-tts",
+        "google/gemini-2.5-flash-tts",
+        "google/gemini-2.5-pro-tts"
+    ]
+
+    private static let openRouterGeminiResponseFormats = ["wav", "pcm"]
+
+    private static func openRouterSynthesisCapabilities(model: String) -> SpeechSynthesisCapabilities {
+        let responseFormats = openRouterGeminiTTSModelIDs.contains(model)
+            ? openRouterGeminiResponseFormats
+            : openRouterResponseFormats
+
+        return SpeechSynthesisCapabilities(
+            voices: nil,
+            responseFormats: responseFormats,
+            supportsInstructions: false,
+            supportsSpeed: false,
+            stabilityValues: nil,
+            maxInputCharacters: 4096,
+            streaming: nil
+        )
     }
 
     private static func openAISynthesisCapabilities(model: String) -> SpeechSynthesisCapabilities {

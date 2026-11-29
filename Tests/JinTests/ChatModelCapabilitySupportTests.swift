@@ -172,7 +172,7 @@ final class ChatModelCapabilitySupportTests: XCTestCase {
         XCTAssertEqual(ChatModelCapabilitySupport.pdfProcessingBadgeText(mode: .deepSeekOCR), "DS")
         XCTAssertEqual(
             ChatModelCapabilitySupport.pdfProcessingBadgeText(mode: .openRouterOCR),
-            "GLM"
+            "Nem"
         )
         XCTAssertEqual(
             ChatModelCapabilitySupport.pdfProcessingBadgeText(

@@ -161,6 +161,23 @@ final class SpeechPluginConfigFactoryTests: XCTestCase {
         XCTAssertEqual(miMo.voice, "mimo_default")
     }
 
+    /// Gemini TTS models on OpenRouter reject MP3; stored MP3 resolves to WAV.
+    func testOpenRouterGeminiTTSClampsMP3ToWAV() throws {
+        defaults.set(TextToSpeechProvider.openRouter.rawValue, forKey: AppPreferenceKeys.ttsProvider)
+        defaults.set("test-key", forKey: AppPreferenceKeys.ttsOpenRouterAPIKey)
+        defaults.set("google/gemini-3.8-flash-lite-tts", forKey: AppPreferenceKeys.ttsOpenRouterModel)
+        defaults.set("mp3", forKey: AppPreferenceKeys.ttsOpenRouterResponseFormat)
+        defaults.set("Zephyr", forKey: AppPreferenceKeys.ttsOpenRouterVoice)
+
+        let config = try SpeechPluginConfigFactory.textToSpeechConfig(defaults: defaults)
+        guard case .openRouter(let openRouter) = config else {
+            return XCTFail("Expected OpenRouter config, got \(config)")
+        }
+
+        XCTAssertEqual(openRouter.model, "google/gemini-3.8-flash-lite-tts")
+        XCTAssertEqual(openRouter.responseFormat, "wav")
+    }
+
     /// `gpt-transcribe` takes `languages[]`, not the singular `language`.
     func testSpeechToTextConfigCarriesGPTTranscribeCapabilities() throws {
         defaults.set(SpeechToTextProvider.openai.rawValue, forKey: AppPreferenceKeys.sttProvider)

@@ -11,6 +11,12 @@ enum OpenRouterOCRModelCatalog {
 
     static let entries: [Entry] = [
         Entry(
+            id: "nvidia/nemotron-3.5-super-vl:free",
+            name: "Nemotron 3.5 Super VL (free)",
+            detail: "NVIDIA free multimodal document and vision model.",
+            composerBadge: "Nem"
+        ),
+        Entry(
             id: "z-ai/glm-4.6v",
             name: "GLM 4.6V",
             detail: "Z.ai document and mixed-media vision model.",
@@ -37,9 +43,10 @@ enum OpenRouterOCRModelCatalog {
     ]
 
     /// Retired OpenRouter OCR model IDs mapped to their live replacements.
+    /// Free models map to a verified `$0` free replacement to avoid unexpected charges.
     private static let legacyModelIDMap: [String: String] = [
-        "baidu/qianfan-ocr-fast:free": "z-ai/glm-4.6v",
-        "baidu/qianfan-ocr-fast": "z-ai/glm-4.6v",
+        "baidu/qianfan-ocr-fast:free": "nvidia/nemotron-3.5-super-vl:free",
+        "baidu/qianfan-ocr-fast": "nvidia/nemotron-3.5-super-vl:free",
         "mistralai/pixtral-large-2411": "mistralai/pixtral-large-2502"
     ]
 

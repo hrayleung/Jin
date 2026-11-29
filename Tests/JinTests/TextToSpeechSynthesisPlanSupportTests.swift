@@ -177,7 +177,7 @@ final class TextToSpeechSynthesisPlanSupportTests: XCTestCase {
             text: "hello",
             provider: .openRouter,
             model: "google/gemini-3.1-flash-tts-preview",
-            responseFormat: "mp3",
+            responseFormat: "wav",
             streamingEnabled: true
         )
         XCTAssertNil(openRouterPlan.streaming)

@@ -70,7 +70,7 @@ final class OpenRouterProviderSupportTests: XCTestCase {
         XCTAssertNil(OpenRouterOCRModelCatalog.entry(for: "  "))
         XCTAssertEqual(
             OpenRouterOCRModelCatalog.entry(for: " baidu/qianfan-ocr-fast:free ")?.id,
-            "z-ai/glm-4.6v"
+            "nvidia/nemotron-3.5-super-vl:free"
         )
         XCTAssertEqual(
             OpenRouterOCRModelCatalog.entry(for: "mistralai/pixtral-large-2411")?.id,
@@ -82,7 +82,7 @@ final class OpenRouterProviderSupportTests: XCTestCase {
         )
         XCTAssertEqual(
             OpenRouterOCRModelCatalog.resolvedEntry(for: nil).composerBadge,
-            "GLM"
+            "Nem"
         )
         XCTAssertEqual(
             OpenRouterOCRModelCatalog.resolvedEntry(for: "z-ai/glm-4.6v").composerBadge,
