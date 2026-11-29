@@ -20,7 +20,7 @@ enum SpeechProviderModelCatalog {
     static let defaultOpenRouterTextToSpeechModelID = "google/gemini-3.1-flash-tts-preview"
     static let defaultGroqTextToSpeechModelID = "canopylabs/orpheus-v1-english"
     static let defaultMistralTextToSpeechModelID = "voxtral-mini-tts-2603"
-    static let defaultElevenLabsTextToSpeechModelID = "eleven_v3"
+    static let defaultElevenLabsTextToSpeechModelID = "eleven_v4"
 
     static let defaultOpenAISpeechToTextModelID = "gpt-transcribe"
     static let defaultOpenRouterSpeechToTextModelID = "openai/gpt-transcribe"
@@ -28,7 +28,7 @@ enum SpeechProviderModelCatalog {
     /// Mistral's batch transcription model. `voxtral-mini-transcribe-2602` is OpenRouter's
     /// canonical slug for the same model and is not a valid ID on api.mistral.ai.
     static let defaultMistralSpeechToTextModelID = "voxtral-mini-2602"
-    static let defaultElevenLabsSpeechToTextModelID = "scribe_v2"
+    static let defaultElevenLabsSpeechToTextModelID = "scribe_v3"
 
     static func defaultTextToSpeechModelID(for provider: TextToSpeechProvider) -> String {
         switch provider {
@@ -86,6 +86,10 @@ enum SpeechProviderModelCatalog {
         .mistral: [
             // OpenRouter's slug for the same model; api.mistral.ai rejects it.
             "voxtral-mini-transcribe-2602": defaultMistralSpeechToTextModelID
+        ],
+        .openRouter: [
+            "x-ai/grok-stt-1.0": "x-ai/grok-stt-2.0",
+            "qwen/qwen3-asr-flash-2026-02-10": "qwen/qwen3-asr-1.7b"
         ]
     ]
 
@@ -188,19 +192,32 @@ enum SpeechProviderModelCatalog {
         case .openRouter:
             return [
                 SpeechProviderModelChoice(id: defaultOpenRouterTextToSpeechModelID, name: "Google Gemini 3.1 Flash TTS Preview"),
+                SpeechProviderModelChoice(id: "google/gemini-3.8-flash-tts", name: "Google Gemini 3.8 Flash TTS"),
+                SpeechProviderModelChoice(id: "google/gemini-3.8-flash-lite-tts", name: "Google Gemini 3.8 Flash Lite TTS"),
+                SpeechProviderModelChoice(id: "elevenlabs/eleven-v4", name: "ElevenLabs Eleven v4"),
+                SpeechProviderModelChoice(id: "elevenlabs/eleven-v4-turbo", name: "ElevenLabs Eleven v4 Turbo"),
                 SpeechProviderModelChoice(id: "elevenlabs/eleven-v3", name: "ElevenLabs Eleven v3"),
+                SpeechProviderModelChoice(id: "elevenlabs/eleven-v3-conversational", name: "ElevenLabs Eleven v3 Conversational"),
                 SpeechProviderModelChoice(id: "elevenlabs/eleven-flash-v2.5", name: "ElevenLabs Eleven Flash v2.5"),
                 SpeechProviderModelChoice(id: "elevenlabs/eleven-turbo-v2.5", name: "ElevenLabs Eleven Turbo v2.5"),
                 SpeechProviderModelChoice(id: "elevenlabs/eleven-multilingual-v2", name: "ElevenLabs Eleven Multilingual v2"),
+                SpeechProviderModelChoice(id: "microsoft/mai-voice-2.1", name: "Microsoft MAI-Voice-2.1"),
+                SpeechProviderModelChoice(id: "microsoft/mai-voice-2.1-flash", name: "Microsoft MAI-Voice-2.1-Flash"),
                 SpeechProviderModelChoice(id: "microsoft/mai-voice-2", name: "Microsoft MAI-Voice-2"),
                 SpeechProviderModelChoice(id: "microsoft/mai-voice-2-flash", name: "Microsoft MAI-Voice-2 Flash"),
+                SpeechProviderModelChoice(id: "mistralai/voxtral-mini-tts-3-0", name: "Mistral Voxtral TTS 3"),
                 SpeechProviderModelChoice(id: "mistralai/voxtral-mini-tts-2603", name: "Mistral Voxtral Mini TTS"),
+                SpeechProviderModelChoice(id: "bytedance-seed/seed-tts-3-0", name: "ByteDance Seed-TTS 3.0"),
+                SpeechProviderModelChoice(id: "deepgram/flux-tts", name: "Deepgram Flux TTS"),
                 SpeechProviderModelChoice(id: "deepgram/aura-2", name: "Deepgram Aura-2"),
                 SpeechProviderModelChoice(id: "minimax/speech-2.8-hd", name: "MiniMax Speech 2.8 HD"),
                 SpeechProviderModelChoice(id: "minimax/speech-2.8-turbo", name: "MiniMax Speech 2.8 Turbo"),
                 SpeechProviderModelChoice(id: "x-ai/grok-voice-tts-1.0", name: "Grok Voice TTS 1.0"),
+                SpeechProviderModelChoice(id: "fish-audio/drama-3", name: "Fish Audio Drama 3"),
                 SpeechProviderModelChoice(id: "fish-audio/s2.1-pro", name: "Fish Audio S2.1 Pro"),
+                SpeechProviderModelChoice(id: "qwen/qwen-audio-3.0-tts-plus", name: "Qwen Audio 3.0 TTS Plus"),
                 SpeechProviderModelChoice(id: "qwen/qwen-audio-3.0-tts-flash", name: "Qwen Audio 3.0 TTS Flash"),
+                SpeechProviderModelChoice(id: "qwen/qwen3-tts-1.7b", name: "Qwen3 TTS 1.7B"),
                 SpeechProviderModelChoice(id: "hexgrad/kokoro-82m", name: "Kokoro 82M")
             ]
         case .groq:
@@ -221,7 +238,10 @@ enum SpeechProviderModelCatalog {
             ]
         case .elevenlabs:
             return [
-                SpeechProviderModelChoice(id: defaultElevenLabsTextToSpeechModelID, name: "Eleven v3"),
+                SpeechProviderModelChoice(id: defaultElevenLabsTextToSpeechModelID, name: "Eleven v4"),
+                SpeechProviderModelChoice(id: "eleven_v4_turbo", name: "Eleven v4 Turbo"),
+                SpeechProviderModelChoice(id: "eleven_v3", name: "Eleven v3"),
+                SpeechProviderModelChoice(id: "eleven_v3_conversational", name: "Eleven v3 Conversational"),
                 SpeechProviderModelChoice(id: "eleven_multilingual_v2", name: "Eleven Multilingual v2"),
                 SpeechProviderModelChoice(id: "eleven_flash_v2_5", name: "Eleven Flash v2.5"),
                 SpeechProviderModelChoice(id: "eleven_flash_v2", name: "Eleven Flash v2"),
@@ -246,16 +266,25 @@ enum SpeechProviderModelCatalog {
             return [
                 SpeechProviderModelChoice(id: defaultOpenRouterSpeechToTextModelID, name: "OpenAI GPT Transcribe"),
                 SpeechProviderModelChoice(id: "elevenlabs/scribe-v2", name: "ElevenLabs Scribe v2"),
+                SpeechProviderModelChoice(id: "elevenlabs/scribe-v2-medical", name: "ElevenLabs Scribe v2 Medical"),
                 SpeechProviderModelChoice(id: "openai/whisper-large-v3-turbo", name: "OpenAI Whisper Large v3 Turbo"),
                 SpeechProviderModelChoice(id: "openai/whisper-large-v3", name: "OpenAI Whisper Large v3"),
-                SpeechProviderModelChoice(id: "x-ai/grok-stt-1.0", name: "Grok STT 1.0"),
+                SpeechProviderModelChoice(id: "x-ai/grok-stt-2.0", name: "Grok STT 2.0"),
                 SpeechProviderModelChoice(id: "deepgram/nova-3", name: "Deepgram Nova-3"),
+                SpeechProviderModelChoice(id: "microsoft/mai-transcribe-2", name: "Microsoft MAI-Transcribe 2"),
                 SpeechProviderModelChoice(id: "microsoft/mai-transcribe-1.5", name: "Microsoft MAI-Transcribe 1.5"),
+                SpeechProviderModelChoice(id: "mistralai/voxtral-small-transcribe-3-0", name: "Mistral Voxtral Small Transcribe 3"),
+                SpeechProviderModelChoice(id: "mistralai/voxtral-mini-transcribe-3-0", name: "Mistral Voxtral Mini Transcribe 3"),
                 SpeechProviderModelChoice(id: "mistralai/voxtral-mini-transcribe", name: "Mistral Voxtral Mini Transcribe"),
-                SpeechProviderModelChoice(id: "qwen/qwen3-asr-flash-2026-02-10", name: "Qwen3 ASR Flash"),
+                SpeechProviderModelChoice(id: "google/gemini-3.5-transcribe", name: "Google Gemini 3.5 Transcribe"),
+                SpeechProviderModelChoice(id: "google/chirp-3", name: "Google Chirp 3"),
+                SpeechProviderModelChoice(id: "nvidia/nemotron-3.5-transcribe", name: "NVIDIA Nemotron 3.5 Transcribe"),
                 SpeechProviderModelChoice(id: "nvidia/parakeet-tdt-0.6b-v3", name: "NVIDIA Parakeet TDT 0.6B v3"),
-                SpeechProviderModelChoice(id: "meta/muse-voice-transcribe-1.0", name: "Meta Muse Voice Transcribe 1.0"),
-                SpeechProviderModelChoice(id: "google/chirp-3", name: "Google Chirp 3")
+                SpeechProviderModelChoice(id: "assemblyai/universal-3-6-pro", name: "AssemblyAI Universal-3.6 Pro"),
+                SpeechProviderModelChoice(id: "fish-audio/transcribe-1-pro", name: "Fish Audio Transcribe 1 Pro"),
+                SpeechProviderModelChoice(id: "qwen/qwen3-asr-1.7b", name: "Qwen3 ASR 1.7B"),
+                SpeechProviderModelChoice(id: "qwen/qwen3-asr-0.6b", name: "Qwen3 ASR 0.6B"),
+                SpeechProviderModelChoice(id: "meta/muse-voice-transcribe-1.0", name: "Meta Muse Voice Transcribe 1.0")
             ]
         case .groq:
             return [
@@ -272,7 +301,9 @@ enum SpeechProviderModelCatalog {
             ]
         case .elevenlabs:
             return [
-                SpeechProviderModelChoice(id: defaultElevenLabsSpeechToTextModelID, name: "Scribe v2")
+                SpeechProviderModelChoice(id: defaultElevenLabsSpeechToTextModelID, name: "Scribe v3"),
+                SpeechProviderModelChoice(id: "scribe_v2", name: "Scribe v2"),
+                SpeechProviderModelChoice(id: "scribe_v2_medical", name: "Scribe v2 Medical")
             ]
         }
     }
@@ -341,6 +372,8 @@ enum SpeechProviderModelCatalog {
     }
 
     private static func matchesElevenLabsSpeechToTextModelID(_ modelID: String) -> Bool {
-        modelID.hasPrefix("scribe_") && !modelID.contains("realtime")
+        modelID.hasPrefix("scribe_")
+            && !modelID.contains("realtime")
+            && !modelID.contains("_live")
     }
 }

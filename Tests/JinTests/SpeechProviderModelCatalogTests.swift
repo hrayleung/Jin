@@ -213,16 +213,25 @@ final class SpeechProviderModelCatalogTests: XCTestCase {
             [
                 "openai/gpt-transcribe",
                 "elevenlabs/scribe-v2",
+                "elevenlabs/scribe-v2-medical",
                 "openai/whisper-large-v3-turbo",
                 "openai/whisper-large-v3",
-                "x-ai/grok-stt-1.0",
+                "x-ai/grok-stt-2.0",
                 "deepgram/nova-3",
+                "microsoft/mai-transcribe-2",
                 "microsoft/mai-transcribe-1.5",
+                "mistralai/voxtral-small-transcribe-3-0",
+                "mistralai/voxtral-mini-transcribe-3-0",
                 "mistralai/voxtral-mini-transcribe",
-                "qwen/qwen3-asr-flash-2026-02-10",
+                "google/gemini-3.5-transcribe",
+                "google/chirp-3",
+                "nvidia/nemotron-3.5-transcribe",
                 "nvidia/parakeet-tdt-0.6b-v3",
-                "meta/muse-voice-transcribe-1.0",
-                "google/chirp-3"
+                "assemblyai/universal-3-6-pro",
+                "fish-audio/transcribe-1-pro",
+                "qwen/qwen3-asr-1.7b",
+                "qwen/qwen3-asr-0.6b",
+                "meta/muse-voice-transcribe-1.0"
             ]
         )
         XCTAssertEqual(
@@ -238,10 +247,34 @@ final class SpeechProviderModelCatalogTests: XCTestCase {
                 "voxtral-mini-latest"
             ]
         )
-        // The convert endpoint's `model_id` enum is scribe_v2 only.
         XCTAssertEqual(
             SpeechProviderModelCatalog.defaultSpeechToTextChoices(for: .elevenlabs).map(\.id),
-            ["scribe_v2"]
+            ["scribe_v3", "scribe_v2", "scribe_v2_medical"]
+        )
+    }
+
+    func testElevenLabsSpeechToTextChoicesExcludeRealtimeAndLiveModels() {
+        let filtered = SpeechProviderModelCatalog.speechToTextChoices(
+            for: .elevenlabs,
+            availableModels: [
+                SpeechProviderModelChoice(id: "scribe_v3", name: "Scribe v3"),
+                SpeechProviderModelChoice(id: "scribe_v3_live", name: "Scribe v3 Live"),
+                SpeechProviderModelChoice(id: "scribe_v2", name: "Scribe v2"),
+                SpeechProviderModelChoice(id: "scribe_v2_realtime", name: "Scribe v2 Realtime"),
+                SpeechProviderModelChoice(id: "scribe_v2_medical", name: "Scribe v2 Medical")
+            ]
+        )
+        XCTAssertEqual(filtered.map(\.id), ["scribe_v2", "scribe_v2_medical", "scribe_v3"])
+    }
+
+    func testOpenRouterRetiredSTTModelsNormalizeToLiveReplacements() {
+        XCTAssertEqual(
+            SpeechProviderModelCatalog.normalizedSpeechToTextModelID(for: .openRouter, "x-ai/grok-stt-1.0"),
+            "x-ai/grok-stt-2.0"
+        )
+        XCTAssertEqual(
+            SpeechProviderModelCatalog.normalizedSpeechToTextModelID(for: .openRouter, "qwen/qwen3-asr-flash-2026-02-10"),
+            "qwen/qwen3-asr-1.7b"
         )
     }
 
@@ -254,19 +287,32 @@ final class SpeechProviderModelCatalogTests: XCTestCase {
             SpeechProviderModelCatalog.defaultTextToSpeechChoices(for: .openRouter).map(\.id),
             [
                 "google/gemini-3.1-flash-tts-preview",
+                "google/gemini-3.8-flash-tts",
+                "google/gemini-3.8-flash-lite-tts",
+                "elevenlabs/eleven-v4",
+                "elevenlabs/eleven-v4-turbo",
                 "elevenlabs/eleven-v3",
+                "elevenlabs/eleven-v3-conversational",
                 "elevenlabs/eleven-flash-v2.5",
                 "elevenlabs/eleven-turbo-v2.5",
                 "elevenlabs/eleven-multilingual-v2",
+                "microsoft/mai-voice-2.1",
+                "microsoft/mai-voice-2.1-flash",
                 "microsoft/mai-voice-2",
                 "microsoft/mai-voice-2-flash",
+                "mistralai/voxtral-mini-tts-3-0",
                 "mistralai/voxtral-mini-tts-2603",
+                "bytedance-seed/seed-tts-3-0",
+                "deepgram/flux-tts",
                 "deepgram/aura-2",
                 "minimax/speech-2.8-hd",
                 "minimax/speech-2.8-turbo",
                 "x-ai/grok-voice-tts-1.0",
+                "fish-audio/drama-3",
                 "fish-audio/s2.1-pro",
+                "qwen/qwen-audio-3.0-tts-plus",
                 "qwen/qwen-audio-3.0-tts-flash",
+                "qwen/qwen3-tts-1.7b",
                 "hexgrad/kokoro-82m"
             ]
         )
@@ -286,7 +332,10 @@ final class SpeechProviderModelCatalogTests: XCTestCase {
         XCTAssertEqual(
             SpeechProviderModelCatalog.defaultTextToSpeechChoices(for: .elevenlabs).map(\.id),
             [
+                "eleven_v4",
+                "eleven_v4_turbo",
                 "eleven_v3",
+                "eleven_v3_conversational",
                 "eleven_multilingual_v2",
                 "eleven_flash_v2_5",
                 "eleven_flash_v2",

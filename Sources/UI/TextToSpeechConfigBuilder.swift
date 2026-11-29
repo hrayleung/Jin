@@ -88,14 +88,25 @@ struct TextToSpeechConfigBuilder {
             defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterBaseURL),
             fallback: OpenRouterAudioClient.Constants.defaultBaseURL.absoluteString
         )
+        let model = normalizedModel(for: .openRouter, key: AppPreferenceKeys.ttsOpenRouterModel)
+        let capabilities = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .openRouter,
+            modelID: model
+        )
+        let fallbackFormat = capabilities.responseFormats.first ?? "mp3"
+        let storedFormat = defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterResponseFormat)
 
         return .openRouter(
             TextToSpeechPlaybackManager.OpenRouterConfig(
                 apiKey: apiKey,
                 baseURL: baseURL,
-                model: normalizedModel(for: .openRouter, key: AppPreferenceKeys.ttsOpenRouterModel),
+                model: model,
                 voice: defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterVoice) ?? "",
-                responseFormat: defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterResponseFormat) ?? "mp3"
+                responseFormat: SpeechModelCapabilityRegistry.resolvedResponseFormat(
+                    storedFormat,
+                    supported: capabilities.responseFormats,
+                    fallback: fallbackFormat
+                ) ?? fallbackFormat
             )
         )
     }

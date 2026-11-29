@@ -172,12 +172,12 @@ final class ChatModelCapabilitySupportTests: XCTestCase {
         XCTAssertEqual(ChatModelCapabilitySupport.pdfProcessingBadgeText(mode: .deepSeekOCR), "DS")
         XCTAssertEqual(
             ChatModelCapabilitySupport.pdfProcessingBadgeText(mode: .openRouterOCR),
-            "Qian"
+            "Nem"
         )
         XCTAssertEqual(
             ChatModelCapabilitySupport.pdfProcessingBadgeText(
                 mode: .openRouterOCR,
-                openRouterModelID: "mistralai/pixtral-large-2411"
+                openRouterModelID: "mistralai/pixtral-large-2502"
             ),
             "Pix"
         )

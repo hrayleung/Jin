@@ -156,6 +156,7 @@ enum SearchPluginProvider: String, Codable, CaseIterable, Identifiable, Sendable
 
 enum ExaSearchType: String, Codable, CaseIterable, Sendable {
     case auto
+    case lite
     case fast
     /// Legacy value retained for decoding only. Not in Exa's documented type enum;
     /// `resolved` and `wireValue` map it to `auto`.
@@ -165,9 +166,9 @@ enum ExaSearchType: String, Codable, CaseIterable, Sendable {
     case deepReasoning = "deep-reasoning"
     case instant
 
-    /// Search types Exa currently documents on `/search`.
+    /// Search types Exa currently documents on `/search` (OpenAPI v2.0.0).
     static let publicCases: [ExaSearchType] = [
-        .auto, .fast, .instant, .deepLite, .deep, .deepReasoning
+        .auto, .lite, .deepLite, .deep, .fast, .instant, .deepReasoning
     ]
 
     /// Value sent on the wire. Never emits retired types such as `neural`.
@@ -199,12 +200,12 @@ enum ExaSearchType: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// Exa per-request category filter. Validated against Exa's documented allowlist.
+/// Exa per-request category filter. Validated against Exa's documented allowlist (OpenAPI v2.0.0).
 enum ExaCategory: String, Codable, CaseIterable, Sendable {
     case company
-    /// Academic papers, arXiv, and journals. Documented wire value is `research paper`.
+    /// Legacy stored value. `resolved` and `wireValue` map it to `publication`.
     case researchPaper = "research paper"
-    /// Legacy stored value. `resolved` and `wireValue` map it to `research paper`.
+    /// Scholarly publications (research papers, preprints, journal articles). Documented wire value is `publication`.
     case publication
     case news
     case personalSite = "personal site"
@@ -213,14 +214,14 @@ enum ExaCategory: String, Codable, CaseIterable, Sendable {
 
     /// Categories Exa currently documents on `/search`.
     static let publicCases: [ExaCategory] = [
-        .company, .researchPaper, .news, .personalSite, .financialReport, .people
+        .company, .publication, .news, .personalSite, .financialReport, .people
     ]
 
-    /// Value sent on the wire. Never emits retired types such as `publication`.
+    /// Value sent on the wire. Maps legacy `research paper` to Exa v2.0.0's `publication`.
     var wireValue: String {
         switch self {
-        case .publication:
-            return ExaCategory.researchPaper.rawValue
+        case .researchPaper:
+            return ExaCategory.publication.rawValue
         default:
             return rawValue
         }
@@ -233,7 +234,7 @@ enum ExaCategory: String, Codable, CaseIterable, Sendable {
 
         switch value {
         case "research paper", "research_paper", "researchpaper", "publication":
-            return .researchPaper
+            return .publication
         default:
             return ExaCategory(rawValue: value)
         }
@@ -301,7 +302,7 @@ enum ParallelSearchMode: String, Codable, CaseIterable, Sendable {
 
     var supportingText: String {
         switch self {
-        case .turbo: return "~250ms. Lowest latency and cost."
+        case .turbo: return "~200ms. Lowest latency and cost."
         case .fast: return "~700ms. Recommended for most agents."
         case .basic: return "~1s. Longer excerpts per source."
         case .advanced: return "~3s. Highest quality. API default when omitted."

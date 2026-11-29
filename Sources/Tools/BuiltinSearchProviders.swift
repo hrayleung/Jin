@@ -58,7 +58,8 @@ extension BuiltinSearchToolHub {
             "numResults": maxResults
         ]
 
-        if let searchType = overrides?.exaSearchType ?? settings.exaSearchType {
+        let searchType = overrides?.exaSearchType ?? settings.exaSearchType
+        if let searchType {
             body["type"] = searchType.wireValue
         }
 
@@ -81,7 +82,8 @@ extension BuiltinSearchToolHub {
             body["includeDomains"] = includeDomains
         }
 
-        if !usesEntityCategory, !args.excludeDomains.isEmpty {
+        // Exa OpenAPI v2.0.0: `people` does not support `excludeDomains`; `company` does.
+        if category != .people, !args.excludeDomains.isEmpty {
             body["excludeDomains"] = args.excludeDomains
         }
 
@@ -96,7 +98,8 @@ extension BuiltinSearchToolHub {
                 "verbosity": "compact"
             ]
             var contents: [String: Any] = ["text": text]
-            if let recencyDays = args.recencyDays {
+            // Exa `lite` rejects live-fetching freshness options such as `maxAgeHours`.
+            if searchType != .lite, let recencyDays = args.recencyDays {
                 contents["maxAgeHours"] = recencyDays * 24
             }
             body["contents"] = contents

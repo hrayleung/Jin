@@ -86,6 +86,26 @@ final class BuiltinSearchTinyFishPayloadTests: XCTestCase {
         XCTAssertNil(queryItems(from: url)["domain_type"])
     }
 
+    func testTinyFishSearchURLEmitsPurposeAndCapsAt2000Chars() throws {
+        let longPurpose = String(repeating: "a", count: 2_500)
+        let url = try XCTUnwrap(
+            BuiltinSearchToolHub.makeTinyFishSearchURL(
+                query: "swift",
+                purpose: "  \(longPurpose)  ",
+                location: nil,
+                language: nil,
+                includeDomains: [],
+                excludeDomains: [],
+                recencyDays: nil,
+                domainType: nil,
+                page: 0
+            )
+        )
+
+        let emitted = try XCTUnwrap(queryItems(from: url)["purpose"])
+        XCTAssertEqual(emitted.count, 2_000)
+    }
+
     func testTinyFishFetchBodyCapsAtTenURLsAndRequestsMarkdown() {
         let urls = (1...12).map { "https://example.com/\($0)" }
         let body = BuiltinSearchToolHub.makeTinyFishFetchBody(urls: urls)

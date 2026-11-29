@@ -42,7 +42,7 @@ actor ElevenLabsSTTClient {
             headers: [HTTPHeader(name: "xi-api-key", value: apiKey)]
         ) { formData in
             formData.append(silentWAV, withName: "file", fileName: "test.wav", mimeType: "audio/wav")
-            formData.append(Data("scribe_v2".utf8), withName: "model_id")
+            formData.append(Data(SpeechProviderModelCatalog.defaultElevenLabsSpeechToTextModelID.utf8), withName: "model_id")
         }
         _ = try await networkManager.sendRequest(request)
     }
@@ -78,7 +78,7 @@ actor ElevenLabsSTTClient {
         fileData: Data,
         filename: String,
         mimeType: String,
-        modelId: String = "scribe_v2",
+        modelId: String = SpeechProviderModelCatalog.defaultElevenLabsSpeechToTextModelID,
         languageCode: String? = nil,
         tagAudioEvents: Bool? = nil,
         numSpeakers: Int? = nil,

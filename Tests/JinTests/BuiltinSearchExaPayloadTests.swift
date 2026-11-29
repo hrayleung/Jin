@@ -5,6 +5,18 @@ final class BuiltinSearchExaPayloadTests: XCTestCase {
 
     // MARK: - Search type
 
+    func testExaBodyEmitsLiteSearchTypeAndOmitsMaxAgeHours() throws {
+        let body = BuiltinSearchToolHub.makeExaRequestBody(
+            args: makeArgs(recencyDays: 7, includeRawContent: true),
+            settings: makeSettings(exaSearchType: .lite),
+            overrides: nil
+        )
+
+        XCTAssertEqual(body["type"] as? String, "lite")
+        let contents = try XCTUnwrap(body["contents"] as? [String: Any])
+        XCTAssertNil(contents["maxAgeHours"])
+    }
+
     func testExaBodyEmitsNewDeepLiteSearchType() {
         let body = BuiltinSearchToolHub.makeExaRequestBody(
             args: makeArgs(),
@@ -46,7 +58,7 @@ final class BuiltinSearchExaPayloadTests: XCTestCase {
             overrides: nil
         )
 
-        XCTAssertEqual(body["category"] as? String, "research paper")
+        XCTAssertEqual(body["category"] as? String, "publication")
     }
 
     func testExaBodyOverrideCategoryWinsOverSettings() {
@@ -103,14 +115,14 @@ final class BuiltinSearchExaPayloadTests: XCTestCase {
         XCTAssertNil(contents["text"])
     }
 
-    func testExaBodyMapsLegacyPublicationCategoryToResearchPaper() {
+    func testExaBodyMapsLegacyResearchPaperCategoryToPublication() {
         let body = BuiltinSearchToolHub.makeExaRequestBody(
             args: makeArgs(),
-            settings: makeSettings(exaCategory: "publication"),
+            settings: makeSettings(exaCategory: "research paper"),
             overrides: nil
         )
 
-        XCTAssertEqual(body["category"] as? String, "research paper")
+        XCTAssertEqual(body["category"] as? String, "publication")
     }
 
     func testExaBodyNeverEmitsRetiredNeuralType() {
@@ -186,7 +198,7 @@ final class BuiltinSearchExaPayloadTests: XCTestCase {
 
         XCTAssertEqual(body["category"] as? String, "company")
         XCTAssertEqual(body["includeDomains"] as? [String], ["exa.ai"])
-        XCTAssertNil(body["excludeDomains"])
+        XCTAssertEqual(body["excludeDomains"] as? [String], ["example.com"])
         XCTAssertNil(body["startPublishedDate"])
     }
 

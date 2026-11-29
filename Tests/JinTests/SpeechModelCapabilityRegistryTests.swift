@@ -120,6 +120,29 @@ final class SpeechModelCapabilityRegistryTests: XCTestCase {
         XCTAssertEqual(current.voices?.count, 13)
     }
 
+    /// Google Gemini TTS models on OpenRouter only accept `wav` and `pcm` (not `mp3`).
+    func testOpenRouterGeminiTTSModelsRestrictResponseFormatsToWAVAndPCM() {
+        for modelID in [
+            "google/gemini-3.1-flash-tts-preview",
+            "google/gemini-3.8-flash-tts",
+            "google/gemini-3.8-flash-lite-tts",
+            "google/gemini-2.5-flash-tts",
+            "google/gemini-2.5-pro-tts"
+        ] {
+            let caps = SpeechModelCapabilityRegistry.synthesisCapabilities(
+                provider: .openRouter,
+                modelID: modelID
+            )
+            XCTAssertEqual(caps.responseFormats, ["wav", "pcm"], "Unexpected formats for \(modelID)")
+        }
+
+        let eleven = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .openRouter,
+            modelID: "elevenlabs/eleven-v4"
+        )
+        XCTAssertTrue(eleven.responseFormats.contains("mp3"))
+    }
+
     /// v3 rejects `speed` and only accepts three discrete stability values.
     func testElevenLabsV3RejectsSpeedAndQuantizesStability() {
         let v3 = SpeechModelCapabilityRegistry.synthesisCapabilities(
@@ -129,6 +152,35 @@ final class SpeechModelCapabilityRegistryTests: XCTestCase {
         XCTAssertFalse(v3.supportsSpeed)
         XCTAssertEqual(v3.stabilityValues, [0.0, 0.5, 1.0])
         XCTAssertEqual(v3.maxInputCharacters, 5_000)
+
+        let v3Conv = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .elevenlabs,
+            modelID: "eleven_v3_conversational"
+        )
+        XCTAssertFalse(v3Conv.supportsSpeed)
+        XCTAssertEqual(v3Conv.stabilityValues, [0.0, 0.5, 1.0])
+        XCTAssertEqual(v3Conv.maxInputCharacters, 5_000)
+
+        let v4 = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .elevenlabs,
+            modelID: "eleven_v4"
+        )
+        XCTAssertFalse(v4.supportsSpeed)
+        XCTAssertNil(v4.stabilityValues)
+        XCTAssertEqual(v4.maxInputCharacters, 100_000)
+
+        let v4Turbo = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .elevenlabs,
+            modelID: "eleven_v4_turbo"
+        )
+        XCTAssertFalse(v4Turbo.supportsSpeed)
+        XCTAssertNil(v4Turbo.stabilityValues)
+        XCTAssertEqual(v4Turbo.maxInputCharacters, 5_000)
+
+        XCTAssertTrue(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v3"))
+        XCTAssertTrue(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v2"))
+        XCTAssertTrue(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v2_medical"))
+        XCTAssertFalse(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v1"))
 
         let flash = SpeechModelCapabilityRegistry.synthesisCapabilities(
             provider: .elevenlabs,

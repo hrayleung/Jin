@@ -9,6 +9,7 @@ extension BuiltinSearchToolHub {
     static let tinyfishFetchURLLimit = 10
     static let tinyfishFetchedSnippetLimit = 8_000
     static let tinyfishRecencyMinutesRange = 1...5_256_000
+    static let tinyfishPurposeMaxCharacters = 2_000
 
     func searchTinyFish(_ args: ResolvedArguments, route: ToolRoute) async throws -> BuiltinSearchToolOutput {
         if args.maxResults == 0 {
@@ -25,6 +26,7 @@ extension BuiltinSearchToolHub {
 
             guard let url = Self.makeTinyFishSearchURL(
                 query: args.query,
+                purpose: args.objective,
                 location: route.settings.tinyfishLocation,
                 language: route.settings.tinyfishLanguage,
                 includeDomains: args.includeDomains,
@@ -81,6 +83,7 @@ extension BuiltinSearchToolHub {
     /// Pure builder for `GET https://api.search.tinyfish.ai`, exposed for tests.
     nonisolated static func makeTinyFishSearchURL(
         query: String,
+        purpose: String? = nil,
         location: String?,
         language: String?,
         includeDomains: [String],
@@ -93,6 +96,10 @@ extension BuiltinSearchToolHub {
         var items: [URLQueryItem] = [
             URLQueryItem(name: "query", value: query)
         ]
+
+        if let purpose = normalizedTrimmedString(purpose) {
+            items.append(URLQueryItem(name: "purpose", value: String(purpose.prefix(tinyfishPurposeMaxCharacters))))
+        }
 
         if let location = normalizedTrimmedString(location) {
             items.append(URLQueryItem(name: "location", value: location))

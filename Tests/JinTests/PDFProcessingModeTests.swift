@@ -1170,7 +1170,7 @@ final class PDFProcessingModeTests: XCTestCase {
             let body = try XCTUnwrap(requestBodyData(request))
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
 
-            XCTAssertEqual(json["model"] as? String, "baidu/qianfan-ocr-fast:free")
+            XCTAssertEqual(json["model"] as? String, "nvidia/nemotron-3.5-super-vl:free")
             XCTAssertEqual((json["max_tokens"] as? NSNumber)?.intValue, 64)
             XCTAssertEqual((json["temperature"] as? NSNumber)?.doubleValue, 0)
 
@@ -1355,7 +1355,7 @@ final class PDFProcessingModeTests: XCTestCase {
 
             let body = try XCTUnwrap(requestBodyData(request))
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
-            XCTAssertEqual(json["model"] as? String, "baidu/qianfan-ocr-fast:free")
+            XCTAssertEqual(json["model"] as? String, "nvidia/nemotron-3.5-super-vl:free")
 
             requestCount += 1
             let content: String
@@ -1407,7 +1407,7 @@ final class PDFProcessingModeTests: XCTestCase {
         )
 
         XCTAssertEqual(requestCount, 2)
-        XCTAssertTrue(prepared.extractedText?.hasPrefix("OpenRouter OCR (Qianfan OCR Fast (free) Markdown): scan.pdf") == true)
+        XCTAssertTrue(prepared.extractedText?.hasPrefix("OpenRouter OCR (Nemotron 3.5 Super VL (free) Markdown): scan.pdf") == true)
         XCTAssertTrue(prepared.extractedText?.contains("# Page One\n\n## Page Two") == true)
         XCTAssertEqual(prepared.additionalParts.count, 2)
     }
