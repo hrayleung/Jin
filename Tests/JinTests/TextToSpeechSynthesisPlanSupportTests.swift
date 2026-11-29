@@ -131,21 +131,31 @@ final class TextToSpeechSynthesisPlanSupportTests: XCTestCase {
         XCTAssertEqual(plan.chunks, ["hello"])
     }
 
-    /// The V2.5 series dropped mp3 and raw pcm.
+    /// The V2.5 series accepts wav, mp3, and pcm16; unsupported formats like opus are rejected.
     func testMiMoPlanRejectsUnsupportedPlaybackFormat() {
         XCTAssertThrowsError(
             try TextToSpeechSynthesisPlanSupport.plan(
                 text: "hello",
                 provider: .xiaomiMiMo,
                 model: MiMoModelIDs.ttsV25,
-                responseFormat: "mp3"
+                responseFormat: "opus"
             )
         ) { error in
             XCTAssertEqual(
                 error.localizedDescription,
-                "Invalid request: Xiaomi MiMo format “mp3” is not playable in Jin. Choose wav or pcm16."
+                "Invalid request: Xiaomi MiMo format “opus” is not playable in Jin. Choose wav, mp3, or pcm16."
             )
         }
+    }
+
+    func testMiMoPlanAcceptsMP3Format() throws {
+        let plan = try TextToSpeechSynthesisPlanSupport.plan(
+            text: "hello",
+            provider: .xiaomiMiMo,
+            model: MiMoModelIDs.ttsV25,
+            responseFormat: "mp3"
+        )
+        XCTAssertEqual(plan.responseFormat, "mp3")
     }
 
     /// VoiceDesign and VoiceClone deliver a single frame after inference.

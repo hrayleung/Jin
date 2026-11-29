@@ -145,8 +145,8 @@ extension SpeechToTextPluginSettingsView {
                 .help("Tag events like (laughter), (footsteps) in the transcription.")
 
             JinSettingsToggleRow("No verbatim", isOn: $elevenLabsNoVerbatim)
-                .help("Remove filler words, false starts and non-speech sounds. Scribe v2 only.")
-                .disabled(elevenLabsModel != "scribe_v2")
+                .help("Remove filler words, false starts and non-speech sounds. Scribe v2/v3 only.")
+                .disabled(!SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: elevenLabsModel))
 
             JinSettingsToggleRow("Diarize", isOn: $elevenLabsDiarize)
                 .help("Annotate which speaker is talking.")

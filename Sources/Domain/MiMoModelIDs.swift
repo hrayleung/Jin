@@ -37,9 +37,10 @@ enum MiMoModelIDs {
         ttsV25VoiceClone,
     ]
 
-    /// The V2.5 series only accepts these two container formats.
+    /// Documented container formats for MiMo V2.5 TTS (`wav`, `mp3`, `pcm16`).
     static let textToSpeechResponseFormats: [String] = [
         "wav",
+        "mp3",
         "pcm16",
     ]
 

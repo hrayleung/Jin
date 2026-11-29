@@ -505,6 +505,7 @@ private func parallelSearchModeLabel(for value: ParallelSearchMode) -> String {
 private func exaSearchTypeLabel(for value: ExaSearchType) -> String {
     switch value {
     case .auto: return "Auto"
+    case .lite: return "Lite"
     case .fast: return "Fast"
     case .neural: return "Auto" // legacy case; not shown in publicCases
     case .deepLite: return "Deep Lite"
@@ -517,8 +518,7 @@ private func exaSearchTypeLabel(for value: ExaSearchType) -> String {
 private func exaCategoryLabel(for value: ExaCategory) -> String {
     switch value {
     case .company: return "Company"
-    case .researchPaper: return "Research paper"
-    case .publication: return "Research paper"
+    case .researchPaper, .publication: return "Publication"
     case .news: return "News"
     case .personalSite: return "Personal site"
     case .financialReport: return "Financial report"

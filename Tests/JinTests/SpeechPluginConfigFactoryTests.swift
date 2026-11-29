@@ -139,16 +139,16 @@ final class SpeechPluginConfigFactoryTests: XCTestCase {
             return XCTFail("Expected ElevenLabs config, got \(config)")
         }
 
-        XCTAssertEqual(elevenLabs.modelId, "scribe_v2")
+        XCTAssertEqual(elevenLabs.modelId, "scribe_v3")
         XCTAssertEqual(elevenLabs.noVerbatim, true)
     }
 
-    /// The V2.5 series only accepts wav and pcm16.
+    /// The V2.5 series accepts wav, mp3, and pcm16; unsupported formats like opus are clamped to wav.
     func testTextToSpeechConfigClampsRetiredMiMoModelAndFormat() throws {
         defaults.set(TextToSpeechProvider.xiaomiMiMo.rawValue, forKey: AppPreferenceKeys.ttsProvider)
         defaults.set("test-key", forKey: AppPreferenceKeys.ttsMiMoAPIKey)
         defaults.set("mimo-v2-tts", forKey: AppPreferenceKeys.ttsMiMoModel)
-        defaults.set("mp3", forKey: AppPreferenceKeys.ttsMiMoResponseFormat)
+        defaults.set("opus", forKey: AppPreferenceKeys.ttsMiMoResponseFormat)
         defaults.set("default_zh", forKey: AppPreferenceKeys.ttsMiMoVoice)
 
         let config = try SpeechPluginConfigFactory.textToSpeechConfig(defaults: defaults)

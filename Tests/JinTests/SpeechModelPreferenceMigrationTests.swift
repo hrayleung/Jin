@@ -29,7 +29,7 @@ final class SpeechModelPreferenceMigrationTests: XCTestCase {
         defaults.set("alloy", forKey: AppPreferenceKeys.ttsOpenRouterVoice)
         defaults.set("mimo-v2-tts", forKey: AppPreferenceKeys.ttsMiMoModel)
         defaults.set("default_zh", forKey: AppPreferenceKeys.ttsMiMoVoice)
-        defaults.set("mp3", forKey: AppPreferenceKeys.ttsMiMoResponseFormat)
+        defaults.set("opus", forKey: AppPreferenceKeys.ttsMiMoResponseFormat)
         defaults.set("eleven_turbo_v2_5", forKey: AppPreferenceKeys.ttsElevenLabsModelID)
         defaults.set(0.42, forKey: AppPreferenceKeys.ttsElevenLabsStability)
 
@@ -57,8 +57,8 @@ final class SpeechModelPreferenceMigrationTests: XCTestCase {
             defaults.string(forKey: AppPreferenceKeys.ttsElevenLabsModelID),
             SpeechProviderModelCatalog.defaultElevenLabsTextToSpeechModelID
         )
-        // v3 accepts only 0.0 / 0.5 / 1.0.
-        XCTAssertEqual(defaults.double(forKey: AppPreferenceKeys.ttsElevenLabsStability), 0.5)
+        // v4 accepts continuous stability values, so 0.42 is preserved.
+        XCTAssertEqual(defaults.double(forKey: AppPreferenceKeys.ttsElevenLabsStability), 0.42)
     }
 
     func testMigratesSupersededSpeechToTextSelections() {
@@ -79,7 +79,7 @@ final class SpeechModelPreferenceMigrationTests: XCTestCase {
         XCTAssertFalse(defaults.bool(forKey: AppPreferenceKeys.sttOpenAITranslateToEnglish))
         XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.sttOpenRouterModel), "openai/gpt-transcribe")
         XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.sttMistralModel), "voxtral-mini-2602")
-        XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.sttElevenLabsModel), "scribe_v2")
+        XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.sttElevenLabsModel), "scribe_v3")
         // Groq never accepted srt on the transcription endpoint.
         XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.sttGroqResponseFormat), "json")
     }
@@ -100,7 +100,7 @@ final class SpeechModelPreferenceMigrationTests: XCTestCase {
     func testMigrationRunsOnlyOnce() {
         defaults.set("eleven_multilingual_v2", forKey: AppPreferenceKeys.ttsElevenLabsModelID)
         SpeechModelPreferenceMigration.run(defaults: defaults)
-        XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.ttsElevenLabsModelID), "eleven_v3")
+        XCTAssertEqual(defaults.string(forKey: AppPreferenceKeys.ttsElevenLabsModelID), "eleven_v4")
 
         // The user deliberately picks the low-latency model afterwards.
         defaults.set("eleven_flash_v2_5", forKey: AppPreferenceKeys.ttsElevenLabsModelID)

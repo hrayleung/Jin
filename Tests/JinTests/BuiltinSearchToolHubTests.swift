@@ -348,19 +348,22 @@ final class BuiltinSearchToolHubTests: XCTestCase {
         XCTAssertFalse(ExaSearchType.publicCases.contains(.neural))
     }
 
-    func testExaCategoryLegacyPublicationMapsToResearchPaper() {
-        XCTAssertEqual(ExaCategory.resolved(from: "research paper"), .researchPaper)
-        XCTAssertEqual(ExaCategory.resolved(from: "research_paper"), .researchPaper)
-        XCTAssertEqual(ExaCategory.resolved(from: "publication"), .researchPaper)
-        XCTAssertEqual(ExaCategory.publication.rawValue, "publication")
-        XCTAssertEqual(ExaCategory.publication.wireValue, "research paper")
-        XCTAssertFalse(ExaCategory.publicCases.contains(.publication))
+    func testExaCategoryLegacyResearchPaperMapsToPublication() {
+        XCTAssertEqual(ExaCategory.resolved(from: "research paper"), .publication)
+        XCTAssertEqual(ExaCategory.resolved(from: "research_paper"), .publication)
+        XCTAssertEqual(ExaCategory.resolved(from: "publication"), .publication)
+        XCTAssertEqual(ExaCategory.researchPaper.rawValue, "research paper")
+        XCTAssertEqual(ExaCategory.researchPaper.wireValue, "publication")
+        XCTAssertTrue(ExaCategory.publicCases.contains(.publication))
+        XCTAssertFalse(ExaCategory.publicCases.contains(.researchPaper))
     }
 
-    func testExaSearchTypeIncludesNewDeepVariants() {
+    func testExaSearchTypeIncludesLiteAndDeepVariants() {
+        XCTAssertEqual(ExaSearchType.resolved(from: "lite"), .lite)
         XCTAssertEqual(ExaSearchType.resolved(from: "deep-lite"), .deepLite)
         XCTAssertEqual(ExaSearchType.resolved(from: "deep-reasoning"), .deepReasoning)
         XCTAssertEqual(ExaSearchType.resolved(from: "deep"), .deep)
+        XCTAssertTrue(ExaSearchType.publicCases.contains(.lite))
         XCTAssertTrue(ExaSearchType.publicCases.contains(.deepLite))
         XCTAssertTrue(ExaSearchType.publicCases.contains(.deepReasoning))
         XCTAssertTrue(ExaSearchType.publicCases.contains(.instant))

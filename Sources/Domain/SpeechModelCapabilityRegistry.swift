@@ -235,14 +235,16 @@ enum SpeechModelCapabilityRegistry {
     }
 
     private static func elevenLabsSynthesisCapabilities(model: String) -> SpeechSynthesisCapabilities {
-        // v3 rejects `speed` and only accepts three discrete stability values.
-        let isV3 = model == "eleven_v3" || model == "eleven_ttv_v3"
+        // v4 models reject `speed` and use continuous stability & similarity.
+        let isV4 = model == "eleven_v4" || model == "eleven_v4_turbo"
+        // v3 models reject `speed` and only accept three discrete stability values.
+        let isV3 = model == "eleven_v3" || model == "eleven_v3_conversational" || model == "eleven_ttv_v3"
 
         return SpeechSynthesisCapabilities(
             voices: nil,
             responseFormats: elevenLabsOutputFormats,
             supportsInstructions: false,
-            supportsSpeed: !isV3,
+            supportsSpeed: !(isV4 || isV3),
             stabilityValues: isV3 ? [0.0, 0.5, 1.0] : nil,
             maxInputCharacters: elevenLabsMaxInputCharacters(model: model),
             streaming: SpeechStreamingCapability(responseFormat: "pcm_24000", sampleRate: 24_000)
@@ -251,10 +253,11 @@ enum SpeechModelCapabilityRegistry {
 
     private static func elevenLabsMaxInputCharacters(model: String) -> Int {
         switch model {
+        case "eleven_v4": return 100_000
         case "eleven_flash_v2_5": return 40_000
         case "eleven_flash_v2": return 30_000
         case "eleven_multilingual_v2": return 10_000
-        case "eleven_v3", "eleven_ttv_v3": return 5_000
+        case "eleven_v4_turbo", "eleven_v3", "eleven_v3_conversational", "eleven_ttv_v3": return 5_000
         default: return 5_000
         }
     }
@@ -406,6 +409,16 @@ enum SpeechModelCapabilityRegistry {
     static func isGPTTranscribeModelID(_ modelID: String) -> Bool {
         let model = modelID.trimmedLowercased
         return model == "gpt-transcribe" || model.hasPrefix("gpt-transcribe-")
+    }
+
+    /// ElevenLabs batch Scribe v2/v3 models that accept `no_verbatim`.
+    static func supportsElevenLabsNoVerbatim(modelID: String) -> Bool {
+        switch modelID.trimmedLowercased {
+        case "scribe_v3", "scribe_v2", "scribe_v2_medical":
+            return true
+        default:
+            return false
+        }
     }
 
     // MARK: - Normalisation helpers

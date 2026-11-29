@@ -130,6 +130,35 @@ final class SpeechModelCapabilityRegistryTests: XCTestCase {
         XCTAssertEqual(v3.stabilityValues, [0.0, 0.5, 1.0])
         XCTAssertEqual(v3.maxInputCharacters, 5_000)
 
+        let v3Conv = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .elevenlabs,
+            modelID: "eleven_v3_conversational"
+        )
+        XCTAssertFalse(v3Conv.supportsSpeed)
+        XCTAssertEqual(v3Conv.stabilityValues, [0.0, 0.5, 1.0])
+        XCTAssertEqual(v3Conv.maxInputCharacters, 5_000)
+
+        let v4 = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .elevenlabs,
+            modelID: "eleven_v4"
+        )
+        XCTAssertFalse(v4.supportsSpeed)
+        XCTAssertNil(v4.stabilityValues)
+        XCTAssertEqual(v4.maxInputCharacters, 100_000)
+
+        let v4Turbo = SpeechModelCapabilityRegistry.synthesisCapabilities(
+            provider: .elevenlabs,
+            modelID: "eleven_v4_turbo"
+        )
+        XCTAssertFalse(v4Turbo.supportsSpeed)
+        XCTAssertNil(v4Turbo.stabilityValues)
+        XCTAssertEqual(v4Turbo.maxInputCharacters, 5_000)
+
+        XCTAssertTrue(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v3"))
+        XCTAssertTrue(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v2"))
+        XCTAssertTrue(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v2_medical"))
+        XCTAssertFalse(SpeechModelCapabilityRegistry.supportsElevenLabsNoVerbatim(modelID: "scribe_v1"))
+
         let flash = SpeechModelCapabilityRegistry.synthesisCapabilities(
             provider: .elevenlabs,
             modelID: "eleven_flash_v2_5"

@@ -11,12 +11,6 @@ enum OpenRouterOCRModelCatalog {
 
     static let entries: [Entry] = [
         Entry(
-            id: "baidu/qianfan-ocr-fast:free",
-            name: "Qianfan OCR Fast (free)",
-            detail: "Baidu OCR-specialized model.",
-            composerBadge: "Qian"
-        ),
-        Entry(
             id: "z-ai/glm-4.6v",
             name: "GLM 4.6V",
             detail: "Z.ai document and mixed-media vision model.",
@@ -35,11 +29,18 @@ enum OpenRouterOCRModelCatalog {
             composerBadge: "Qwen"
         ),
         Entry(
-            id: "mistralai/pixtral-large-2411",
-            name: "Pixtral Large 2411",
+            id: "mistralai/pixtral-large-2502",
+            name: "Pixtral Large 2502",
             detail: "Mistral document and chart vision model.",
             composerBadge: "Pix"
         )
+    ]
+
+    /// Retired OpenRouter OCR model IDs mapped to their live replacements.
+    private static let legacyModelIDMap: [String: String] = [
+        "baidu/qianfan-ocr-fast:free": "z-ai/glm-4.6v",
+        "baidu/qianfan-ocr-fast": "z-ai/glm-4.6v",
+        "mistralai/pixtral-large-2411": "mistralai/pixtral-large-2502"
     ]
 
     static var defaultEntry: Entry {
@@ -52,7 +53,8 @@ enum OpenRouterOCRModelCatalog {
 
     static func entry(for id: String?) -> Entry? {
         guard let normalized = id?.trimmedNonEmpty else { return nil }
-        return entries.first { $0.id == normalized }
+        let resolvedID = legacyModelIDMap[normalized.lowercased()] ?? normalized
+        return entries.first { $0.id == resolvedID }
     }
 
     static func resolvedEntry(for id: String?) -> Entry {
