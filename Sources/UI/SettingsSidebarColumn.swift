@@ -52,8 +52,7 @@ struct SettingsSidebarColumn: View {
                             Button("Delete Provider…", role: .destructive) { onDeleteProvider(provider) }
                         }
                     }
-                    Button("Add Provider…", systemImage: "plus", action: onAddProvider)
-                        .foregroundStyle(.secondary)
+                    SettingsSidebarAddRow(title: "Add Provider…", action: onAddProvider)
                 } header: {
                     Text("Providers")
                 }
@@ -74,8 +73,7 @@ struct SettingsSidebarColumn: View {
                             Button("Delete MCP Server…", role: .destructive) { onDeleteServer(server) }
                         }
                     }
-                    Button("Add MCP Server…", systemImage: "plus", action: onAddServer)
-                        .foregroundStyle(.secondary)
+                    SettingsSidebarAddRow(title: "Add MCP Server…", action: onAddServer)
                 } header: {
                     Text("MCP Servers")
                 }
@@ -154,6 +152,58 @@ struct SettingsSidebarColumn: View {
         case .plugin: pluginsExpanded = true
         case .general, .none: break
         }
+    }
+}
+
+private struct SettingsSidebarAddRow: View {
+    let title: String
+    let action: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: "plus.circle")
+                    .font(.system(size: 13.5, weight: .regular))
+                    .frame(width: 20)
+                    .contentTransition(.identity)
+                Text(title)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+        }
+        .buttonStyle(SettingsSidebarAddRowButtonStyle(isHovering: isHovering))
+        .padding(.horizontal, -6)
+        .padding(.vertical, -3)
+        .onHover { isHovering = $0 }
+    }
+}
+
+private struct SettingsSidebarAddRowButtonStyle: ButtonStyle {
+    let isHovering: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(isHovering || configuration.isPressed ? .primary : .secondary)
+            .padding(.vertical, 3)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: JinRadius.small, style: .continuous)
+                    .fill(backgroundColor(isPressed: configuration.isPressed))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: JinRadius.small, style: .continuous))
+    }
+
+    private func backgroundColor(isPressed: Bool) -> Color {
+        if isPressed {
+            return Color.primary.opacity(0.11)
+        }
+        if isHovering {
+            return Color.primary.opacity(0.06)
+        }
+        return Color.clear
     }
 }
 
