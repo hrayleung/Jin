@@ -558,7 +558,7 @@ enum OpenAICompatibleReasoningSupport {
 
     private static func isZhipuGLM53ModelID(_ lowerModelID: String) -> Bool {
         switch lowerModelID {
-        case "glm-5.3", "glm-5.3[1m]", "glm-5.3-flash":
+        case "glm-5.4", "glm-5.3", "glm-5.3[1m]", "glm-5.3-flash":
             return true
         default:
             return false

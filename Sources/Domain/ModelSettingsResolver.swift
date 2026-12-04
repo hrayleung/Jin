@@ -377,6 +377,7 @@ enum ModelSettingsResolver {
         "deepseek-v4-flash",
         "deepseek-v4-flash-vision-exp",
         "deepseek-v4.1-flash",
+        "glm-5.4",
         "glm-5.3",
         "glm-5.3-flash",
         "ox-alpha-free",
@@ -385,8 +386,10 @@ enum ModelSettingsResolver {
         "muse-spark-1.3",
         "muse-spark-1.3-contributor",
         "beam-free",
+        "beam-contributor",
         "minimax-m3.1-flash-free",
         "minimax-m3.1-flash",
+        "minimax-m4",
         "kimi-k3.1-pro",
     ]
 
@@ -406,6 +409,9 @@ enum ModelSettingsResolver {
     /// shape sent), making this default moot — same precedent as `k3` on Kimi for Coding.
     private static let openRouterAlwaysOnReasoningModelIDs: Set<String> = [
         "google/gemini-4-neon",
+        "~google/gemini-neon-latest",
+        "minimax/minimax-m4",
+        "z-ai/glm-5.4",
         "openai/gpt-6.2-astra",
         "openai/gpt-6.2-astra-pro",
         "openai/gpt-6.2-sol",
@@ -549,6 +555,8 @@ enum ModelSettingsResolver {
         "stealth/cat-jam",
         "liquid/lfm2.5-24b-a2b",
         "minimax/minimax-m3.1-flash",
+        "minimax/minimax-m4",
+        "zai/glm-5.4",
         "moonshotai/kimi-k3.1-pro",
         "moonshotai/kimi-k3.1-pro-highspeed",
         // Gemini 4 Carbon/Hydrogen on Vercel (live /v1/models + changelog
@@ -632,6 +640,7 @@ enum ModelSettingsResolver {
         "qwen/qwen3.8-max-vl-thinking",
         "meta-models/muse-spark-open-816b-a42b",
         "zai-org/glm-5.3-flash",
+        "zai-org/glm-5.4",
         "nvidia/glm-5.3-flash-nvfp4",
         // Kimi K3.1 Pro (Modal Shared Endpoints, 2026-11-04): same always-on
         // low/high/max thinking-only band as the Vercel/Go copies.
@@ -669,6 +678,7 @@ enum ModelSettingsResolver {
         "zai-org/glm-5.3",
         "zai-org/glm-5.3-fast",
         "zai-org/glm-5.3-flash",
+        "zai-org/glm-5.4",
         "reflection/beam-1.0",
         "meta-models/muse-spark-open",
     ]
