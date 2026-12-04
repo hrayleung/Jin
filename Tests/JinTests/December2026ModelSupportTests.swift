@@ -123,11 +123,13 @@ final class December2026ModelSupportTests: XCTestCase {
             [.low, .medium, .high]
         )
 
-        // OpenRouter image generation models.
+        // OpenRouter Images API models are catalog-only (blocked-adapter).
         let recraft = ModelCatalog.entry(for: "recraft/recraft-v2", provider: .openrouter)
         XCTAssertEqual(recraft?.capabilities, [.imageGeneration])
+        XCTAssertFalse(JinModelSupport.isFullySupported(providerType: .openrouter, modelID: "recraft/recraft-v2"))
         let flux = ModelCatalog.entry(for: "black-forest-labs/flux-3-1-image", provider: .openrouter)
         XCTAssertEqual(flux?.capabilities, [.vision, .imageGeneration])
+        XCTAssertFalse(JinModelSupport.isFullySupported(providerType: .openrouter, modelID: "black-forest-labs/flux-3-1-image"))
     }
 
     func testVercelOpenCodeGoTogetherAndMorphDecember2026Additions() {

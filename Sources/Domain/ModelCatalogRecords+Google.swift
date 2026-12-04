@@ -2801,15 +2801,17 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .max,
                    supportedEfforts: [.none, .low, .high, .max]),
                isFullySupported: true, isSeeded: false),
+        // Catalog-only (blocked-adapter): OpenRouter Images API (`/api/v1/images/models`),
+        // not callable on `/chat/completions`.
         Record(id: "recraft/recraft-v2", displayName: "Recraft: Recraft V2",
                capabilities: [.imageGeneration],
                contextWindow: 65_536,
                reasoningConfig: nil,
-               isFullySupported: true, isSeeded: false),
+               isFullySupported: false, isSeeded: false),
         Record(id: "black-forest-labs/flux-3-1-image", displayName: "Black Forest Labs: FLUX 3.1 Image",
                capabilities: [.vision, .imageGeneration],
                contextWindow: 65_536,
                reasoningConfig: nil,
-               isFullySupported: true, isSeeded: false),
+               isFullySupported: false, isSeeded: false),
     ]
 }
