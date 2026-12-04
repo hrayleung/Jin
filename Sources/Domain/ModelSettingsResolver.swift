@@ -513,6 +513,7 @@ enum ModelSettingsResolver {
     private static let vercelAIGatewayAlwaysOnReasoningModelIDs: Set<String> = [
         "google/gemini-4-neon",
         "recursive/flint-v1.0",
+        "recursive/flint-v1.1",
         "anthropic/claude-fable-5.2",
         "anthropic/claude-fable-5.2-fast",
         "humansand/ampersand-v0.1",

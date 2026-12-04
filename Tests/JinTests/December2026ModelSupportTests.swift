@@ -244,5 +244,20 @@ final class December2026ModelSupportTests: XCTestCase {
             JSONSerialization.jsonObject(with: try XCTUnwrap(basetenRequest.httpBody)) as? [String: Any]
         )
         XCTAssertEqual(btBody["reasoning_effort"] as? String, "low")
+
+        let vercelConfig = ProviderConfig(id: "vc", name: "Vercel", type: .vercelAIGateway, apiKey: "k")
+        for id in ["amazon/ergo-1.0", "stepfun/step-5", "recursive/flint-v1.1", "subquadratic/subq-savant-1.4"] {
+            let entry = try XCTUnwrap(ModelCatalog.entry(for: id, provider: .vercelAIGateway))
+            XCTAssertEqual(entry.reasoningConfig?.type, .effort, id)
+            var vcBody: [String: Any] = [:]
+            _ = OpenAICompatibleReasoningSupport.applyReasoning(
+                to: &vcBody,
+                controls: GenerationControls(reasoning: ReasoningControls(enabled: true, effort: .medium)),
+                providerConfig: vercelConfig,
+                modelID: id,
+                requestShape: ModelCapabilityRegistry.requestShape(for: .vercelAIGateway, modelID: id)
+            )
+            XCTAssertEqual((vcBody["reasoning"] as? [String: Any])?["effort"] as? String, "medium", id)
+        }
     }
 }
