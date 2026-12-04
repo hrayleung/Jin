@@ -223,9 +223,10 @@ extension BasetenAdapter {
         "zai-org/glm-5.2-fast",
     ]
 
-    /// GLM-5.3-Flash: always-on `reasoning_effort` low/high/max (models.dev `baseten`).
+    /// GLM-5.3-Flash / GLM-5.4: always-on `reasoning_effort` low/high/max.
     private static let glm53AlwaysOnEffortModelIDs: Set<String> = [
         "zai-org/glm-5.3-flash",
+        "zai-org/glm-5.4",
     ]
 
     /// reflection/Beam-1.0: always-on `reasoning_effort` minimal/low/medium/high/xhigh/max (default high).

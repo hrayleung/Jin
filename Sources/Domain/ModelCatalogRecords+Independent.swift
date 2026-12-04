@@ -655,6 +655,14 @@ extension ModelCatalog {
     // MARK: Together AI
 
     static let togetherRecords: [Record] = [
+        // StepFun Step 5 (docs.together.ai/docs/serverless/models + changelog, 2026-12-02):
+        // 1,048,576 context, NVFP4, text + image input, function calling, reasoning.
+        // Max output and effort ladder are unpublished on Together's table -> conservative nil / toggle.
+        Record(id: "stepfun-ai/Step-5", displayName: "Step 5",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
         // Official serverless/models table (2026-11-05). Output limit and exact
         // K3.1 reasoning controls are not published; the K3 guide is not a K3.1 spec.
         Record(id: "moonshotai/Kimi-K3.1-Pro", displayName: "Kimi K3.1 Pro",
@@ -1349,6 +1357,18 @@ extension ModelCatalog {
                maxOutputTokens: 512_000,
                reasoningConfig: ModelReasoningConfig(type: .toggle),
                isFullySupported: true, isSeeded: true),
+        // MiniMax-M4 (platform.minimax.io/docs/release-notes/models + api-overview,
+        // released 2026-12-03): 1,000,000 total context, native text+image (`.videoInput`
+        // withheld until live-probed), tool calling, always-on thinking (`thinking.type = "adaptive"`,
+        // `reasoning_effort` low/medium/high/xhigh/max, default max). Separate max output cap
+        // is unpublished on MiniMax's own docs -> nil.
+        Record(id: "MiniMax-M4", displayName: "MiniMax M4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_000_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: true),
         // MiniMax-M3.1-Flash GA (platform.minimax.io/docs/release-notes/models.md +
         // guides/text-generation.md + api-reference/text-openai-api.md, released
         // 2026-10-19): now available on both Pay-as-you-go (`minimax`) and Token Plan
@@ -1415,6 +1435,17 @@ extension ModelCatalog {
                contextWindow: 1_048_576,
                maxOutputTokens: 512_000,
                reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: true),
+        // MiniMax-M4 on MiniMax Token Plan (platform.minimax.io/docs/m-plan/intro +
+        // release-notes/models, released 2026-12-03): 1,000,000 context, native text+image
+        // (`.videoInput` withheld until live-probed), tool calling, always-on thinking
+        // (`reasoning_effort` / `output_config.effort` low/medium/high/xhigh/max, default max).
+        Record(id: "MiniMax-M4", displayName: "MiniMax M4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_000_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: true),
         // MiniMax-M3.1-Flash GA (platform.minimax.io/docs/release-notes/models.md +
         // coding-plan/intro.md, released 2026-10-19): GA replacement for
@@ -2575,6 +2606,46 @@ extension ModelCatalog {
                maxOutputTokens: 131_072,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max),
                isFullySupported: true, isSeeded: true),
+        // OpenCode Go /inference/go/v1/models, December 2026 census additions.
+        // `video` input modalities omitted without a live video probe.
+        Record(id: "minimax-m4", displayName: "MiniMax M4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "glm-5.4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "beam-contributor", displayName: "Beam Contributor",
+               capabilities: [.streaming, .toolCalling, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "step-5", displayName: "Step 5",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "hy4-flash", displayName: "HY4 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .high]),
+               isFullySupported: true, isSeeded: false),
         // OpenCode Go /inference/go/v1/models, November 24.
         // `video` is listed in input modalities but omitted without a live video probe.
         Record(id: "hungerg-free", displayName: "HungerG Free",
@@ -3542,6 +3613,20 @@ extension ModelCatalog {
                maxOutputTokens: 1_048_576,
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
+        // Morph December 2026 feed additions (morphllm.com/api/models/json + blog/amazon-ergo-abliterated):
+        // streaming-only without Jin's tool/reasoning controls.
+        Record(id: "morph-ergo-abliterated", displayName: "Amazon Ergo Abliterated (Fast)",
+               capabilities: [.streaming],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "morph-ergo", displayName: "Amazon Ergo (Fast)",
+               capabilities: [.streaming],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
     ]
 
     // MARK: Baseten Model APIs
@@ -3558,6 +3643,17 @@ extension ModelCatalog {
                contextWindow: 16_384,
                reasoningConfig: nil,
                isFullySupported: false, isSeeded: false),
+        // Z.ai GLM-5.4 (baseten.co/resources/changelog/glm-54-available-on-baseten/,
+        // released 2026-12-01): 1M context, 262K max output, vision (`.videoInput` withheld
+        // until live-probed), tools, always-on reasoning_effort low/high/max.
+        Record(id: "zai-org/GLM-5.4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // Seeded — Kimi K3 first so it is the default preferred model.
         Record(id: "moonshotai/Kimi-K3", displayName: "Kimi K3",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
@@ -3811,6 +3907,16 @@ extension ModelCatalog {
     // that workspace deployed (or Shared Endpoints the token is allowed to hit).
     // modal.com/docs/guide/endpoints — one token, many endpoint URLs.
     static let modalRecords: [Record] = [
+        // Z.ai GLM-5.4 (modal.com/library/zai/glm-5-4.md, released Nov 2026):
+        // 1M context, text + image (`.videoInput` withheld until live-probed), tools,
+        // always-on reasoning_effort low/high/max. Max output unpublished -> nil.
+        Record(id: "zai-org/GLM-5.4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // Thinking Machines Inkling 2 Small (modal.com/library/thinking-machines/inkling-2-small):
         // 1,048,576 / 131,072, text+image, tools, cached input ($0.03/M), adjustable effort
         // none/minimal/low/medium/high (default)/max.

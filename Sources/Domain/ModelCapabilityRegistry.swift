@@ -535,6 +535,9 @@ enum ModelCapabilityRegistry {
     /// (z.ai/blog/glm-5.3, docs.z.ai/guides/vlm/glm-5.3-flash). Exact IDs only.
     private static let glm53LowHighMaxReasoningEffortModelIDs: Set<String> = [
         "glm-5.4",
+        "z-ai/glm-5.4",
+        "zai/glm-5.4",
+        "zai-org/glm-5.4",
         "glm-5.3",
         "glm-5.3[1m]",
         "glm-5.3-flash",
@@ -876,6 +879,7 @@ enum ModelCapabilityRegistry {
     /// (platform.minimax.io text-chat-openai OpenAPI, 2026-09-29). `MiniMax-M3` (toggle)
     /// and the M2.x line stay on the shared toggle mapping. Exact IDs only.
     private static let minimaxAlwaysThinkingEffortModelIDs: Set<String> = [
+        "minimax-m4",
         "minimax-m3.1-flash",
         "minimax-m3.1-flash-preview",
     ]
@@ -1245,6 +1249,8 @@ enum ModelCapabilityRegistry {
             || openRouterDeepSeekV4GAReasoningEffortModelIDs.contains(lowerModelID)
             || lowerModelID == "deepseek/deepseek-v4.1-flash-1017"
             || lowerModelID == "moonshotai/kimi-k3.1-pro"
+            || lowerModelID == "~moonshotai/kimi-pro-latest"
+            || lowerModelID == "minimax/minimax-m4"
             || lowerModelID == "stealth/crouton-alpha"
             || lowerModelID == "z-ai/glm-5.3-flashx-legal"
             || lowerModelID == "thinkingmachines/inkling-2-small"
@@ -1322,6 +1328,7 @@ enum ModelCapabilityRegistry {
                 || lowerModelID == "reflection/beam"
                 || lowerModelID == "reflection/beam-free"
                 || lowerModelID == "minimax/minimax-m3.1-flash"
+                || lowerModelID == "minimax/minimax-m4"
                 || lowerModelID == "stealth/cat-jam"
                 || lowerModelID == "liquid/lfm2.5-24b-a2b"
                 || lowerModelID == "thinkingmachines/inkling-2-small"
@@ -1369,6 +1376,7 @@ enum ModelCapabilityRegistry {
                 || modalInklingReasoningEffortModelIDs.contains(lowerModelID)
                 || lowerModelID == "thinkingmachines/inkling-2-small"
                 || lowerModelID == "zai-org/glm-5.3"
+                || lowerModelID == "zai-org/glm-5.4"
                 || lowerModelID == "zai-org/glm-5.3-flash"
                 || lowerModelID == "nvidia/glm-5.3-flash-nvfp4"
                 || lowerModelID == "deepseek-ai/deepseek-v4-pro-0813"
@@ -1393,8 +1401,10 @@ enum ModelCapabilityRegistry {
                 || opencodeGoOxAlphaReasoningEffortModelIDs.contains(lowerModelID)
                 || opencodeGoGLMHighMaxReasoningEffortModelIDs.contains(lowerModelID)
                 || lowerModelID == "beam-free"
+                || lowerModelID == "beam-contributor"
                 || lowerModelID == "minimax-m3.1-flash-free"
                 || lowerModelID == "minimax-m3.1-flash"
+                || lowerModelID == "minimax-m4"
                 || lowerModelID == "kimi-k3.1-pro"
                 || lowerModelID == "cat-jam-free"
                 || lowerModelID == "space-bunny"
@@ -1516,7 +1526,7 @@ enum ModelCapabilityRegistry {
             return [.none, .low, .medium, .high]
         case .vercelAIGateway where lowerModelID == "tencent/hy4":
             return [.none, .high]
-        case .opencodeGo where lowerModelID == "hy4":
+        case .opencodeGo where lowerModelID == "hy4" || lowerModelID == "hy4-flash":
             return [.none, .high]
         case .databricks where lowerModelID == "databricks-kimi-k3-1-pro"
             || lowerModelID == "databricks-kimi-k3-1-pro-fast"
@@ -1542,8 +1552,13 @@ enum ModelCapabilityRegistry {
         case .deepseek where deepSeekV4ReasoningEffortModelIDs.contains(lowerModelID):
             return [.low, .high, .max]
         case .openrouter where lowerModelID == "deepseek/deepseek-v4.1-flash-1017"
-            || lowerModelID == "moonshotai/kimi-k3.1-pro":
+            || lowerModelID == "moonshotai/kimi-k3.1-pro"
+            || lowerModelID == "~moonshotai/kimi-pro-latest":
             return [.none, .low, .high, .max]
+        case .openrouter where lowerModelID == "minimax/minimax-m4":
+            return [.low, .medium, .high, .xhigh, .max]
+        case .openrouter where lowerModelID == "~google/gemini-neon-latest":
+            return [.low, .medium, .high]
         case .openrouter where lowerModelID == "thinkingmachines/inkling-2-small":
             return [.minimal, .low, .medium, .high, .max]
         case .openrouter where lowerModelID == "thinkingmachines/inkling-2-mini":
@@ -1678,6 +1693,7 @@ enum ModelCapabilityRegistry {
         case .vercelAIGateway where lowerModelID == "reflection/beam"
             || lowerModelID == "reflection/beam-free"
             || lowerModelID == "minimax/minimax-m3.1-flash"
+            || lowerModelID == "minimax/minimax-m4"
             || lowerModelID == "stealth/cat-jam":
             return [.low, .medium, .high, .xhigh, .max]
         case .vercelAIGateway where lowerModelID == "liquid/lfm2.5-24b-a2b":
@@ -1760,6 +1776,7 @@ enum ModelCapabilityRegistry {
         case .baseten where basetenMercury2ReasoningEffortModelIDs.contains(lowerModelID):
             return [.none, .low, .medium, .high]
         case .modal where lowerModelID == "zai-org/glm-5.3-flash"
+            || lowerModelID == "zai-org/glm-5.4"
             || lowerModelID == "nvidia/glm-5.3-flash-nvfp4":
             // Official Flash band; Modal does not publish an effort matrix.
             // `none` is rejected on the native weights.
@@ -1832,8 +1849,10 @@ enum ModelCapabilityRegistry {
         case .opencodeGo where opencodeGoHy4ReasoningEffortModelIDs.contains(lowerModelID):
             return [.high]
         case .opencodeGo where lowerModelID == "beam-free"
+            || lowerModelID == "beam-contributor"
             || lowerModelID == "minimax-m3.1-flash-free"
             || lowerModelID == "minimax-m3.1-flash"
+            || lowerModelID == "minimax-m4"
             || lowerModelID == "cat-jam-free"
             || lowerModelID == "space-bunny"
             || lowerModelID == "space-bunny-free":
