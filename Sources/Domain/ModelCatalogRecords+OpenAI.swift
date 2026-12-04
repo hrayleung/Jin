@@ -2958,7 +2958,7 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(type: .toggle),
                isFullySupported: true, isSeeded: false),
         Record(id: "scaledown/toolcall", displayName: "Toolcall",
-               capabilities: [.streaming, .toolCalling],
+               capabilities: [.toolCalling],
                contextWindow: 1_000_000,
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),

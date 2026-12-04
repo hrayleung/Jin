@@ -155,6 +155,8 @@ final class December2026ModelSupportTests: XCTestCase {
             ModelCapabilityRegistry.supportedReasoningEfforts(for: .vercelAIGateway, modelID: "minimax/minimax-m4"),
             [.low, .medium, .high, .xhigh, .max]
         )
+        let scaledownVercel = ModelCatalog.entry(for: "scaledown/toolcall", provider: .vercelAIGateway)
+        XCTAssertEqual(scaledownVercel?.capabilities, [.toolCalling])
 
         // OpenCode Go
         let goIDs: [(String, Int, Int, Bool)] = [
