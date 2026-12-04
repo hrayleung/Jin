@@ -2767,12 +2767,14 @@ extension ModelCatalog {
                maxOutputTokens: 235_929,
                reasoningConfig: ModelReasoningConfig(type: .toggle),
                isFullySupported: true, isSeeded: false),
+        // Catalog-only (blocked-adapter): single-shot tool-call predictor (`supported_parameters`:
+        // `tool_choice`/`tools` only) that never emits final assistant text.
         Record(id: "scaledown/toolcall:free", displayName: "ScaleDown: Toolcall (free)",
-               capabilities: [.streaming, .toolCalling],
+               capabilities: [.toolCalling],
                contextWindow: 1_000_000,
                maxOutputTokens: 900_000,
                reasoningConfig: nil,
-               isFullySupported: true, isSeeded: false),
+               isFullySupported: false, isSeeded: false),
         Record(id: "~google/gemini-hydrogen-latest", displayName: "Google: Gemini Hydrogen Latest",
                capabilities: [.streaming, .toolCalling, .vision, .audio, .nativePDF, .reasoning, .promptCaching],
                contextWindow: 1_048_576,

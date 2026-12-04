@@ -2959,10 +2959,12 @@ extension ModelCatalog {
                maxOutputTokens: 4_194_304,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium),
                isFullySupported: true, isSeeded: false),
+        // Catalog-only (blocked-adapter): single-shot tool-call predictor that never
+        // emits final assistant text; Jin's chat loop would re-invoke tools repeatedly.
         Record(id: "scaledown/toolcall", displayName: "Toolcall",
                capabilities: [.toolCalling],
                contextWindow: 1_000_000,
                reasoningConfig: nil,
-               isFullySupported: true, isSeeded: false),
+               isFullySupported: false, isSeeded: false),
     ]
 }

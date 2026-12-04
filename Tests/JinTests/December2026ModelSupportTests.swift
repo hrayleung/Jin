@@ -90,7 +90,6 @@ final class December2026ModelSupportTests: XCTestCase {
             ("stepfun/step-5", 1_048_576, 943_718, false),
             ("recursive/flint-v1.1:free", 262_144, 235_929, false),
             ("~recursive/flint-latest:free", 262_144, 235_929, false),
-            ("scaledown/toolcall:free", 1_000_000, 900_000, true),
             ("~google/gemini-hydrogen-latest", 1_048_576, 943_718, false),
             ("~google/gemini-carbon-latest", 1_048_576, 943_718, false),
             ("~google/gemini-neon-latest", 1_048_576, 65_536, false),
@@ -130,6 +129,9 @@ final class December2026ModelSupportTests: XCTestCase {
         let flux = ModelCatalog.entry(for: "black-forest-labs/flux-3-1-image", provider: .openrouter)
         XCTAssertEqual(flux?.capabilities, [.vision, .imageGeneration])
         XCTAssertFalse(JinModelSupport.isFullySupported(providerType: .openrouter, modelID: "black-forest-labs/flux-3-1-image"))
+        let scaledownOR = ModelCatalog.entry(for: "scaledown/toolcall:free", provider: .openrouter)
+        XCTAssertEqual(scaledownOR?.capabilities, [.toolCalling])
+        XCTAssertFalse(JinModelSupport.isFullySupported(providerType: .openrouter, modelID: "scaledown/toolcall:free"))
     }
 
     func testVercelOpenCodeGoTogetherAndMorphDecember2026Additions() {
@@ -141,7 +143,6 @@ final class December2026ModelSupportTests: XCTestCase {
             ("stepfun/step-5", 1_000_000, 64_000),
             ("recursive/flint-v1.1", 262_144, 262_144),
             ("subquadratic/subq-savant-1.4", 4_194_304, 4_194_304),
-            ("scaledown/toolcall", 1_000_000, nil),
         ]
         for (id, ctx, maxOut) in vercelIDs {
             let entry = ModelCatalog.entry(for: id, provider: .vercelAIGateway)
@@ -157,6 +158,7 @@ final class December2026ModelSupportTests: XCTestCase {
         )
         let scaledownVercel = ModelCatalog.entry(for: "scaledown/toolcall", provider: .vercelAIGateway)
         XCTAssertEqual(scaledownVercel?.capabilities, [.toolCalling])
+        XCTAssertFalse(JinModelSupport.isFullySupported(providerType: .vercelAIGateway, modelID: "scaledown/toolcall"))
 
         // OpenCode Go
         let goIDs: [(String, Int, Int, Bool)] = [
