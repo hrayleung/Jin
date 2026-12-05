@@ -14,7 +14,10 @@ final class ModelCatalogIntegrityTests: XCTestCase {
     /// so a model never gets reasoning/search/tool behavior that its catalog entry does not describe.
     func testModelIDSetsOnlyNameCatalogModels() throws {
         // Speech models have their own catalog (SpeechProviderModelCatalog / SpeechModelCapabilityRegistry).
-        let excludedFiles: Set<String> = ["Sources/Domain/SpeechProviderModelCatalog.swift"]
+        let excludedFiles: Set<String> = [
+            "Sources/Domain/SpeechProviderModelCatalog.swift",
+            "Sources/Domain/SpeechModelCapabilityRegistry.swift",
+        ]
         let setLiteral = #"(?:let|var)\s+\w+ModelIDs\s*:\s*Set<String>\s*=\s*\[((?:"(?:[^"\\]|\\.)*"|[^\]"])*)\]"#
 
         var registryIDs: Set<String> = []
