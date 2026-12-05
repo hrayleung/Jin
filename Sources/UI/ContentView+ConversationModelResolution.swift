@@ -205,7 +205,9 @@ extension ContentView {
         absoluteFallbackModelIDs[providerID] ?? "gpt-5.2"
     }
 
-    private static let absoluteFallbackModelIDs: [String: String] = [
+    /// Keyed by seed provider ID; `ProviderRegistrationCompletenessTests` checks every value is a
+    /// catalog model of that provider.
+    static let absoluteFallbackModelIDs: [String: String] = [
         "anthropic": "claude-opus-5",
         "xai": "grok-4.7",
         "deepseek": "deepseek-flash",
