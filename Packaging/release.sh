@@ -4,8 +4,8 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  jin-release.sh context <version>
-  jin-release.sh publish <version> <notes-file>
+  Packaging/release.sh context <version>
+  Packaging/release.sh publish <version> <notes-file>
 
 Environment:
   DRY_RUN=1            Print the publish flow without changing repo/release state
