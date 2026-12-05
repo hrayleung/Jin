@@ -48,6 +48,28 @@ final class ModelCatalogIntegrityTests: XCTestCase {
         )
     }
 
+    /// `.videoInput` belongs to a (provider, model) pair, and a modality table (models.dev, OpenRouter
+    /// `input_modalities`, vendor docs) is not proof: several models that list video reject it upstream.
+    /// Providers with their own pinned list or structural rule in `ModelCatalogTests` are excluded here.
+    func testVideoInputClaimsAreLiveVerified() throws {
+        let pinnedInModelCatalogTests: Set<ProviderType> = [.openrouter, .opencodeGo, .gemini, .vertexai]
+        let claims = ModelCatalog.orderedRecords
+            .filter { !pinnedInModelCatalogTests.contains($0.key) }
+            .flatMap { provider, records in
+                records.filter { $0.capabilities.contains(.videoInput) }.map { "\(provider.rawValue) \($0.id)" }
+            }
+
+        try assertMatchesBaseline(
+            Set(claims),
+            baseline: "video-input-verified-models",
+            header: "# provider model pairs that claim .videoInput. Add a pair only after a live request carrying a synthetic\n" +
+                "# clip of known content (e.g. four solid colour segments) was answered correctly; a modality table is not proof.\n",
+            exact: true,
+            message: "The .videoInput claims changed. Prove each new claim with a live synthetic-clip request, then " +
+                "update Tests/Baselines/video-input-verified-models.txt"
+        )
+    }
+
     private func assertNoNewExceptions(
         _ current: Set<String>,
         baseline name: String,
@@ -55,8 +77,28 @@ final class ModelCatalogIntegrityTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
+        try assertMatchesBaseline(
+            current,
+            baseline: name,
+            header: "# Grandfathered exceptions for ModelCatalogIntegrityTests. Shrink, never grow.\n",
+            exact: false,
+            message: message,
+            file: file,
+            line: line
+        )
+    }
+
+    /// `exact: false` only rejects entries missing from the baseline; `exact: true` also rejects stale baseline lines.
+    private func assertMatchesBaseline(
+        _ current: Set<String>,
+        baseline name: String,
+        header: String,
+        exact: Bool,
+        message: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws {
         if ProcessInfo.processInfo.environment["JIN_WRITE_BASELINES"] == "1" {
-            let header = "# Grandfathered exceptions for ModelCatalogIntegrityTests. Shrink, never grow.\n"
             let body = current.sorted().joined(separator: "\n")
             try (header + body + "\n").write(
                 to: RepositoryFiles.root.appendingPathComponent("Tests/Baselines/\(name).txt"),
@@ -65,7 +107,12 @@ final class ModelCatalogIntegrityTests: XCTestCase {
             )
             return
         }
-        let newExceptions = current.subtracting(try RepositoryFiles.baseline(name)).sorted()
-        XCTAssertEqual(newExceptions, [], "\(message): \(newExceptions)", file: file, line: line)
+        let baseline = try RepositoryFiles.baseline(name)
+        let added = current.subtracting(baseline).sorted()
+        XCTAssertEqual(added, [], "\(message): \(added)", file: file, line: line)
+        if exact {
+            let removed = baseline.subtracting(current).sorted()
+            XCTAssertEqual(removed, [], "\(message). No longer claimed: \(removed)", file: file, line: line)
+        }
     }
 }

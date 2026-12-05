@@ -4,17 +4,31 @@ on:
   pull_request:
     branches:
       - master
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
-      - "LICENSE*"
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!LICENSE*"
+      # Repository lint tests read these files, so changing them must still run swift test.
+      - "README.md"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".agents/**"
+      - "docs/appcast.xml"
   push:
     branches:
       - master
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
-      - "LICENSE*"
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!LICENSE*"
+      # Repository lint tests read these files, so changing them must still run swift test.
+      - "README.md"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".agents/**"
+      - "docs/appcast.xml"
     tags:
       - "v*"
   workflow_dispatch:

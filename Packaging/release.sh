@@ -203,7 +203,10 @@ sign_appcast() {
   first_url="$(xmllint --xpath "string(/rss/channel/item[1]/enclosure/@url)" docs/appcast.xml)"
   [[ "$first_title" == "$VERSION" ]] || die "First appcast item is not $VERSION."
   [[ "$first_url" == "https://github.com/hrayleung/Jin/releases/download/$TAG/Jin-$VERSION.zip" ]] || die "First appcast enclosure URL does not match $TAG asset."
-  rg -n "sparkle:edSignature|Jin-$VERSION.zip" docs/appcast.xml
+
+  local unsigned_items
+  unsigned_items="$(xmllint --xpath "count(/rss/channel/item[not(enclosure/@*[local-name()='edSignature' and string-length(.) > 0])])" docs/appcast.xml | awk '{printf "%d", $1}')"
+  [[ "$unsigned_items" -eq 0 ]] || die "$unsigned_items appcast item(s) lack sparkle:edSignature; Sparkle clients would reject the update."
 }
 
 commit_appcast_update() {

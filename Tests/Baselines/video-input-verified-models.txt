@@ -1,0 +1,13 @@
+# provider model pairs that claim .videoInput. Add a pair only after a live request carrying a synthetic
+# clip of known content (e.g. four solid colour segments) was answered correctly; a modality table is not proof.
+deepinfra Qwen/Qwen4-Max
+deepinfra nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning
+meta muse-ember-1.0
+meta muse-spark-1.1
+meta muse-spark-1.2
+meta muse-spark-1.2-contributor
+meta muse-spark-1.3
+meta muse-spark-1.3-contributor
+meta muse-wonder-1.0
+mimoTokenPlanOpenAI mimo-v2-omni
+mimoTokenPlanOpenAI mimo-v2.5
