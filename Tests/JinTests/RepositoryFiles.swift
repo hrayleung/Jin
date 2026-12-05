@@ -57,6 +57,15 @@ enum RepositoryFiles {
         }.joined(separator: "\n")
     }
 
+    /// Capture groups 1...n of the first match of `pattern` in `text`; `nil` entries are groups that did not take part.
+    static func firstMatchGroups(_ pattern: String, in text: String) -> [String?]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
+        return (1..<match.numberOfRanges).map { index in
+            Range(match.range(at: index), in: text).map { String(text[$0]) }
+        }
+    }
+
     /// Every capture-group-1 match of `pattern` in `text`.
     static func captures(_ pattern: String, in text: String, options: NSRegularExpression.Options = []) -> [String] {
         guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else { return [] }
