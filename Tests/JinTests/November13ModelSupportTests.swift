@@ -1,7 +1,7 @@
 import XCTest
 @testable import Jin
 
-/// Census additions verified 2026-11-13 (docs/model-census-2026-11-13.md):
+/// Census additions verified 2026-11-13:
 /// Gemini 4 Carbon/Hydrogen (AI Studio + Vertex), gateway copies on
 /// OpenRouter / Vercel / Cloudflare / Databricks, and new hosted IDs on
 /// Together, Fireworks, Modal, Zyphra, and OpenCode Go.

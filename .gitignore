@@ -55,3 +55,7 @@ tmp/sparkle-derived-data/
 
 # OMX local runtime/state artifacts
 .omx/
+
+# Local agent settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
