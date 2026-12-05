@@ -19,6 +19,10 @@ private final class JinAppDelegate: NSObject, NSApplicationDelegate {
         NSApp.appearance = storedMode.resolvedNSAppearance()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainWindowReopener.shared.handleReopen(sender, hasVisibleWindows: flag)
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         // `Process` does not kill its child when the parent exits, so without
         // this sweep every persistent MCP server's node/python child outlives
@@ -77,7 +81,7 @@ struct JinApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: MainWindowReopener.mainWindowID) {
             AppRootContentView(launchCoordinator: launchCoordinator) { container in
                 ContentView()
                     .modelContainer(container)
@@ -99,6 +103,7 @@ struct JinApp: App {
                         await updateManager.checkForUpdatesOnLaunchIfNeeded()
                     }
             }
+            .background(MainWindowReopenRegistration())
             .onAppear {
                 launchCoordinator.startIfNeeded()
                 // Mermaid WKWebView prewarm is demand-driven: the markdown
