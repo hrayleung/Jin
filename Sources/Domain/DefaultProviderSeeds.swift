@@ -45,6 +45,7 @@ enum DefaultProviderSeeds {
             gemini,
             vertexAI,
             zyphra,
+            subq,
             meta,
         ]
     }
@@ -445,6 +446,17 @@ enum DefaultProviderSeeds {
             iconID: LobeProviderIconCatalog.defaultIconID(for: .zyphra),
             baseURL: ProviderType.zyphra.defaultBaseURL,
             models: ModelCatalog.seededModels(for: .zyphra)
+        )
+    }
+
+    static var subq: ProviderConfig {
+        ProviderConfig(
+            id: "subq",
+            name: "SubQ",
+            type: .subq,
+            iconID: LobeProviderIconCatalog.defaultIconID(for: .subq),
+            baseURL: ProviderType.subq.defaultBaseURL,
+            models: ModelCatalog.seededModels(for: .subq)
         )
     }
 

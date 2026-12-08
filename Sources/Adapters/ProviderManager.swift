@@ -86,6 +86,9 @@ actor ProviderManager {
         case .sambanova:
             let apiKey = requiredAPIKey(from: credentials, for: config.type)
             return SambaNovaAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)
+        case .subq:
+            let apiKey = requiredAPIKey(from: credentials, for: config.type)
+            return SubQAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)
         case .databricks:
             let apiKey = requiredAPIKey(from: credentials, for: config.type)
             // A Databricks AI Gateway *anthropic* provider service speaks the Anthropic Messages

@@ -2822,6 +2822,20 @@ extension ModelCatalog {
                maxOutputTokens: 128_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium),
                isFullySupported: true, isSeeded: true),
+        // SubQ Savant 1.4 Free (models.dev `opencode-go`, released 2026-12-06):
+        // Responses-routed via `@ai-sdk/openai` (`OpenCodeGoAdapter.openAIResponsesModelIDs`),
+        // 4M context / 4M output, always-on reasoning effort low/high/max, temperature: false.
+        // `.nativePDF` stays off on Go (hosted `/files` unverified, same as `gpt-5.6-luna`).
+        Record(id: "subq-savant-1.4-free", displayName: "SubQ Savant 1.4 Free",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 4_194_304,
+               maxOutputTokens: 4_194_304,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]
+               ),
+               isFullySupported: true, isSeeded: true),
         // Muse Spark 1.2 on OpenCode Go. Live `/zen/go/v1/models` (2026-08-20) lists BOTH
         // `muse-spark-1.2` (Standard) and `muse-spark-1.2-contributor`. The marketing
         // page currently highlights Contributor, but Fetch Models returns the Standard
@@ -3568,6 +3582,12 @@ extension ModelCatalog {
                maxOutputTokens: 131_072,
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
+        Record(id: "morph-qwen4-35b-a3b", displayName: "Qwen4 35B A3B (Fast)",
+               capabilities: [.streaming],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
         // Live on morphllm.com/api/models/json (verified 2026-09 / 2026-10-18):
         // `morph-dsv41flash` and `morph-dsv41flash-1017` are Morph's hosted copies of
         // DeepSeek-V4.1-Flash (0910 and 1017 snapshots); `morph-glm52-744b`,
@@ -3907,6 +3927,17 @@ extension ModelCatalog {
     // that workspace deployed (or Shared Endpoints the token is allowed to hit).
     // modal.com/docs/guide/endpoints — one token, many endpoint URLs.
     static let modalRecords: [Record] = [
+        // Qwen4 35B A3B (Modal Shared Endpoints, released Dec 2026):
+        // 1M context, text+image (`.videoInput` withheld until live-probed), tools,
+        // reasoning effort none/low/high/xhigh.
+        Record(id: "Qwen/Qwen4-35B-A3B", displayName: "Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         // Z.ai GLM-5.4 (modal.com/library/zai/glm-5-4.md, released Nov 2026):
         // 1M context, text + image (`.videoInput` withheld until live-probed), tools,
         // always-on reasoning_effort low/high/max. Max output unpublished -> nil.

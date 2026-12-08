@@ -742,6 +742,22 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
                                                      supportedEfforts: [.none, .low, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
+        // Live /api/v1/models (2026-12-08): 1M context / 65,536 max output, text+image+video
+        // (videoInput withheld until live-probed).
+        Record(id: "qwen/qwen4-35b-a3b", displayName: "Qwen: Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "qwen/qwen4-35b-a3b:tee", displayName: "Qwen: Qwen4 35B A3B (TEE)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         // Official live /models, verified 2026-11-10. Limits and effort bands belong to this gateway.
         Record(id: "thinkingmachines/inkling-2-small:free", displayName: "Thinking Machines: Inkling 2 Small (free)",
                capabilities: [.streaming, .toolCalling, .reasoning, .vision],
@@ -791,6 +807,15 @@ extension ModelCatalog {
                isFullySupported: true, isSeeded: false),
         // Audio uses the existing input_audio path; PDF/video inputs remain unclaimed.
         Record(id: "stealth/crouton-alpha", displayName: "Crouton Alpha",
+               capabilities: [.streaming, .toolCalling, .vision, .audio, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max,
+                                                     supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Live /api/v1/models (2026-12-08): 1M context / 943,718 max output.
+        // Audio uses the existing input_audio path; PDF/video inputs remain unclaimed.
+        Record(id: "stealth/tinsel-alpha", displayName: "Tinsel Alpha",
                capabilities: [.streaming, .toolCalling, .vision, .audio, .reasoning],
                contextWindow: 1_048_576,
                maxOutputTokens: 943_718,

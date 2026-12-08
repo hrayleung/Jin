@@ -161,7 +161,7 @@ struct WebSearchControlMenuView: View {
                 case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter, .groq,
                      .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .gemini, .vertexai, .deepseek,
                      .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanAnthropic,
-                     .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo, .zyphra, .makora, .meta, .kimiForCoding, .none:
+                     .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .zyphra, .makora, .meta, .kimiForCoding, .none:
                     EmptyView()
                 }
             }

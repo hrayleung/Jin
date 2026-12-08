@@ -1180,7 +1180,7 @@ enum ModelCapabilityRegistry {
             return .gemini
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .xai, .deepseek,
-             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .perplexity, .modal, .morphllm, .opencodeGo,
+             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .subq, .databricks, .perplexity, .modal, .morphllm, .opencodeGo,
              .zyphra, .makora, .meta, .runinfra, .none:
             return .openAICompatible
         }
@@ -1207,7 +1207,9 @@ enum ModelCapabilityRegistry {
                      "meituan/longcat-2.5", "zai/glm-5.3-flashx-legal",
                      "anthropic/claude-fable-5.2", "anthropic/claude-fable-5.2-fast",
                      "deepseek/deepseek-v4.1-flash-1017-ultrafast",
-                     "humansand/ampersand-v0.1", "meta/muse-ember"].contains(lower)
+                     "humansand/ampersand-v0.1", "meta/muse-ember",
+                     "alibaba/qwen4-35b-a3b", "stealth/tinsel-alpha",
+                     "subquadratic/subq-savant-1.4"].contains(lower)
         case .baseten:
             return lower != "moonshotai/kimi-k3.1-pro"
         default:
@@ -1838,7 +1840,8 @@ enum ModelCapabilityRegistry {
         case .opencodeGo where glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.low, .high, .max]
         case .opencodeGo where opencodeGoOxAlphaReasoningEffortModelIDs.contains(lowerModelID)
-            || lowerModelID == "kimi-k3.1-pro":
+            || lowerModelID == "kimi-k3.1-pro"
+            || lowerModelID == "subq-savant-1.4-free":
             return [.low, .high, .max]
         case .opencodeGo where opencodeGoGLMHighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.high, .max]
@@ -1878,6 +1881,9 @@ enum ModelCapabilityRegistry {
             return [.low, .high, .max]
         case .zhipuCodingPlan where zhipuGLM52HighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.high, .max]
+        case .subq:
+            // SubQ Savant accepts `low`, `high` (default), and `max`.
+            return [.low, .high, .max]
         case .meta where lowerModelID == "muse-wonder-1.0" || lowerModelID == "muse-spark-1.3":
             // dev.meta.ai/docs/reasoning: `max` (parallel multi-agent heavy thinking)
             // is supported by `muse-wonder-1.0` and `muse-spark-1.3` only.
@@ -2108,7 +2114,7 @@ enum ModelCapabilityRegistry {
             return routerWebSearchModelIDs.contains(lowerModelID)
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .groq,
              .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .zyphra, .makora, .kimiForCoding, .none:
+             .mimoTokenPlanAnthropic, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .zyphra, .makora, .kimiForCoding, .none:
             return false
         }
     }
@@ -2390,7 +2396,7 @@ enum ModelCapabilityRegistry {
             return supportsGoogleCodeExecution(lowerModelID: lowerModelID, providerType: .vertexai)
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .perplexity, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra,
-             .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm,
+             .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm,
              .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
@@ -2423,7 +2429,7 @@ enum ModelCapabilityRegistry {
         case .openai, .openaiWebSocket, .anthropic, .claudeManagedAgents, .xai, .githubCopilot,
              .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter, .perplexity,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo,
+             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo,
              .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
