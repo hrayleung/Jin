@@ -153,6 +153,11 @@ enum ModelSettingsResolver {
             // {type:"disabled"} / reasoning_effort "none" both return HTTP 400).
             return false
         }
+        if providerType == .subq {
+            // SubQ Savant always reasons before answering (`reasoning_effort: "none"`
+            // and `reasoning.enabled: false` return HTTP 400 unsupported_value).
+            return false
+        }
         if providerType == .kimiForCoding {
             // Kimi K2.7 Code is thinking-always-on (Kimi Code docs: "Thinking: ON";
             // requests without thinking are silently routed to K2.6). K3 keeps its
@@ -391,6 +396,7 @@ enum ModelSettingsResolver {
         "minimax-m3.1-flash",
         "minimax-m4",
         "kimi-k3.1-pro",
+        "subq-savant-1.4-free",
     ]
 
     /// Zhipu / Z.AI Coding Plan IDs whose thinking cannot be turned off. GLM-5.3
@@ -573,6 +579,10 @@ enum ModelSettingsResolver {
         // Paper Instruments Ultramarine 1 Flash (released 2026-11-12):
         // published band low/high/max (+budget_tokens) has no `none`.
         "paperinstruments/ultramarine-1-flash",
+        // Stealth Tinsel Alpha (`max` only) & SubQ Savant 1.4 (`low`/`high`/`max`)
+        // on Vercel (live /v1/models 2026-12-08): no `none` in band.
+        "stealth/tinsel-alpha",
+        "subquadratic/subq-savant-1.4",
     ]
 
     /// Cloudflare AI Gateway IDs whose reasoning cannot be disabled. Exact-ID only,

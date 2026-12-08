@@ -1438,6 +1438,14 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(type: .effort,
                                                      supportedEfforts: [.none, .low, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
+        // Live /v1/models (2026-12-08): 1M context / 262,144 max output, effort none/low/high/xhigh.
+        Record(id: "alibaba/qwen4-35b-a3b", displayName: "Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(type: .effort,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         Record(id: "recursive/flint-v1.0", displayName: "Flint",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 262_144,
@@ -2669,6 +2677,16 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Stealth Tinsel Alpha (live /v1/models 2026-12-08): 1,048,576 / 1,048,576,
+        // text+image+pdf (`.nativePDF` withheld on Chat Completions gateway), effort `max` only.
+        Record(id: "stealth/tinsel-alpha", displayName: "Tinsel Alpha",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.max]),
                isFullySupported: true, isSeeded: false),
         // NVIDIA Nemotron 3.5 Super VL (created 2026-10-15): 1,048,576 / 1,048,576
         // on the live gateway, text+image input (`.videoInput` withheld on this

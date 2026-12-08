@@ -21,7 +21,7 @@ extension ChatAuxiliaryControlSupport {
         case .openai, .openaiWebSocket, .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .anthropic, .claudeManagedAgents, .perplexity, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra,
              .xai, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI,
-             .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
+             .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
     }
@@ -37,7 +37,7 @@ extension ChatAuxiliaryControlSupport {
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter, .perplexity,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .gemini, .vertexai, .deepseek,
              .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI,
-             .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .kimiForCoding, .none:
+             .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .kimiForCoding, .none:
             return false
         }
     }

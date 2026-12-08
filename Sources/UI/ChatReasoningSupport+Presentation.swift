@@ -14,7 +14,7 @@ extension ChatReasoningSupport {
             return "Reasoning: \(label)"
         case .openai, .openaiWebSocket, .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .xai, .deepseek,
-             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo,
+             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo,
              .router, .zyphra, .makora, .meta, .none:
             return "Reasoning: \(label)"
         }

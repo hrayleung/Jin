@@ -289,6 +289,10 @@ enum ChatModelSelectionSupport {
                 }
             }
             return nil
+        case .subq:
+            return models.first(where: { $0.id == "subq-savant-1.4" })?.id
+                ?? models.first(where: { $0.id == "subq-savant-latest" })?.id
+                ?? models.first?.id
         case .zyphra:
             return models.first(where: { $0.id == "zyphra/ZAYA1-8B" })?.id
                 ?? models.first(where: { $0.id == "moonshotai/Kimi-K2.6" })?.id

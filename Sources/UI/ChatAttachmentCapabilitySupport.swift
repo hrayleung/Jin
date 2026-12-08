@@ -18,7 +18,7 @@ extension ChatModelCapabilitySupport {
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .anthropic, .claudeManagedAgents, .perplexity,
              .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI,
-             .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
+             .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
     }
@@ -69,7 +69,7 @@ extension ChatModelCapabilitySupport {
             return GeminiModelConstants.supportsVertexNativePDF(modelID)
         case .anthropic, .claudeManagedAgents, .openrouter:
             return JinModelSupport.supportsNativePDF(providerType: providerType, modelID: modelID)
-        case .openai, .openaiWebSocket, .xai, .meta:
+        case .openai, .openaiWebSocket, .xai, .meta, .subq:
             return true
         case .opencodeGo:
             // Responses-routed Muse Spark IDs emit inline `input_file`. Exact IDs from
@@ -145,7 +145,7 @@ extension ChatModelCapabilitySupport {
         // Router: every model in its live catalog reports `modalities.input` as
         // text (+image) only — no audio anywhere in the fleet.
         case .anthropic, .claudeManagedAgents, .perplexity, .groq, .cohere, .xai, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
+             .mimoTokenPlanAnthropic, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
     }

@@ -230,6 +230,8 @@ enum LobeProviderIconCatalog {
         LobeProviderIcon(id: "Straico", docsSlug: "straico", filename: "straico.svg"),
         LobeProviderIcon(id: "StreamLake", docsSlug: "stream-lake", filename: "streamlake.svg"),
         LobeProviderIcon(id: "SubModel", docsSlug: "sub-model", filename: "submodel.svg"),
+        // SubQ five-square brand mark from https://subq.ai/favicon.svg.
+        LobeProviderIcon(id: "SubQ", docsSlug: "subq", filename: "subq.svg"),
         LobeProviderIcon(id: "Targon", docsSlug: "targon", filename: "targon.svg"),
         LobeProviderIcon(id: "Tencent", docsSlug: "tencent", filename: "tencent.svg"),
         LobeProviderIcon(id: "TencentCloud", docsSlug: "tencent-cloud", filename: "tencentcloud.svg"),
@@ -320,6 +322,8 @@ enum LobeProviderIconCatalog {
             return "Cerebras"
         case .sambanova:
             return "SambaNova"
+        case .subq:
+            return "SubQ"
         case .databricks:
             return "Dbrx"
         case .modal:

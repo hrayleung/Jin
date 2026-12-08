@@ -21,7 +21,7 @@ extension ProviderFormSupport {
         case .githubCopilot, .openai, .openaiWebSocket, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter,
              .anthropic, .claudeManagedAgents, .perplexity, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .xai,
              .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI,
-             .fireworks, .cerebras, .sambanova, .databricks, .morphllm, .opencodeGo, .router, .runinfra, .gemini, .zyphra, .makora, .meta, .kimiForCoding:
+             .fireworks, .cerebras, .sambanova, .subq, .databricks, .morphllm, .opencodeGo, .router, .runinfra, .gemini, .zyphra, .makora, .meta, .kimiForCoding:
             return .apiKey
         case .modal:
             return .proxyTokenPair

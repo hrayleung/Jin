@@ -409,6 +409,7 @@ private let openAIResponsesSamplingDeniedExactModelIDs: Set<String> = [
     "gpt-6-luna-pro",
     "gpt-daybreak-red-latest",
     "gpt-daybreak-blue-latest",
+    "subq-savant-1.4-free",
 ]
 
 func supportsOpenAIResponsesSamplingParameters(

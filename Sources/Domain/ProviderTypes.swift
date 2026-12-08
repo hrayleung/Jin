@@ -86,6 +86,7 @@ enum ProviderType: String, Codable, CaseIterable {
     case router
     case runinfra
     case sambanova
+    case subq
     case together
     case vercelAIGateway
     case vertexai
@@ -127,6 +128,7 @@ enum ProviderType: String, Codable, CaseIterable {
         case .fireworks: return "Fireworks"
         case .cerebras: return "Cerebras"
         case .sambanova: return "SambaNova"
+        case .subq: return "SubQ"
         case .databricks: return "Databricks"
         case .modal: return "Modal"
         case .makora: return "Makora"
@@ -164,7 +166,7 @@ enum ProviderType: String, Codable, CaseIterable {
     var supportsNativePDFUpload: Bool {
         switch self {
         case .openai, .openaiWebSocket, .anthropic, .claudeManagedAgents, .xai, .gemini, .vertexai,
-             .meta, .opencodeGo, .openrouter, .vercelAIGateway:
+             .meta, .opencodeGo, .openrouter, .subq, .vercelAIGateway:
             return true
         default:
             return false
@@ -205,6 +207,7 @@ enum ProviderType: String, Codable, CaseIterable {
         case .fireworks: return "https://api.fireworks.ai/inference/v1"
         case .cerebras: return "https://api.cerebras.ai/v1"
         case .sambanova: return "https://api.sambanova.ai/v1"
+        case .subq: return "https://api.subq.ai/v1"
         case .databricks: return "https://dbc-00000000-0000.cloud.databricks.com/serving-endpoints"
         // Modal Shared API. The routing region is part of the host — swap
         // `us-west` for us-east / ca-central / eu-west / ap-south, or paste an
