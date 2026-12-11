@@ -64,6 +64,27 @@ extension ModelCatalog {
                contextWindow: 256_000,
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
+        // Catalog-only — Z.ai GLM-5.4 (docs.mistral.ai/models/zai-glm-5-4, GA
+        // 2026-12-02): third-party open-weight model hosted by Mistral.
+        // Inputs: text (`inputs: ["text"]`), outputs: text + reasoning, 1M context /
+        // 128K max output, function calling + structured outputs + prefix caching.
+        // Reasoning effort is undocumented on Mistral's wrapper, so reasoningConfig stays nil.
+        Record(id: "zai-glm-5-4", displayName: "Z.ai GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        // Catalog-only — DeepSeek V4.1 Flash 1017 (docs.mistral.ai/models/deepseek-v4-flash-1017,
+        // public preview 2026-10-28): third-party open-weight model hosted by Mistral.
+        // Inputs: text + image, outputs: text + reasoning, 1M context / 128K max output,
+        // function calling + structured outputs + prefix caching.
+        Record(id: "deepseek-v4-1-flash-1017", displayName: "DeepSeek V4.1 Flash 1017",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
         // Catalog-only — Z.ai GLM 5.3 (docs.mistral.ai/models/zai-glm-5-3, GA
         // 2026-09-28): third-party open-weight model hosted unmodified by Mistral.
         // Text model on this endpoint (no vision), 1M context / 128K max output,

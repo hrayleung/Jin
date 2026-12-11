@@ -311,6 +311,7 @@ enum ModelSettingsResolver {
         "deepseek-ai/deepseek-v4.1-flash",
         "deepseek-ai/deepseek-v4.1-flash-1017",
         "deepseek-ai/deepseek-v4.1-flash-1017-fast",
+        "deepseek-ai/deepseek-v4.1-flash-1017-spot",
         // Beam 1.0 501B A23B + Muse Spark Open 816B A42B (2026-10-15):
         // effort-only reasoning options (low..max / low..xhigh, no toggle or `none`).
         "reflection/beam-1.0-501b-a23b",
@@ -396,6 +397,7 @@ enum ModelSettingsResolver {
         "minimax-m3.1-flash",
         "minimax-m4",
         "kimi-k3.1-pro",
+        "muse-ember-1.1-free",
         "subq-savant-1.4-free",
     ]
 
@@ -422,6 +424,7 @@ enum ModelSettingsResolver {
         "z-ai/glm-5.4",
         "stepfun/step-5",
         "amazon/ergo-1.0",
+        "amazon/ergo-1.0:tee",
         "recursive/flint-v1.1:free",
         "~recursive/flint-latest:free",
         "openai/gpt-6.2-astra",
@@ -446,6 +449,7 @@ enum ModelSettingsResolver {
         "baidu/ernie-5.5-flash-preview:free",
         "anthropic/claude-fable-5.2",
         "meta/muse-ember",
+        "meta/muse-ember-1.1:free",
         "liquid/lfm-3-1.7b",
         "liquid/lfm-3-1.7b:free",
         "openai/gpt-6-astra",
@@ -524,6 +528,7 @@ enum ModelSettingsResolver {
         "anthropic/claude-fable-5.2-fast",
         "humansand/ampersand-v0.1",
         "meta/muse-ember",
+        "meta/muse-ember-1.1",
         "openai/gpt-6-astra",
         "spacexai/grok-4.7",
         "xai/grok-4.6",
@@ -564,6 +569,7 @@ enum ModelSettingsResolver {
         // LiquidAI LFM2.5-24B-A2B (2026-10-14..16): effort-only bands without `none`.
         "reflection/beam",
         "reflection/beam-free",
+        "reflection/beam-contributor",
         "elorian/glimpse",
         "stealth/cat-jam",
         "liquid/lfm2.5-24b-a2b",
@@ -605,10 +611,12 @@ enum ModelSettingsResolver {
         // MiniMax-M3.1-Flash (listed 2026-10-19): always-on reasoning low..max.
         "minimax/m3.1-flash",
         "minimax/minimax-m3.1-flash",
+        "minimax/m4",
         // Claude Fable 5.2 + Gemini 4 Carbon/Hydrogen (catalog fetched 2026-11-13/15):
         // adaptive thinking / thinkingLevel are always on upstream.
         "anthropic/claude-fable-5.2",
         "meta/muse-ember-1.0",
+        "meta/muse-ember-1.1",
         "google/gemini-4-carbon",
         "google-vertex-ai/google/gemini-4-carbon",
         "google-ai-studio/gemini-4-carbon",
@@ -638,6 +646,9 @@ enum ModelSettingsResolver {
         // Gemini 4 Neon on Unity Gateway (query-reason-models.md, 2026-11-25):
         // always-on reasoning (low/medium/high, default medium; none/minimal rejected).
         "system.ai.gemini-4-neon",
+        // Amazon Ergo 1.0 on Unity Gateway (query-reason-models.md, 2026-12-04):
+        // always-on reasoning (low/medium/high/xhigh/max, default medium; none rejected).
+        "system.ai.amazon-ergo-1-0",
     ]
 
     /// Kimi for Coding IDs whose thinking is always-on (Kimi Code docs list

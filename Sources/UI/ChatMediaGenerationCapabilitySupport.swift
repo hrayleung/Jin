@@ -5,6 +5,7 @@ extension ChatModelCapabilitySupport {
         lowerModelID == "gemini-3-pro-image-preview"
             || lowerModelID == "gemini-3.1-flash-image-preview"
             || lowerModelID == "gemini-nano-banana-2.1"
+            || lowerModelID == "gemini-nano-banana-3"
     }
 
     static func supportedCurrentModelImageAspectRatios(lowerModelID: String) -> [ImageAspectRatio] {
@@ -12,7 +13,8 @@ extension ChatModelCapabilitySupport {
             return []
         }
         if lowerModelID == "gemini-3.1-flash-image-preview"
-            || lowerModelID == "gemini-nano-banana-2.1" {
+            || lowerModelID == "gemini-nano-banana-2.1"
+            || lowerModelID == "gemini-nano-banana-3" {
             return ImageAspectRatio.nanoBanana2SupportedCases
         }
         return ImageAspectRatio.defaultSupportedCases
@@ -21,6 +23,9 @@ extension ChatModelCapabilitySupport {
     static func supportedCurrentModelImageSizes(lowerModelID: String) -> [ImageOutputSize] {
         if lowerModelID == "gemini-3.1-flash-image-preview" {
             return ImageOutputSize.nanoBanana2SupportedCases
+        }
+        if lowerModelID == "gemini-nano-banana-3" {
+            return ImageOutputSize.nanoBanana3SupportedCases
         }
         // gemini-nano-banana-2.1 falls through to the default set — its documented
         // sizes are 1K/2K/4K and 512px is not offered.

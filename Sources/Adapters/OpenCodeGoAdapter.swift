@@ -93,6 +93,7 @@ actor OpenCodeGoAdapter: LLMProviderAdapter {
         "muse-spark-1.2-contributor",
         "muse-spark-1.3",
         "muse-spark-1.3-contributor",
+        "muse-ember-1.1-free",
         "subq-savant-1.4-free",
     ]
 
