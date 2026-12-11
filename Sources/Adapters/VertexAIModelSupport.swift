@@ -22,6 +22,8 @@ struct VertexAIModelSupport {
         ("gemini-3.6-flash", "Gemini 3.6 Flash", 1_048_576),
         ("gemini-3.5-flash", "Gemini 3.5 Flash", 1_048_576),
         ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", 1_048_576),
+        ("gemini-nano-banana-3", "Gemini Nano Banana 3", 131_072),
+        ("gemini-nano-banana-2.1", "Gemini Nano Banana 2.1", 131_072),
         ("gemini-3-pro-image", "Gemini 3 Pro Image", 65_536),
         ("gemini-3.1-flash-image", "Gemini 3.1 Flash Image", 131_072),
         ("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite", 1_048_576),
@@ -98,11 +100,15 @@ struct VertexAIModelSupport {
 
     func supportsImageSize(_ modelID: String, imageSize: ImageOutputSize) -> Bool {
         guard supportsImageSize(modelID) else { return false }
+        let lower = modelID.lowercased()
+        if imageSize == .size8K {
+            return GeminiModelConstants.imageModelsWith8KModelIDs.contains(lower)
+        }
         if GeminiModelConstants.isFlashLiteImageGenerationModel(modelID) {
             return imageSize == .size1K
         }
         if GeminiModelConstants.isProImageGenerationModel(modelID)
-            || GeminiModelConstants.imageModelsWithout512pxModelIDs.contains(modelID.lowercased()) {
+            || GeminiModelConstants.imageModelsWithout512pxModelIDs.contains(lower) {
             return imageSize != .size512px
         }
         return true
@@ -116,6 +122,8 @@ struct VertexAIModelSupport {
         switch controls.imageGeneration?.imageSize {
         case .size512px:
             return VertexImageRequestTimeout.size1KSeconds
+        case .size8K:
+            return VertexImageRequestTimeout.size8KSeconds
         case .size4K:
             return VertexImageRequestTimeout.size4KSeconds
         case .size2K:
@@ -263,7 +271,7 @@ struct VertexAIModelSupport {
                 supportedEfforts: [.low, .medium, .high, .xhigh]
             )
         }
-        if lower == "gemini-nano-banana-2.1" {
+        if lower == "gemini-nano-banana-3" || lower == "gemini-nano-banana-2.1" {
             return ModelReasoningConfig(
                 type: .effort, defaultEffort: .medium,
                 supportedEfforts: [.minimal, .medium, .high])
@@ -302,4 +310,5 @@ private enum VertexImageRequestTimeout {
     static let size1KSeconds: TimeInterval = 360
     static let size2KSeconds: TimeInterval = 720
     static let size4KSeconds: TimeInterval = 1_200
+    static let size8KSeconds: TimeInterval = 1_800
 }

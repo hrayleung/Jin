@@ -151,14 +151,19 @@ enum GeminiRequestSupport {
 
     static func supportsImageSize(_ modelID: String, imageSize: ImageOutputSize) -> Bool {
         guard supportsImageSize(modelID) else { return false }
+        let lower = modelID.lowercased()
+        // 8K output is supported only by models in imageModelsWith8KModelIDs (Nano Banana 3).
+        if imageSize == .size8K {
+            return GeminiModelConstants.imageModelsWith8KModelIDs.contains(lower)
+        }
         // Pro Image: 1K/2K/4K only. Flash Image: 512px + 1K/2K/4K.
         // Flash-Lite Image: 1K only (docs: 1024px / 1K).
-        // Nano Banana 2.1: Flash-class but 1K/2K/4K only (no 512px).
+        // Nano Banana 2.1 / 3: Flash-class but no 512px.
         if GeminiModelConstants.isFlashLiteImageGenerationModel(modelID) {
             return imageSize == .size1K
         }
         if GeminiModelConstants.isProImageGenerationModel(modelID)
-            || GeminiModelConstants.imageModelsWithout512pxModelIDs.contains(modelID.lowercased()) {
+            || GeminiModelConstants.imageModelsWithout512pxModelIDs.contains(lower) {
             return imageSize != .size512px
         }
         return true

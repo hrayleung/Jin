@@ -829,6 +829,17 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: false),
+        // DeepSeek-V4.1-Flash-1017-spot (docs.together.ai/docs/changelog, 2026-12-09):
+        // Serverless NVFP4 spot tier, 1,000,000 context, function calling, structured
+        // outputs, cached-input ($0.004/M) -> promptCaching, same low/high/max band.
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot", displayName: "DeepSeek V4.1 Flash 1017 Spot",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         Record(id: "openai/gpt-oss-120b", displayName: "GPT-OSS 120B",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 128_000,
@@ -2822,6 +2833,20 @@ extension ModelCatalog {
                maxOutputTokens: 128_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium),
                isFullySupported: true, isSeeded: true),
+        // Muse Ember 1.1 Free (live /zen/go/v1/models + models.dev `opencode-go`,
+        // released 2026-12-09): Responses-routed via `@ai-sdk/openai`, 1M context /
+        // 270,000 output, always-on reasoning minimal..max (default max).
+        // `.nativePDF` and `.videoInput` stay off on Go.
+        Record(id: "muse-ember-1.1-free", displayName: "Muse Ember 1.1 Free",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 270_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   defaultEffort: .max,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]
+               ),
+               isFullySupported: true, isSeeded: true),
         // SubQ Savant 1.4 Free (models.dev `opencode-go`, released 2026-12-06):
         // Responses-routed via `@ai-sdk/openai` (`OpenCodeGoAdapter.openAIResponsesModelIDs`),
         // 4M context / 4M output, always-on reasoning effort low/high/max, temperature: false.
@@ -3482,6 +3507,14 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .medium,
                    supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: true),
+        // dev.meta.ai/docs/muse-ember (2026-12-08). Standard only; no Contributor alias.
+        // Video input is documented upstream, but `.videoInput` stays withheld until a live synthetic-clip probe.
+        Record(id: "muse-ember-1.1", displayName: "Muse Ember 1.1",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .audio, .nativePDF, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 524_288,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max, supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: true),
         // dev.meta.ai/docs/muse-ember (2026-11-09). Standard only; no Contributor alias.
         Record(id: "muse-ember-1.0", displayName: "Muse Ember",
