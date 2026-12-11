@@ -55,7 +55,7 @@ final class Dec2026RecentModelsSupportTests: XCTestCase {
         )
         XCTAssertTrue(ChatView.geminiImageGenerationModelIDs.contains("gemini-nano-banana-3"))
 
-        // Verify Gemini generationConfig omits temperature/topP/seed and passes 8K imageSize.
+        // Verify Gemini generationConfig omits temperature/topP/seed/maxOutputTokens and passes 8K imageSize.
         var controls = GenerationControls(
             temperature: 0.7,
             maxTokens: 4096,
@@ -72,9 +72,27 @@ final class Dec2026RecentModelsSupportTests: XCTestCase {
         XCTAssertNil(config["temperature"])
         XCTAssertNil(config["topP"])
         XCTAssertNil(config["seed"])
+        XCTAssertNil(config["maxOutputTokens"])
         let imageConfig = try XCTUnwrap(config["imageConfig"] as? [String: Any])
         XCTAssertEqual(imageConfig["imageSize"] as? String, "8K")
         XCTAssertEqual(imageConfig["aspectRatio"] as? String, "16:9")
+
+        // Verify Nano Banana 2.1 also omits maxOutputTokens, while standard Gemini models keep it.
+        XCTAssertFalse(GeminiModelConstants.supportsMaxOutputTokens("gemini-nano-banana-3"))
+        XCTAssertFalse(GeminiModelConstants.supportsMaxOutputTokens("google/gemini-nano-banana-3"))
+        XCTAssertFalse(GeminiModelConstants.supportsMaxOutputTokens("gemini-nano-banana-2.1"))
+        XCTAssertTrue(GeminiModelConstants.supportsMaxOutputTokens("gemini-3.8-flash"))
+        let flashConfig = GeminiRequestSupport.generationConfig(controls: controls, modelID: "gemini-3.8-flash")
+        XCTAssertEqual(flashConfig["maxOutputTokens"] as? Int, 4096)
+
+        // Verify OpenAI-compatible gateway (Vercel) also omits max_tokens for Nano Banana 3.
+        XCTAssertNil(
+            OpenAICompatibleRequestSupport.resolvedMaxTokens(
+                requested: 4096,
+                providerType: .vercelAIGateway,
+                modelID: "google/gemini-nano-banana-3"
+            )
+        )
     }
 
     func testNanoBanana3OnGateways() throws {

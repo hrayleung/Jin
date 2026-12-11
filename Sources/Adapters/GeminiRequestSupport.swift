@@ -200,7 +200,7 @@ enum GeminiRequestSupport {
         if supportsCustomSampling, let temperature = controls.temperature {
             config["temperature"] = temperature
         }
-        if let maxTokens = controls.maxTokens {
+        if GeminiModelConstants.supportsMaxOutputTokens(modelID), let maxTokens = controls.maxTokens {
             config["maxOutputTokens"] = maxTokens
         }
         if supportsCustomSampling, let topP = controls.topP {

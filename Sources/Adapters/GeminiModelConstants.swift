@@ -166,6 +166,16 @@ enum GeminiModelConstants {
         "gemini-nano-banana-2.1",
     ]
 
+    /// Exact image model IDs that reject or break on `maxOutputTokens` /
+    /// `max_output_tokens` (`gemini-nano-banana-3` returns HTTP 400
+    /// "max_output_tokens is not supported for this model."; Google AI
+    /// Developers Forum + Firebase AI Logic docs also advise omitting
+    /// `maxOutputTokens` on `gemini-nano-banana-2.1`).
+    static let maxOutputTokensUnsupportedModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
+        "gemini-nano-banana-2.1",
+    ]
+
     /// Flash-Lite Image is 1K-only (docs: 1024px).
     static let flashLiteImageGenerationModelIDs: Set<String> = [
         "gemini-3.1-flash-lite-image",
@@ -270,8 +280,17 @@ enum GeminiModelConstants {
         !imageSeedUnsupportedModelIDs.contains(canonicalTerminalModelID(modelID))
     }
 
+    /// Whether the model accepts `maxOutputTokens` / `max_tokens`.
+    /// Path-qualified and gateway-prefixed IDs are canonicalized first.
+    static func supportsMaxOutputTokens(_ modelID: String) -> Bool {
+        !maxOutputTokensUnsupportedModelIDs.contains(canonicalTerminalModelID(modelID))
+    }
+
     static func supportsExplicitContextCaching(_ modelID: String) -> Bool {
-        canonicalTerminalModelID(modelID) != "gemini-4-neon"
+        let canonical = canonicalTerminalModelID(modelID)
+        return canonical != "gemini-4-neon"
+            && canonical != "gemini-nano-banana-3"
+            && canonical != "gemini-nano-banana-2.1"
     }
 
     /// Terminal model ID from path-qualified forms used by Gemini/Vertex routing.

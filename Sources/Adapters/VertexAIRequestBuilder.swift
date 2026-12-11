@@ -38,6 +38,12 @@ struct VertexAIRequestBuilder {
         if !GeminiModelConstants.supportsExplicitContextCaching(normalizedModelID) {
             body.removeValue(forKey: "cachedContent")
         }
+        if !GeminiModelConstants.supportsMaxOutputTokens(normalizedModelID),
+           var generationConfig = body["generationConfig"] as? [String: Any] {
+            generationConfig.removeValue(forKey: "maxOutputTokens")
+            generationConfig.removeValue(forKey: "max_output_tokens")
+            body["generationConfig"] = generationConfig
+        }
 
         return try NetworkRequestFactory.makeJSONRequest(
             url: endpoint,
