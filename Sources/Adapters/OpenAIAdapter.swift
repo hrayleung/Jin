@@ -25,8 +25,7 @@ actor OpenAIAdapter: LLMProviderAdapter {
             return try makeImageGenerationStream(messages: messages, modelID: modelID, controls: controls)
         }
 
-        // OpenAI currently documents audio input support primarily on Chat Completions.
-        // Route audio-bearing requests through the OpenAI-compatible Chat Completions path.
+        // Only legacy audio models need Chat Completions. Astra accepts Responses audio.
         if shouldRouteToChatCompletionsForAudio(messages: messages, modelID: modelID) {
             let chatCompletionsAdapter = OpenAICompatibleAdapter(
                 providerConfig: providerConfig,

@@ -41,7 +41,10 @@ extension TextToSpeechPluginSettingsView {
                 }
             }
 
-            if openRouterVoiceChoices.isEmpty {
+            if SpeechModelCapabilityRegistry.usesOpenRouterVoicePrompt(model: openRouterModel) {
+                Text("Describe the voice and delivery in the input text.")
+                    .foregroundStyle(.secondary)
+            } else if openRouterVoiceChoices.isEmpty {
                 JinSettingsTextFieldRow(
                     "Voice",
                     prompt: "Voice ID",
@@ -61,9 +64,14 @@ extension TextToSpeechPluginSettingsView {
             }
 
             JinSettingsPickerRow("Format", selection: $openRouterResponseFormat) {
-                ForEach(Self.openRouterResponseFormats, id: \.self) { format in
+                ForEach(openRouterResponseFormats, id: \.self) { format in
                     Text(format).tag(format)
                 }
+            }
+            .onAppear { normalizeOpenRouterResponseFormatIfNeeded() }
+            .onChange(of: openRouterModel) { _, _ in
+                normalizeOpenRouterResponseFormatIfNeeded()
+                normalizeOpenRouterVoiceIfNeeded()
             }
             .disabled(lowLatencyStreaming && supportsStreaming)
         }

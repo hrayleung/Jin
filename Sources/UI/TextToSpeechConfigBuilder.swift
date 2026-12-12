@@ -95,13 +95,15 @@ struct TextToSpeechConfigBuilder {
         )
         let fallbackFormat = capabilities.responseFormats.first ?? "mp3"
         let storedFormat = defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterResponseFormat)
+        let voice = SpeechModelCapabilityRegistry.usesOpenRouterVoicePrompt(model: model)
+            ? "" : defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterVoice) ?? ""
 
         return .openRouter(
             TextToSpeechPlaybackManager.OpenRouterConfig(
                 apiKey: apiKey,
                 baseURL: baseURL,
                 model: model,
-                voice: defaults.string(forKey: AppPreferenceKeys.ttsOpenRouterVoice) ?? "",
+                voice: voice,
                 responseFormat: SpeechModelCapabilityRegistry.resolvedResponseFormat(
                     storedFormat,
                     supported: capabilities.responseFormats,

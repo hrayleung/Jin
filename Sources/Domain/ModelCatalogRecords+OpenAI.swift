@@ -7,6 +7,14 @@ extension ModelCatalog {
     // MARK: OpenAI (also used for openaiWebSocket via the entry/seededModels redirects)
 
     static let openAIRecords: [Record] = [
+        // Hosted video stays opt-in until the live synthetic clip check passes.
+        Record(id: "gpt-6.3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .codeExecution, .audio],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: true),
         // OpenAI model cards and migration guide (2026-11-17). Function tools use Responses.
         Record(id: "gpt-6.2-astra", displayName: "GPT-6.2 Astra",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .codeExecution],
@@ -428,6 +436,14 @@ extension ModelCatalog {
     // MARK: Cloudflare AI Gateway
 
     static let cloudflareAIGatewayRecords: [Record] = [
+        // Cloudflare's /compat path uses Chat Completions.
+        Record(id: "openai/gpt-6.3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // OpenAI
         // GPT-6 Sol / Luna (Cloudflare model catalog JSON, added 2026-09-23): exact IDs
         // `openai/gpt-6-sol` and `openai/gpt-6-luna`; 1,050,000 / 128,000, text+image
@@ -1421,6 +1437,21 @@ extension ModelCatalog {
                contextWindow: 1_000_000,
                maxOutputTokens: 1_000_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, supportedEfforts: [.low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        // Vercel /v1/models lists text, image and PDF on both routes.
+        Record(id: "openai/gpt-6.3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "openai/gpt-6.3-astra-fast", displayName: "GPT-6.3 Astra (Fast)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
         // AI Gateway /v1/models (2026-11-18). Limits and effort bands are gateway-specific.
         Record(id: "openai/gpt-6.2-astra", displayName: "GPT-6.2 Astra",

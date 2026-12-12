@@ -9,6 +9,7 @@ extension OpenAIAdapter {
         streaming: Bool
     ) async throws -> URLRequest {
         let supportsNativeFileInput = supportsNativePDF(modelID)
+        let mediaCapabilities = OpenAIResponsesInputSupport.mediaCapabilities(providerConfig: providerConfig, modelID: modelID)
         let allowNativePDF = (controls.pdfProcessingMode ?? .native) == .native
         let codeExecutionEnabled = controls.codeExecution?.enabled == true && supportsCodeExecution(modelID)
         let reasoningEffort = (controls.reasoning?.enabled == true) ? controls.reasoning?.effort : nil
@@ -26,7 +27,8 @@ extension OpenAIAdapter {
                 messages,
                 supportsNativeFileInput: supportsNativeFileInput,
                 allowNativePDF: allowNativePDF,
-                usesDeveloperRole: usesNativeOpenAIPlatform && OpenAIModelSupport.isGPT62(modelID)
+                usesDeveloperRole: usesNativeOpenAIPlatform && OpenAIModelSupport.usesModernResponsesFormat(modelID),
+                mediaCapabilities: mediaCapabilities
             ),
             "stream": streaming
         ]
@@ -83,7 +85,8 @@ extension OpenAIAdapter {
             controls: controls,
             functionTools: functionTools,
             supportsWebSearch: supportsWebSearch(modelID),
-            codeExecutionEnabled: codeExecutionEnabled
+            codeExecutionEnabled: codeExecutionEnabled,
+            videoReadEnabled: mediaCapabilities.contains(.videoInput) && OpenAIResponsesInputSupport.containsUserVideo(messages)
         )
         if !toolObjects.isEmpty {
             body["tools"] = toolObjects

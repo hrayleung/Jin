@@ -231,7 +231,15 @@ extension TextToSpeechPluginSettingsView {
     }
 
     static let openAIResponseFormats: [String] = SpeechModelCapabilityRegistry.openAIResponseFormats
-    static let openRouterResponseFormats: [String] = SpeechModelCapabilityRegistry.openRouterResponseFormats
+    var openRouterResponseFormats: [String] {
+        SpeechModelCapabilityRegistry.synthesisCapabilities(provider: .openRouter, modelID: openRouterModel).responseFormats
+    }
+
+    func normalizeOpenRouterResponseFormatIfNeeded() {
+        if !openRouterResponseFormats.contains(openRouterResponseFormat), let first = openRouterResponseFormats.first {
+            openRouterResponseFormat = first
+        }
+    }
     static let mistralResponseFormats: [String] = SpeechModelCapabilityRegistry.mistralResponseFormats
     static let elevenLabsOutputFormats: [String] = SpeechModelCapabilityRegistry.elevenLabsOutputFormats
 }

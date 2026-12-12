@@ -33,6 +33,7 @@ extension ChatView {
     ]
 
     static let openAIAudioInputModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-4o-audio-preview",
         "gpt-4o-audio-preview-2024-10-01",
         "gpt-4o-mini-audio-preview",

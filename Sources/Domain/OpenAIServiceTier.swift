@@ -15,6 +15,7 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
     case defaultTier = "default"
     case flex
     case priority
+    case fast
     case ultrafast
     case scale
 
@@ -26,6 +27,8 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
             return "Flex"
         case .priority:
             return "Priority"
+        case .fast:
+            return "Fast"
         case .ultrafast:
             return "Ultrafast"
         case .scale:
@@ -41,6 +44,8 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
             return "F"
         case .priority:
             return "P"
+        case .fast:
+            return "Fast"
         case .ultrafast:
             return "U"
         case .scale:
@@ -51,10 +56,15 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
     static func available(for modelID: String?, providerType: ProviderType?) -> [OpenAIServiceTier] {
         switch providerType {
         case .openai, .openaiWebSocket:
-            if let modelID, OpenAIModelSupport.isGPT62(modelID) {
+            if let modelID, OpenAIModelSupport.isGPT63Astra(modelID) {
+                return [.defaultTier, .fast]
+            }
+            if let modelID, OpenAIModelSupport.usesModernResponsesFormat(modelID) {
                 return [.defaultTier, .priority, .ultrafast]
             }
-            return allCases.filter { $0 != .ultrafast || supportsUltrafast(modelID: modelID, providerType: providerType) }
+            return allCases.filter {
+                $0 != .fast && ($0 != .ultrafast || supportsUltrafast(modelID: modelID, providerType: providerType))
+            }
         case .vercelAIGateway:
             return supportsUltrafast(modelID: modelID, providerType: providerType) ? [.ultrafast] : []
         default:
@@ -68,11 +78,11 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
         providerType: ProviderType?
     ) -> OpenAIServiceTier? {
         let legacy = controls.providerSpecific["service_tier"]?.value as? String
-        guard let tier = controls.openAIServiceTier ?? normalized(rawValue: legacy),
-              available(for: modelID, providerType: providerType).contains(tier) else {
-            return nil
-        }
-        return tier
+        guard let tier = controls.openAIServiceTier ?? normalized(rawValue: legacy) else { return nil }
+        let options = available(for: modelID, providerType: providerType)
+        // Priority is the legacy wire name for Fast.
+        if tier == .priority, options.contains(.fast) { return .fast }
+        return options.contains(tier) ? tier : nil
     }
 
     static func normalized(rawValue: String?) -> OpenAIServiceTier? {

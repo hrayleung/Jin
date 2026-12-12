@@ -35,7 +35,7 @@ extension ChatView {
 
     var usesGPT62CacheTTL: Bool {
         (providerType == .openai || providerType == .openaiWebSocket)
-            && OpenAIModelSupport.isGPT62(activeModelID)
+            && OpenAIModelSupport.usesModernResponsesFormat(activeModelID)
     }
 
     var contextCacheSupportsAdvancedOptions: Bool {

@@ -121,7 +121,7 @@ enum ModelSettingsResolver {
             return !openRouterAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
         if providerType == .vercelAIGateway {
-            return !ModelCapabilityRegistry.isVercelGPT62Model(modelID)
+            return !ModelCapabilityRegistry.usesVercelResponses(modelID)
                 && !vercelAIGatewayAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
         if providerType == .cloudflareAIGateway {
@@ -273,6 +273,7 @@ enum ModelSettingsResolver {
     /// GPT-6.1 Sol (2026-09-29) publishes effort low…max only — no `none`/`minimal`
     /// (developers.openai.com/api/docs/models/gpt-6.1-sol) — so Off is never offered.
     private static let openAIAlwaysOnReasoningModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -427,6 +428,8 @@ enum ModelSettingsResolver {
         "amazon/ergo-1.0:tee",
         "recursive/flint-v1.1:free",
         "~recursive/flint-latest:free",
+        "openai/gpt-6.3-astra",
+        "~openai/gpt-astra-latest",
         "openai/gpt-6.2-astra",
         "openai/gpt-6.2-astra-pro",
         "openai/gpt-6.2-sol",
@@ -597,6 +600,7 @@ enum ModelSettingsResolver {
     /// upstream reasoning cannot be turned off (xAI docs). The older Claude / Grok
     /// rows on this gateway keep their previous toggleable default.
     private static let cloudflareAIGatewayAlwaysOnReasoningModelIDs: Set<String> = [
+        "openai/gpt-6.3-astra",
         "anthropic/claude-opus-5.5",
         "xai/grok-4.7",
         // Sonnet 5.5 (listed on the gateway 2026-10): adaptive-only thinking
