@@ -3041,6 +3041,14 @@ extension ModelCatalog {
                isFullySupported: true, isSeeded: true),
         // DeepSeek V4.1 Flash on Go (opencode.ai/docs/go endpoint table + live
         // /zen/go/v1/models, hosted with the 2026-09-10 origin release). Exact ID
+        // The 1017 Fast route has a separate inference host and supports low effort.
+        Record(id: "deepseek-v4.1-flash-fast", displayName: "DeepSeek V4.1 Flash Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // `deepseek-v4.1-flash` on /zen/go/v1/chat/completions via
         // @ai-sdk/openai-compatible — NOT /messages, NOT /responses. Same multimodal
         // successor: image input, 1M context / 384K output per api-docs.deepseek.com
@@ -3620,6 +3628,14 @@ extension ModelCatalog {
                contextWindow: 1_048_576,
                maxOutputTokens: 65_536,
                reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        // Morph general inference uses OpenAI chat messages, tools and effort controls.
+        Record(id: "morph-dsv41flash-1017-fast", displayName: "DeepSeek V4.1 Flash 1017 Ultrafast",
+               capabilities: [.streaming, .vision, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
         // Live on morphllm.com/api/models/json (verified 2026-09 / 2026-10-18):
         // `morph-dsv41flash` and `morph-dsv41flash-1017` are Morph's hosted copies of

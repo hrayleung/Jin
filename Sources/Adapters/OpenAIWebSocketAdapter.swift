@@ -73,8 +73,7 @@ actor OpenAIWebSocketAdapter: LLMProviderAdapter {
             )
         }
 
-        // OpenAI currently documents audio input support primarily on Chat Completions.
-        // Route audio-bearing requests through the OpenAI-compatible Chat Completions path.
+        // Only legacy audio models need Chat Completions. Astra accepts Responses audio.
         if shouldRouteToChatCompletionsForAudio(messages: messages, modelID: modelID) {
             let chatCompletionsAdapter = OpenAICompatibleAdapter(
                 providerConfig: ProviderConfig(
@@ -105,24 +104,23 @@ actor OpenAIWebSocketAdapter: LLMProviderAdapter {
         }
 
         let (inputMessages, continuationID) = continuationState(for: messages)
-        let responsePayload = try buildResponsePayload(
-            messages: inputMessages,
-            modelID: modelID,
-            controls: controls,
-            tools: tools,
-            previousResponseID: continuationID
-        )
-
-        let createEvent = Self.responseCreateEvent(from: responsePayload)
-
-        let createEventData = try JSONSerialization.data(withJSONObject: createEvent)
-        guard let createEventString = String(data: createEventData, encoding: .utf8) else {
-            throw LLMError.invalidRequest(message: "Failed to encode WebSocket request payload.")
-        }
-
+        // Hold the connection reservation across asynchronous Files API uploads.
         isResponseInFlight = true
         let ws: URLSessionWebSocketTask
+        let createEventString: String
         do {
+            let responsePayload = try await buildResponsePayload(
+                messages: inputMessages,
+                modelID: modelID,
+                controls: controls,
+                tools: tools,
+                previousResponseID: continuationID,
+                hasVideoHistory: OpenAIResponsesInputSupport.containsUserVideo(messages)
+            )
+            let createEvent = Self.responseCreateEvent(from: responsePayload)
+            let createEventData = try JSONSerialization.data(withJSONObject: createEvent)
+            createEventString = String(decoding: createEventData, as: UTF8.self)
+            try Task.checkCancellation()
             ws = try await openWebSocket()
         } catch {
             isResponseInFlight = false

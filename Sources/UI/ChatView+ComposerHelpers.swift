@@ -40,7 +40,12 @@ extension ChatView {
     }
 
     var supportsExplicitRemoteVideoURLInput: Bool {
-        (supportsVideoGenerationControl && providerType == .xai) || supportsVideoInput
+        // Astra's video_read tool requires a Files API upload from a local attachment.
+        if (providerType == .openai || providerType == .openaiWebSocket),
+           OpenAIModelSupport.isGPT63Astra(activeModelID) {
+            return false
+        }
+        return (supportsVideoGenerationControl && providerType == .xai) || supportsVideoInput
     }
 
     var canSendDraft: Bool {

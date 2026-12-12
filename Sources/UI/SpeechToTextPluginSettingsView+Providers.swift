@@ -109,7 +109,9 @@ extension SpeechToTextPluginSettingsView {
                 range: 0.0...1.0
             )
 
-            timestampGranularityDisclosure(provider: .openRouter)
+            if !capabilities(for: .openRouter, model: openRouterModel).timestampGranularities.isEmpty {
+                timestampGranularityDisclosure(provider: .openRouter)
+            }
         }
     }
 

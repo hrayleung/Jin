@@ -1177,8 +1177,11 @@ final class ModelCatalogTests: XCTestCase {
             XCTAssertNil(info.reasoningConfig, id)
         }
 
-        // ~openai latest aliases + gpt-6-astra variants mirror gpt-6-astra metadata.
-        for id in ["~openai/gpt-astra-latest", "~openai/gpt-sol-latest", "~openai/gpt-terra-latest", "~openai/gpt-luna-latest",
+        // The Astra latest alias now tracks 6.3, including audio and PDF input.
+        let astra = ModelCatalog.modelInfo(for: "~openai/gpt-astra-latest", provider: .openrouter)
+        XCTAssertEqual(astra.capabilities, [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .audio, .nativePDF])
+        XCTAssertEqual(astra.reasoningConfig?.defaultEffort, .medium)
+        for id in ["~openai/gpt-sol-latest", "~openai/gpt-terra-latest", "~openai/gpt-luna-latest",
                    "openai/gpt-6-astra:batch", "openai/gpt-6-astra-pro", "openai/gpt-6-astra-pro:batch"] {
             let info = ModelCatalog.modelInfo(for: id, provider: .openrouter)
             XCTAssertEqual(info.contextWindow, 1_050_000, id)

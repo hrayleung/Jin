@@ -57,6 +57,11 @@ extension ChatControlNormalizationSupport {
                 controls.openRouterVideoGeneration = nil
                 controls.togetherVideoGeneration = nil
             case .openrouter:
+                if OpenRouterVideoModelSupport.isFlux31Video(lowerModelID) {
+                    controls.openRouterVideoGeneration?.seed = nil
+                } else {
+                    controls.openRouterVideoGeneration?.quality = nil
+                }
                 if let duration = controls.openRouterVideoGeneration?.durationSeconds,
                    !OpenRouterVideoModelSupport.supportedDurations(for: lowerModelID).contains(duration) {
                     controls.openRouterVideoGeneration?.durationSeconds = nil

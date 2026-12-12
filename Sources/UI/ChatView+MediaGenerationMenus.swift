@@ -288,6 +288,10 @@ extension ChatView {
                 currentAspectRatio: controls.openRouterVideoGeneration?.aspectRatio,
                 currentResolution: controls.openRouterVideoGeneration?.resolution,
                 currentImageInputMode: controls.openRouterVideoGeneration?.imageInputMode,
+                quality: OpenRouterVideoModelSupport.isFlux31Video(lowerModelID) ? Binding(
+                    get: { controls.openRouterVideoGeneration?.quality },
+                    set: { value in updateOpenRouterVideoGeneration { $0.quality = value } }
+                ) : nil,
                 showsAudioToggle: OpenRouterVideoModelSupport.supportsAudio(for: lowerModelID),
                 showsWatermarkToggle: OpenRouterVideoModelSupport.supportsWatermark(for: lowerModelID),
                 generateAudioBinding: Binding(

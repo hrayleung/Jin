@@ -387,6 +387,7 @@ private let openAIResponsesSamplingAllowedModelIDs: Set<String> = [
 /// slugs are OpenRouter's naming (canonicalized `openai/gpt-6-*-pro` lookups land
 /// here); they are harmless on the native surface where the IDs do not exist.
 private let openAIResponsesSamplingDeniedExactModelIDs: Set<String> = [
+    "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "gpt-6.2-astra-healthcare",
@@ -417,7 +418,7 @@ func supportsOpenAIResponsesSamplingParameters(
     reasoningEnabled: Bool,
     providerType: ProviderType? = nil
 ) -> Bool {
-    if providerType == .vercelAIGateway, ModelCapabilityRegistry.isVercelGPT62Model(modelID) {
+    if providerType == .vercelAIGateway, ModelCapabilityRegistry.usesVercelResponses(modelID) {
         return false
     }
 
@@ -475,6 +476,8 @@ func openRouterOmitsSamplingParameters(modelID: String) -> Bool {
 }
 
 private let openRouterSamplingDeniedModelIDs: Set<String> = [
+    "openai/gpt-6.3-astra",
+    "~openai/gpt-astra-latest",
     "openai/gpt-6.2-astra",
     "openai/gpt-6.2-astra-pro",
     "openai/gpt-6.2-sol",

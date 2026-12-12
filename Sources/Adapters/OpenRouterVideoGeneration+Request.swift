@@ -23,6 +23,9 @@ extension OpenRouterAdapter {
         if let resolution = videoControls?.resolution {
             body["resolution"] = resolution.rawValue
         }
+        if let quality = videoControls?.quality {
+            body["quality"] = quality.rawValue
+        }
         if let generateAudio = videoControls?.generateAudio {
             body["generate_audio"] = generateAudio
         }
@@ -30,11 +33,16 @@ extension OpenRouterAdapter {
             body["seed"] = seed
         }
 
+        var imageMode = videoControls?.imageInputMode ?? .smart
+        // FLUX accepts a first frame only. A pair must use references.
+        if OpenRouterVideoModelSupport.isFlux31Video(modelID), images.count > 1 {
+            imageMode = .referenceImages
+        }
         deepMergeDictionary(
             into: &body,
             additional: try imagePayload(
                 from: images,
-                mode: videoControls?.imageInputMode ?? .smart
+                mode: imageMode
             )
         )
 
@@ -52,6 +60,7 @@ extension OpenRouterAdapter {
 
         for (key, value) in controls.providerSpecific {
             guard !Self.videoProviderPassthroughKeys.contains(key) else { continue }
+            if key == "seed", OpenRouterVideoModelSupport.isFlux31Video(modelID) { continue }
             body[key] = value.value
         }
 
@@ -129,6 +138,12 @@ extension OpenRouterAdapter {
         for modelID: String
     ) -> OpenRouterVideoGenerationControls? {
         guard var controls else { return nil }
+
+        if OpenRouterVideoModelSupport.isFlux31Video(modelID) {
+            controls.seed = nil
+        } else {
+            controls.quality = nil
+        }
 
         if let duration = controls.durationSeconds,
            !OpenRouterVideoModelSupport.supportedDurations(for: modelID).contains(duration) {

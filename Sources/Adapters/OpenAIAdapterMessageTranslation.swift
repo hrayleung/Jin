@@ -8,7 +8,8 @@ extension OpenAIAdapter {
         _ messages: [Message],
         supportsNativeFileInput: Bool,
         allowNativePDF: Bool,
-        usesDeveloperRole: Bool
+        usesDeveloperRole: Bool,
+        mediaCapabilities: ModelCapability
     ) async throws -> [[String: Any]] {
         var items: [[String: Any]] = []
 
@@ -25,7 +26,8 @@ extension OpenAIAdapter {
                 if var translated = try await translateMessage(
                     message,
                     supportsNativeFileInput: supportsNativeFileInput,
-                    allowNativePDF: allowNativePDF
+                    allowNativePDF: allowNativePDF,
+                    mediaCapabilities: mediaCapabilities
                 ) {
                     if usesDeveloperRole, message.role == .system {
                         translated["role"] = "developer"
@@ -51,7 +53,8 @@ extension OpenAIAdapter {
     private func translateMessage(
         _ message: Message,
         supportsNativeFileInput: Bool,
-        allowNativePDF: Bool
+        allowNativePDF: Bool,
+        mediaCapabilities: ModelCapability
     ) async throws -> [String: Any]? {
         var content: [[String: Any]] = []
         for part in message.content {
@@ -59,7 +62,8 @@ extension OpenAIAdapter {
                 part,
                 role: message.role,
                 supportsNativeFileInput: supportsNativeFileInput,
-                allowNativePDF: allowNativePDF
+                allowNativePDF: allowNativePDF,
+                mediaCapabilities: mediaCapabilities
             ) {
                 content.append(translated)
             }
@@ -81,7 +85,8 @@ extension OpenAIAdapter {
         _ part: ContentPart,
         role: MessageRole,
         supportsNativeFileInput: Bool,
-        allowNativePDF: Bool
+        allowNativePDF: Bool,
+        mediaCapabilities: ModelCapability
     ) async throws -> [String: Any]? {
         switch part {
         case .text(let text):
@@ -147,6 +152,11 @@ extension OpenAIAdapter {
             return OpenAIResponsesInputSupport.fallbackFileContentPart(file: file, role: role)
 
         case .video(let video):
+            if mediaCapabilities.contains(.videoInput), role == .user {
+                return try await OpenAIResponsesInputSupport.videoContentPart(
+                    video, baseURL: baseURL, apiKey: apiKey, networkManager: networkManager
+                )
+            }
             return OpenAIResponsesInputSupport.unsupportedVideoContentPart(
                 video: video,
                 role: role,
@@ -155,6 +165,11 @@ extension OpenAIAdapter {
 
         case .audio(let audio):
             guard role == .user else { return nil }
+            if mediaCapabilities.contains(.audio) {
+                return try await OpenAIResponsesInputSupport.audioContentPart(
+                    audio, baseURL: baseURL, apiKey: apiKey, networkManager: networkManager
+                )
+            }
             return try openAIInputAudioPart(audio)
 
         case .thinking, .redactedThinking:

@@ -31,6 +31,7 @@ extension MorphLLMAdapter {
         "morph-v3-fast",
         "morph-v3-large",
         "auto",
+        "morph-dsv41flash-1017-fast",
     ]
 
     private func makeModelInfo(id: String) -> ModelInfo {

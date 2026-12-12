@@ -76,7 +76,7 @@ extension ChatModelCapabilitySupport {
             // live `/models` — a near-miss must not light Native PDF on /chat/completions.
             return ModelCapabilityRegistry.isOpenCodeGoMuseSparkModelID(modelID.lowercased())
         case .vercelAIGateway:
-            return ModelCapabilityRegistry.isVercelGPT62Model(modelID)
+            return ModelCapabilityRegistry.usesVercelResponses(modelID)
         default:
             return false
         }

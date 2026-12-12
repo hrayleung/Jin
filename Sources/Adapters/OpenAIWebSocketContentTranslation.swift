@@ -8,8 +8,9 @@ extension OpenAIWebSocketAdapter {
         _ messages: [Message],
         supportsNativeFileInput: Bool,
         allowNativePDF: Bool,
-        usesDeveloperRole: Bool
-    ) throws -> [[String: Any]] {
+        usesDeveloperRole: Bool,
+        mediaCapabilities: ModelCapability
+    ) async throws -> [[String: Any]] {
         var items: [[String: Any]] = []
 
         for message in messages {
@@ -22,10 +23,11 @@ extension OpenAIWebSocketAdapter {
                 }
 
             case .system, .user, .assistant:
-                if var translated = try translateMessage(
+                if var translated = try await translateMessage(
                     message,
                     supportsNativeFileInput: supportsNativeFileInput,
-                    allowNativePDF: allowNativePDF
+                    allowNativePDF: allowNativePDF,
+                    mediaCapabilities: mediaCapabilities
                 ) {
                     if usesDeveloperRole, message.role == .system {
                         translated["role"] = "developer"
@@ -51,15 +53,17 @@ extension OpenAIWebSocketAdapter {
     func translateMessage(
         _ message: Message,
         supportsNativeFileInput: Bool,
-        allowNativePDF: Bool
-    ) throws -> [String: Any]? {
+        allowNativePDF: Bool,
+        mediaCapabilities: ModelCapability
+    ) async throws -> [String: Any]? {
         var content: [[String: Any]] = []
         for part in message.content {
-            if let translated = try translateContentPart(
+            if let translated = try await translateContentPart(
                 part,
                 role: message.role,
                 supportsNativeFileInput: supportsNativeFileInput,
-                allowNativePDF: allowNativePDF
+                allowNativePDF: allowNativePDF,
+                mediaCapabilities: mediaCapabilities
             ) {
                 content.append(translated)
             }
@@ -81,8 +85,9 @@ extension OpenAIWebSocketAdapter {
         _ part: ContentPart,
         role: MessageRole,
         supportsNativeFileInput: Bool,
-        allowNativePDF: Bool
-    ) throws -> [String: Any]? {
+        allowNativePDF: Bool,
+        mediaCapabilities: ModelCapability
+    ) async throws -> [String: Any]? {
         switch part {
         case .text(let text):
             return OpenAIResponsesInputSupport.textContentPart(text, role: role)
@@ -143,6 +148,11 @@ extension OpenAIWebSocketAdapter {
             return OpenAIResponsesInputSupport.fallbackFileContentPart(file: file, role: role)
 
         case .video(let video):
+            if mediaCapabilities.contains(.videoInput), role == .user {
+                return try await OpenAIResponsesInputSupport.videoContentPart(
+                    video, baseURL: resolvedHTTPBaseURLString(), apiKey: apiKey, networkManager: networkManager
+                )
+            }
             return OpenAIResponsesInputSupport.unsupportedVideoContentPart(
                 video: video,
                 role: role,
@@ -151,6 +161,11 @@ extension OpenAIWebSocketAdapter {
 
         case .audio(let audio):
             guard role == .user else { return nil }
+            if mediaCapabilities.contains(.audio) {
+                return try await OpenAIResponsesInputSupport.audioContentPart(
+                    audio, baseURL: resolvedHTTPBaseURLString(), apiKey: apiKey, networkManager: networkManager
+                )
+            }
             return try openAIInputAudioPart(audio)
 
         case .thinking, .redactedThinking:

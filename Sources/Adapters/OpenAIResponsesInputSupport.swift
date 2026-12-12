@@ -1,6 +1,79 @@
 import Foundation
 
 enum OpenAIResponsesInputSupport {
+    static func mediaCapabilities(providerConfig: ProviderConfig, modelID: String) -> ModelCapability {
+        guard providerConfig.type == .openai || providerConfig.type == .openaiWebSocket,
+              OpenAIModelSupport.isGPT63Astra(modelID) else { return [] }
+        if let model = findConfiguredModel(in: providerConfig, for: modelID) {
+            return ModelSettingsResolver.resolve(model: model, providerType: providerConfig.type).capabilities
+        }
+        return [.audio]
+    }
+
+    static func containsUserVideo(_ messages: [Message]) -> Bool {
+        messages.contains { message in
+            message.role == .user && message.content.contains { part in
+                if case .video = part { return true }
+                return false
+            }
+        }
+    }
+
+    // Responses uses audio_url, unlike Chat Completions' input_audio.data/format.
+    static func audioContentPart(
+        _ audio: AudioContent, baseURL: String, apiKey: String, networkManager: NetworkManager
+    ) async throws -> [String: Any] {
+        let mimeType: String
+        switch normalizedMIMEType(audio.mimeType) {
+        case "audio/x-wav", "audio/wav": mimeType = "audio/wav"
+        case "audio/mp3", "audio/mpeg": mimeType = "audio/mpeg"
+        case "audio/x-m4a", "audio/m4a", "audio/mp4": mimeType = "audio/mp4"
+        case "audio/ogg", "audio/webm": mimeType = normalizedMIMEType(audio.mimeType)
+        default:
+            throw LLMError.invalidRequest(message: "Attach a WAV, MP3, M4A, WebM, or Ogg recording for GPT-6.3 Astra.")
+        }
+        guard let data = try resolveAudioData(audio) else {
+            throw LLMError.invalidRequest(message: "GPT-6.3 Astra requires a local audio recording.")
+        }
+        guard data.count <= 100 * 1024 * 1024 else {
+            throw LLMError.invalidRequest(message: "The recording exceeds OpenAI's 100 MiB audio file limit.")
+        }
+        let prefix = "data:\(mimeType);base64,"
+        let encodedSize = prefix.utf8.count + 4 * ((data.count + 2) / 3)
+        if encodedSize <= 50 * 1024 * 1024 {
+            return ["type": "input_audio", "audio_url": prefix + data.base64EncodedString()]
+        }
+
+        let suffix = ["audio/mpeg": "mp3", "audio/mp4": "m4a"][mimeType] ?? String(mimeType.dropFirst(6))
+        let file = FileContent(mimeType: mimeType, filename: audio.url?.lastPathComponent ?? "audio.\(suffix)", data: data)
+        guard let hosted = try await ProviderHostedFileStore.shared.uploadOpenAIFile(
+            file: file, baseURL: baseURL, apiKey: apiKey, networkManager: networkManager
+        ) else {
+            throw LLMError.invalidRequest(message: "Unable to upload the recording to OpenAI.")
+        }
+        return ["type": "input_audio", "file_id": hosted.id]
+    }
+
+    static func videoContentPart(
+        _ video: VideoContent,
+        baseURL: String,
+        apiKey: String,
+        networkManager: NetworkManager
+    ) async throws -> [String: Any] {
+        let file = FileContent(
+            mimeType: video.mimeType,
+            filename: video.url?.lastPathComponent ?? (video.mimeType == "video/webm" ? "video.webm" : "video.mp4"),
+            data: video.data,
+            url: video.url
+        )
+        guard let hosted = try await ProviderHostedFileStore.shared.uploadOpenAIFile(
+            file: file, baseURL: baseURL, apiKey: apiKey, networkManager: networkManager
+        ) else {
+            throw LLMError.invalidRequest(message: "Attach a local video for OpenAI video understanding.")
+        }
+        return ["type": "input_video_reference", "execution": "server", "file_id": hosted.id]
+    }
+
     static func textContentPart(_ text: String, role: MessageRole) -> [String: Any] {
         [
             "type": textContentType(for: role),
