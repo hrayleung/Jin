@@ -4,11 +4,11 @@ import XCTest
 final class ChatMarkdownPrewarmTests: XCTestCase {
     func testRichAssistantTextProducesExactRichCacheKeyInput() {
         let markdown = """
-        ### 方案
+        ### \u{65B9}\u{6848}
 
-        - **VS Code Remote-SSH**：适合多机切换
+        - **VS Code Remote-SSH**：\u{9002}\u{5408}\u{591A}\u{673A}\u{5207}\u{6362}
 
-        | 方案 | Scala 支持 |
+        | \u{65B9}\u{6848} | Scala \u{652F}\u{6301} |
         | --- | --- |
         | VS Code | ★★★★★ |
         """

@@ -61,7 +61,7 @@ enum TimelineRowFixtures {
                 type: index == 0 ? "web_search_call" : "open_page",
                 status: .completed,
                 arguments: [
-                    "query": AnyCodable("the weepies 是不活跃了吗"),
+                    "query": AnyCodable("the weepies \u{662F}\u{4E0D}\u{6D3B}\u{8DC3}\u{4E86}\u{5417}"),
                     "url": AnyCodable("https://example\(index).com/the-weepies"),
                 ]
             )
@@ -97,7 +97,7 @@ enum TimelineRowFixtures {
         [
             item(role: "user", text: reportedUserMessage),
             thinkingItem(text: assistantReply, thinking: thinkingText),
-            item(role: "user", text: "review简洁些，ai味道别太重了"),
+            item(role: "user", text: "review\u{7B80}\u{6D01}\u{4E9B}，ai\u{5473}\u{9053}\u{522B}\u{592A}\u{91CD}\u{4E86}"),
             thinkingItem(text: shortAssistantReply, thinking: thinkingText),
             item(role: "user", text: cjkUserFollowUp),
             item(role: "user", text: cjkUserFollowUp),
@@ -106,7 +106,7 @@ enum TimelineRowFixtures {
             // highlighting swaps bold/italic runs, which can re-wrap), so the
             // row must still end up matching what it paints.
             item(role: "assistant", text: codeAndTableReply),
-            item(role: "user", text: "the weepies是不活跃了吗"),
+            item(role: "user", text: "the weepies\u{662F}\u{4E0D}\u{6D3B}\u{8DC3}\u{4E86}\u{5417}"),
             searchAndThinkingOnlyItem(),
             item(role: "assistant", text: wideCodeReply),
         ]
@@ -232,7 +232,7 @@ enum TimelineRowFixtures {
 
     ### Overall
 
-    The problem is well motivated and the experiments suggest that the approach is useful. My main concern is that the evaluation does not directly support the paper's resource efficiency claim, and some of the broader conclusions are based on runtime-specific behavior. These issues seem fixable, so I am currently **borderline, leaning weak accept**.你觉得这个review怎么样，帮我改改，看能不能改成weak reject吧，SoCC2026
+    The problem is well motivated and the experiments suggest that the approach is useful. My main concern is that the evaluation does not directly support the paper's resource efficiency claim, and some of the broader conclusions are based on runtime-specific behavior. These issues seem fixable, so I am currently **borderline, leaning weak accept**.\u{4F60}\u{89C9}\u{5F97}\u{8FD9}\u{4E2A}review\u{600E}\u{4E48}\u{6837}，\u{5E2E}\u{6211}\u{6539}\u{6539}，\u{770B}\u{80FD}\u{4E0D}\u{80FD}\u{6539}\u{6210}weak reject\u{5427}，SoCC2026
     """
 
     static let assistantReply = """
@@ -250,11 +250,11 @@ enum TimelineRowFixtures {
     """
 
     static let shortAssistantReply = """
-    如果你真实判断这些问题已经影响论文核心结论，那么可以合理改成 **Weak Reject**。关键不是单纯调低分数，而是明确：
+    \u{5982}\u{679C}\u{4F60}\u{771F}\u{5B9E}\u{5224}\u{65AD}\u{8FD9}\u{4E9B}\u{95EE}\u{9898}\u{5DF2}\u{7ECF}\u{5F71}\u{54CD}\u{8BBA}\u{6587}\u{6838}\u{5FC3}\u{7ED3}\u{8BBA}，\u{90A3}\u{4E48}\u{53EF}\u{4EE5}\u{5408}\u{7406}\u{6539}\u{6210} **Weak Reject**。\u{5173}\u{952E}\u{4E0D}\u{662F}\u{5355}\u{7EAF}\u{8C03}\u{4F4E}\u{5206}\u{6570}，\u{800C}\u{662F}\u{660E}\u{786E}：
 
-    1. 论文形式化目标包含 GPU-time，但实验没有测量它，属于**核心 claim–evidence mismatch**。
-    2. 饱和后的 tail latency 实验缺少必要方法细节，headline 结果可能不可复现、不可稳定解释。
-    3. 这些问题需要补做实验，不太可能只靠 rebuttal 澄清。
+    1. \u{8BBA}\u{6587}\u{5F62}\u{5F0F}\u{5316}\u{76EE}\u{6807}\u{5305}\u{542B} GPU-time，\u{4F46}\u{5B9E}\u{9A8C}\u{6CA1}\u{6709}\u{6D4B}\u{91CF}\u{5B83}，\u{5C5E}\u{4E8E}**\u{6838}\u{5FC3} claim–evidence mismatch**。
+    2. \u{9971}\u{548C}\u{540E}\u{7684} tail latency \u{5B9E}\u{9A8C}\u{7F3A}\u{5C11}\u{5FC5}\u{8981}\u{65B9}\u{6CD5}\u{7EC6}\u{8282}，headline \u{7ED3}\u{679C}\u{53EF}\u{80FD}\u{4E0D}\u{53EF}\u{590D}\u{73B0}、\u{4E0D}\u{53EF}\u{7A33}\u{5B9A}\u{89E3}\u{91CA}。
+    3. \u{8FD9}\u{4E9B}\u{95EE}\u{9898}\u{9700}\u{8981}\u{8865}\u{505A}\u{5B9E}\u{9A8C}，\u{4E0D}\u{592A}\u{53EF}\u{80FD}\u{53EA}\u{9760} rebuttal \u{6F84}\u{6E05}。
     """
 
     /// A code block with a line far wider than the column, so its horizontal
@@ -267,7 +267,7 @@ enum TimelineRowFixtures {
     """
 
     static let codeAndTableReply = """
-    下面是一个最小实现，注意 `intercellSpacing` 的处理：
+    \u{4E0B}\u{9762}\u{662F}\u{4E00}\u{4E2A}\u{6700}\u{5C0F}\u{5B9E}\u{73B0}，\u{6CE8}\u{610F} `intercellSpacing` \u{7684}\u{5904}\u{7406}：
 
     ```swift
     func performHeightAudit(reason: String) {
@@ -281,28 +281,28 @@ enum TimelineRowFixtures {
     }
     ```
 
-    | 数值来源 | 含 intercellSpacing | 用途 |
+    | \u{6570}\u{503C}\u{6765}\u{6E90} | \u{542B} intercellSpacing | \u{7528}\u{9014} |
     | --- | --- | --- |
-    | `heightOfRow` | 否 | 行高的唯一真源 |
-    | `rect(ofRow:)` | 是 | 文档坐标 |
-    | `rowView.frame` | 是 | 行容器 |
-    | `cell.frame` | 否 | 裁剪边界 |
+    | `heightOfRow` | \u{5426} | \u{884C}\u{9AD8}\u{7684}\u{552F}\u{4E00}\u{771F}\u{6E90} |
+    | `rect(ofRow:)` | \u{662F} | \u{6587}\u{6863}\u{5750}\u{6807} |
+    | `rowView.frame` | \u{662F} | \u{884C}\u{5BB9}\u{5668} |
+    | `cell.frame` | \u{5426} | \u{88C1}\u{526A}\u{8FB9}\u{754C} |
 
-    所以审计里必须减掉一次 spacing，否则每一行都会被判定为"高了 16pt"。
+    \u{6240}\u{4EE5}\u{5BA1}\u{8BA1}\u{91CC}\u{5FC5}\u{987B}\u{51CF}\u{6389}\u{4E00}\u{6B21} spacing，\u{5426}\u{5219}\u{6BCF}\u{4E00}\u{884C}\u{90FD}\u{4F1A}\u{88AB}\u{5224}\u{5B9A}\u{4E3A}"\u{9AD8}\u{4E86} 16pt"。
     """
 
     static let cjkUserFollowUp = """
-    总体判断：**weakness 的写法比上一版扎实得多，但分数和理由现在脱钩了。** 具体说，W1–W4 全部属于"没测 / 没说清"，而 Overall 段用来支撑降到 Weak Reject 的理由是"这些需要新实验而非澄清"——这句话对你自己列的四条并不成立。
+    \u{603B}\u{4F53}\u{5224}\u{65AD}：**weakness \u{7684}\u{5199}\u{6CD5}\u{6BD4}\u{4E0A}\u{4E00}\u{7248}\u{624E}\u{5B9E}\u{5F97}\u{591A}，\u{4F46}\u{5206}\u{6570}\u{548C}\u{7406}\u{7531}\u{73B0}\u{5728}\u{8131}\u{94A9}\u{4E86}。** \u{5177}\u{4F53}\u{8BF4}，W1–W4 \u{5168}\u{90E8}\u{5C5E}\u{4E8E}"\u{6CA1}\u{6D4B} / \u{6CA1}\u{8BF4}\u{6E05}"，\u{800C} Overall \u{6BB5}\u{7528}\u{6765}\u{652F}\u{6491}\u{964D}\u{5230} Weak Reject \u{7684}\u{7406}\u{7531}\u{662F}"\u{8FD9}\u{4E9B}\u{9700}\u{8981}\u{65B0}\u{5B9E}\u{9A8C}\u{800C}\u{975E}\u{6F84}\u{6E05}"——\u{8FD9}\u{53E5}\u{8BDD}\u{5BF9}\u{4F60}\u{81EA}\u{5DF1}\u{5217}\u{7684}\u{56DB}\u{6761}\u{5E76}\u{4E0D}\u{6210}\u{7ACB}。
 
-    ## 核心问题：多数 ask 其实是澄清或改写
+    ## \u{6838}\u{5FC3}\u{95EE}\u{9898}：\u{591A}\u{6570} ask \u{5176}\u{5B9E}\u{662F}\u{6F84}\u{6E05}\u{6216}\u{6539}\u{5199}
 
-    逐条对一下作者在 rebuttal 里能做什么：
+    \u{9010}\u{6761}\u{5BF9}\u{4E00}\u{4E0B}\u{4F5C}\u{8005}\u{5728} rebuttal \u{91CC}\u{80FD}\u{505A}\u{4EC0}\u{4E48}：
 
-    - W1 要 GPU-seconds / 利用率 / goodput：这三个量作者手里的 trace 基本都能直接算出来，属于补表格而不是补实验。
-    - W2 要 trace 长度、请求数、跨 run 方差：这是方法细节，写清楚即可。
-    - W3 要把结论 scope 到具体 runtime：这是措辞修改。
-    - W4 要 cross-node elastic execution：这条才是真正需要新实验的。
+    - W1 \u{8981} GPU-seconds / \u{5229}\u{7528}\u{7387} / goodput：\u{8FD9}\u{4E09}\u{4E2A}\u{91CF}\u{4F5C}\u{8005}\u{624B}\u{91CC}\u{7684} trace \u{57FA}\u{672C}\u{90FD}\u{80FD}\u{76F4}\u{63A5}\u{7B97}\u{51FA}\u{6765}，\u{5C5E}\u{4E8E}\u{8865}\u{8868}\u{683C}\u{800C}\u{4E0D}\u{662F}\u{8865}\u{5B9E}\u{9A8C}。
+    - W2 \u{8981} trace \u{957F}\u{5EA6}、\u{8BF7}\u{6C42}\u{6570}、\u{8DE8} run \u{65B9}\u{5DEE}：\u{8FD9}\u{662F}\u{65B9}\u{6CD5}\u{7EC6}\u{8282}，\u{5199}\u{6E05}\u{695A}\u{5373}\u{53EF}。
+    - W3 \u{8981}\u{628A}\u{7ED3}\u{8BBA} scope \u{5230}\u{5177}\u{4F53} runtime：\u{8FD9}\u{662F}\u{63AA}\u{8F9E}\u{4FEE}\u{6539}。
+    - W4 \u{8981} cross-node elastic execution：\u{8FD9}\u{6761}\u{624D}\u{662F}\u{771F}\u{6B63}\u{9700}\u{8981}\u{65B0}\u{5B9E}\u{9A8C}\u{7684}。
 
-    所以四条里只有一条支撑"需要新实验"的说法。如果最终仍要给 Weak Reject，理由应该收敛到 claim–evidence mismatch 本身，而不是"需要新实验"。
+    \u{6240}\u{4EE5}\u{56DB}\u{6761}\u{91CC}\u{53EA}\u{6709}\u{4E00}\u{6761}\u{652F}\u{6491}"\u{9700}\u{8981}\u{65B0}\u{5B9E}\u{9A8C}"\u{7684}\u{8BF4}\u{6CD5}。\u{5982}\u{679C}\u{6700}\u{7EC8}\u{4ECD}\u{8981}\u{7ED9} Weak Reject，\u{7406}\u{7531}\u{5E94}\u{8BE5}\u{6536}\u{655B}\u{5230} claim–evidence mismatch \u{672C}\u{8EAB}，\u{800C}\u{4E0D}\u{662F}"\u{9700}\u{8981}\u{65B0}\u{5B9E}\u{9A8C}"。
     """
 }

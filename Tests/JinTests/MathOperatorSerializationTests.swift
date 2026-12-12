@@ -33,7 +33,7 @@ final class MathOperatorSerializationTests: XCTestCase {
             #"\operatorname*{argmin}\nolimits_{x}"#,
             #"\operatorname{\text{arg max}}_{x}"#,
             #"\operatorname{a\_b\%\{x\}\backslash}"#,
-            #"\operatorname{\text{归一化}}"#
+            #"\operatorname{\text{\#u{5F52}\#u{4E00}\#u{5316}}}"#
         ] {
             let serialized = try assertOperatorRoundTrip(source)
             XCTAssertTrue(serialized.hasPrefix(#"\operatorname"#), source)

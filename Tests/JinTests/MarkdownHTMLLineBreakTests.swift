@@ -28,25 +28,25 @@ final class MarkdownHTMLLineBreakTests: XCTestCase {
         XCTAssertTrue(MarkdownHTMLLineBreak.isBreakOnlyBlock("<br/>\n<br />\n"))
         // Type-7 HTML blocks run to the next blank line, so a block that also
         // carries text must stay intact — dropping it would delete the text.
-        XCTAssertFalse(MarkdownHTMLLineBreak.isBreakOnlyBlock("<br>\n后续正文\n"))
-        XCTAssertFalse(MarkdownHTMLLineBreak.isBreakOnlyBlock("<div>\n内容\n</div>\n"))
+        XCTAssertFalse(MarkdownHTMLLineBreak.isBreakOnlyBlock("<br>\n\u{540E}\u{7EED}\u{6B63}\u{6587}\n"))
+        XCTAssertFalse(MarkdownHTMLLineBreak.isBreakOnlyBlock("<div>\n\u{5185}\u{5BB9}\n</div>\n"))
         XCTAssertFalse(MarkdownHTMLLineBreak.isBreakOnlyBlock("\n"))
     }
 
     // MARK: - Rendering
 
     func testInlineBreakRendersAsNewlineInParagraph() {
-        let run = paragraphRun(parsing: "段落一<br>段落二<br/>段落三<br />段落四")
+        let run = paragraphRun(parsing: "\u{6BB5}\u{843D}\u{4E00}<br>\u{6BB5}\u{843D}\u{4E8C}<br/>\u{6BB5}\u{843D}\u{4E09}<br />\u{6BB5}\u{843D}\u{56DB}")
 
-        XCTAssertEqual(run.plainText, "段落一\n段落二\n段落三\n段落四")
+        XCTAssertEqual(run.plainText, "\u{6BB5}\u{843D}\u{4E00}\n\u{6BB5}\u{843D}\u{4E8C}\n\u{6BB5}\u{843D}\u{4E09}\n\u{6BB5}\u{843D}\u{56DB}")
         XCTAssertEqual(run.attributedString.string, run.plainText)
     }
 
     func testInlineBreakInsideTableCellRendersAsNewline() {
         let markdown = """
-        | 评价维度 | 组合 |
+        | \u{8BC4}\u{4EF7}\u{7EF4}\u{5EA6} | \u{7EC4}\u{5408} |
         | :--- | :--- |
-        | 系统 / 架构顶级会议<br>(EuroSys/NSDI) | **12 篇**<br>*(EuroSys × 5)* |
+        | \u{7CFB}\u{7EDF} / \u{67B6}\u{6784}\u{9876}\u{7EA7}\u{4F1A}\u{8BAE}<br>(EuroSys/NSDI) | **12 \u{7BC7}**<br>*(EuroSys × 5)* |
         """
         let document = Document(parsing: markdown)
         let blocks = MarkdownASTWalker(theme: theme).walk(document: document)
@@ -55,15 +55,15 @@ final class MarkdownHTMLLineBreakTests: XCTestCase {
         guard case let .table(_, _, rows) = blocks[0] else {
             return XCTFail("expected table block, got \(blocks[0])")
         }
-        XCTAssertEqual(rows[0][0].plainText, "系统 / 架构顶级会议\n(EuroSys/NSDI)")
-        XCTAssertEqual(rows[0][1].plainText, "12 篇\n(EuroSys × 5)")
+        XCTAssertEqual(rows[0][0].plainText, "\u{7CFB}\u{7EDF} / \u{67B6}\u{6784}\u{9876}\u{7EA7}\u{4F1A}\u{8BAE}\n(EuroSys/NSDI)")
+        XCTAssertEqual(rows[0][1].plainText, "12 \u{7BC7}\n(EuroSys × 5)")
     }
 
     func testBreakInsideEmphasisKeepsSurroundingStyling() {
         // The break must not close the bold frame: both halves stay bold.
-        let run = paragraphRun(parsing: "**上半<br>下半**")
+        let run = paragraphRun(parsing: "**\u{4E0A}\u{534A}<br>\u{4E0B}\u{534A}**")
 
-        XCTAssertEqual(run.plainText, "上半\n下半")
+        XCTAssertEqual(run.plainText, "\u{4E0A}\u{534A}\n\u{4E0B}\u{534A}")
         let fonts = fontRuns(in: run.attributedString)
         XCTAssertEqual(fonts.count, 1, "bold styling should span the break, got \(fonts.count) font runs")
         XCTAssertTrue(
@@ -74,13 +74,13 @@ final class MarkdownHTMLLineBreakTests: XCTestCase {
 
     func testNonBreakInlineHTMLStaysLiteral() {
         // Raw HTML execution stays off by policy — only `<br>` is special.
-        let run = paragraphRun(parsing: "正文里有 <b>内联标签</b>。")
+        let run = paragraphRun(parsing: "\u{6B63}\u{6587}\u{91CC}\u{6709} <b>\u{5185}\u{8054}\u{6807}\u{7B7E}</b>。")
 
-        XCTAssertEqual(run.plainText, "正文里有 <b>内联标签</b>。")
+        XCTAssertEqual(run.plainText, "\u{6B63}\u{6587}\u{91CC}\u{6709} <b>\u{5185}\u{8054}\u{6807}\u{7B7E}</b>。")
     }
 
     func testStandaloneBreakBlockIsDropped() {
-        let document = Document(parsing: "上文段落。\n\n<br>\n\n下文段落。")
+        let document = Document(parsing: "\u{4E0A}\u{6587}\u{6BB5}\u{843D}。\n\n<br>\n\n\u{4E0B}\u{6587}\u{6BB5}\u{843D}。")
         let blocks = MarkdownASTWalker(theme: theme).walk(document: document)
 
         XCTAssertEqual(blocks.count, 2, "the <br>-only block should not render, got \(blocks)")
@@ -90,20 +90,20 @@ final class MarkdownHTMLLineBreakTests: XCTestCase {
     }
 
     func testHTMLBlockCarryingTextIsStillRendered() {
-        let document = Document(parsing: "<div class=\"note\">\n块内容。\n</div>")
+        let document = Document(parsing: "<div class=\"note\">\n\u{5757}\u{5185}\u{5BB9}。\n</div>")
         let blocks = MarkdownASTWalker(theme: theme).walk(document: document)
 
         guard case let .htmlBlock(text) = blocks.first else {
             return XCTFail("expected an html block, got \(blocks)")
         }
-        XCTAssertTrue(text.contains("块内容。"))
+        XCTAssertTrue(text.contains("\u{5757}\u{5185}\u{5BB9}。"))
     }
 
     func testBreakLaysOutAsASecondLineAtAWidthThatWouldNotWrap() {
         // The property the user actually sees: two lines, not one long line
         // with a literal `<br>` in the middle.
-        let broken = paragraphRun(parsing: "顶级荣誉<br>(全球最高奖)")
-        let unbroken = paragraphRun(parsing: "顶级荣誉 (全球最高奖)")
+        let broken = paragraphRun(parsing: "\u{9876}\u{7EA7}\u{8363}\u{8A89}<br>(\u{5168}\u{7403}\u{6700}\u{9AD8}\u{5956})")
+        let unbroken = paragraphRun(parsing: "\u{9876}\u{7EA7}\u{8363}\u{8A89} (\u{5168}\u{7403}\u{6700}\u{9AD8}\u{5956})")
 
         XCTAssertEqual(lineFragmentCount(for: unbroken.attributedString, width: 600), 1)
         XCTAssertEqual(lineFragmentCount(for: broken.attributedString, width: 600), 2)

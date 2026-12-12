@@ -4,13 +4,13 @@
         <title>Jin</title>
         <item>
             <title>1.5.2</title>
-            <pubDate>Fri, 11 Dec 2026 23:53:16 -0800</pubDate>
+            <pubDate>Sat, 12 Dec 2026 01:03:10 -0800</pubDate>
             <link>https://github.com/hrayleung/Jin/releases</link>
-            <sparkle:version>834</sparkle:version>
+            <sparkle:version>839</sparkle:version>
             <sparkle:shortVersionString>1.5.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.5.2/Jin-1.5.2.zip" length="30097708" type="application/octet-stream" sparkle:edSignature="AjXVHokIO+bMZWkjBWNQOYZSRTAYjDDge/o/uh6omcIT2PZz/6h1bmIa7iJraqyQ2L6tPQdGJADTwrbmSO8BCw=="/>
+            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.5.2/Jin-1.5.2-build-839.zip" length="30077940" type="application/octet-stream" sparkle:edSignature="+B141KohL4EUjTuahHCgPD3LKyhw3+Lc7GFeO7FsMWqj7jPs+0uPv0gAyMjw6z+F+FR2U0TeB7IRWkS/6jftBw=="/>
         </item>
         <item>
             <title>1.5.1</title>

@@ -10,7 +10,7 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
 
     func testCJKEstimatesTallerThanSameCountLatin() {
         let latin = String(repeating: "a", count: 400)
-        let cjk = String(repeating: "汉", count: 400)
+        let cjk = String(repeating: "\u{6C49}", count: 400)
         let latinHeight = ChatTimelineHeightEstimator.estimate(text: latin, columnWidth: width)
         let cjkHeight = ChatTimelineHeightEstimator.estimate(text: cjk, columnWidth: width)
         // Wide scalars ≈2× Latin columns; shared row chrome dilutes the ratio
@@ -20,7 +20,7 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
     }
 
     func testCodeFenceAddsPerLineHeight() {
-        let prose = "介绍一下"
+        let prose = "\u{4ECB}\u{7ECD}\u{4E00}\u{4E0B}"
         let withCode = prose + "\n```swift\n" + Array(repeating: "let x = 1", count: 30).joined(separator: "\n") + "\n```"
         let delta = ChatTimelineHeightEstimator.estimate(text: withCode, columnWidth: width)
             - ChatTimelineHeightEstimator.estimate(text: prose, columnWidth: width)
@@ -37,7 +37,7 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
     }
 
     func testEstimateGrowsMonotonicallyWithContent() {
-        let base = String(repeating: "汉字内容测试", count: 30)
+        let base = String(repeating: "\u{6C49}\u{5B57}\u{5185}\u{5BB9}\u{6D4B}\u{8BD5}", count: 30)
         let bigger = base + base
         XCTAssertGreaterThan(
             ChatTimelineHeightEstimator.estimate(text: bigger, columnWidth: width),
@@ -46,7 +46,7 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
     }
 
     func testNarrowerColumnEstimatesTaller() {
-        let text = String(repeating: "这是一段比较长的中文内容，会随着列宽变窄而折出更多行。", count: 10)
+        let text = String(repeating: "\u{8FD9}\u{662F}\u{4E00}\u{6BB5}\u{6BD4}\u{8F83}\u{957F}\u{7684}\u{4E2D}\u{6587}\u{5185}\u{5BB9}，\u{4F1A}\u{968F}\u{7740}\u{5217}\u{5BBD}\u{53D8}\u{7A84}\u{800C}\u{6298}\u{51FA}\u{66F4}\u{591A}\u{884C}。", count: 10)
         XCTAssertGreaterThan(
             ChatTimelineHeightEstimator.estimate(text: text, columnWidth: 400),
             ChatTimelineHeightEstimator.estimate(text: text, columnWidth: 900)
@@ -58,13 +58,13 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
         // actions + row pad). Under-counting here was the send-path overlap
         // where the action strip painted into the streaming bubble.
         XCTAssertGreaterThanOrEqual(
-            ChatTimelineHeightEstimator.estimate(text: "好", columnWidth: width),
+            ChatTimelineHeightEstimator.estimate(text: "\u{597D}", columnWidth: width),
             96
         )
     }
 
     func testShortUserTurnReservesFooterChrome() {
-        let shortCJK = "foot和zsh区别"
+        let shortCJK = "foot\u{548C}zsh\u{533A}\u{522B}"
         let estimate = ChatTimelineHeightEstimator.estimate(text: shortCJK, columnWidth: width)
         // Must clear bubble+header+footer (~110) so the first paint does not
         // clip the action cluster into the next row.
@@ -76,7 +76,7 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
         // bubble (~70% column). Estimating against full column width under-
         // counted those wraps and left a clear band once the real height
         // landed shorter/taller than the seed.
-        let prose = String(repeating: "这是一段很长的中文歌词内容用于测试折行高度估算。", count: 40)
+        let prose = String(repeating: "\u{8FD9}\u{662F}\u{4E00}\u{6BB5}\u{5F88}\u{957F}\u{7684}\u{4E2D}\u{6587}\u{6B4C}\u{8BCD}\u{5185}\u{5BB9}\u{7528}\u{4E8E}\u{6D4B}\u{8BD5}\u{6298}\u{884C}\u{9AD8}\u{5EA6}\u{4F30}\u{7B97}。", count: 40)
         let fullColumn = ChatTimelineHeightEstimator.estimate(
             text: prose,
             columnWidth: width,
@@ -91,7 +91,7 @@ final class ChatTimelineHeightEstimatorTests: XCTestCase {
     }
 
     func testEstimateCapsPathologicalLineCounts() {
-        let huge = Array(repeating: "字", count: 50_000).joined(separator: "\n")
+        let huge = Array(repeating: "\u{5B57}", count: 50_000).joined(separator: "\n")
         let estimate = ChatTimelineHeightEstimator.estimate(text: huge, columnWidth: width)
         // Must stay finite and within the soft cap so a bad seed cannot open
         // a multi-thousand-pixel clear canyon under a short first paint.

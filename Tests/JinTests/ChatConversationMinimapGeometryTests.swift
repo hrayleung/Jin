@@ -186,8 +186,8 @@ final class ChatConversationMinimapGeometryTests: XCTestCase {
 
     func testExcerptKeepsCJKIntact() {
         XCTAssertEqual(
-            ChatConversationMinimapGeometry.excerpt("怎么连接 docker registry", limit: 100),
-            "怎么连接 docker registry"
+            ChatConversationMinimapGeometry.excerpt("\u{600E}\u{4E48}\u{8FDE}\u{63A5} docker registry", limit: 100),
+            "\u{600E}\u{4E48}\u{8FDE}\u{63A5} docker registry"
         )
     }
 

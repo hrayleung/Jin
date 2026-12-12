@@ -23,7 +23,7 @@ final class JinMessageTextViewScrubTests: XCTestCase {
 
     func testScrubLeavesNormalTextUntouched() {
         let view = JinMessageTextView()
-        let input = NSAttributedString(string: "NSDI 与 MobiHoc 对比 (每年 600+ 篇)")
+        let input = NSAttributedString(string: "NSDI \u{4E0E} MobiHoc \u{5BF9}\u{6BD4} (\u{6BCF}\u{5E74} 600+ \u{7BC7})")
 
         view.setScrubbedAttributedString(input)
 

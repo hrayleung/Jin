@@ -81,7 +81,7 @@ final class JinTextMeasurementParityTests: XCTestCase {
     func testCJKParity() {
         assertParity(
             NSAttributedString(
-                string: String(repeating: "总体判断：这个写法比上一版扎实得多，但分数和理由脱钩了。", count: 30),
+                string: String(repeating: "\u{603B}\u{4F53}\u{5224}\u{65AD}：\u{8FD9}\u{4E2A}\u{5199}\u{6CD5}\u{6BD4}\u{4E0A}\u{4E00}\u{7248}\u{624E}\u{5B9E}\u{5F97}\u{591A}，\u{4F46}\u{5206}\u{6570}\u{548C}\u{7406}\u{7531}\u{8131}\u{94A9}\u{4E86}。", count: 30),
                 attributes: [.font: NSFont.systemFont(ofSize: 14)]
             ),
             label: "cjk"
@@ -95,7 +95,7 @@ final class JinTextMeasurementParityTests: XCTestCase {
         assertParity(
             NSAttributedString(
                 string: String(
-                    repeating: "推理模型（reasoning model）会先思考再回答，thinking block 会折叠起来。",
+                    repeating: "\u{63A8}\u{7406}\u{6A21}\u{578B}（reasoning model）\u{4F1A}\u{5148}\u{601D}\u{8003}\u{518D}\u{56DE}\u{7B54}，thinking block \u{4F1A}\u{6298}\u{53E0}\u{8D77}\u{6765}。",
                     count: 25
                 ),
                 attributes: [.font: NSFont.systemFont(ofSize: 14)]
@@ -144,7 +144,7 @@ final class JinTextMeasurementParityTests: XCTestCase {
         style.headIndent = 12
         assertParity(
             NSAttributedString(
-                string: String(repeating: "indented paragraph with spacing 段落。", count: 40),
+                string: String(repeating: "indented paragraph with spacing \u{6BB5}\u{843D}。", count: 40),
                 attributes: [.font: NSFont.systemFont(ofSize: 14), .paragraphStyle: style]
             ),
             label: "paragraph-style"
@@ -209,7 +209,7 @@ final class JinTextMeasurementParityTests: XCTestCase {
     /// the live text at whichever probe came last).
     func testProbingDoesNotDisturbTheLiveContainer() {
         let attributed = NSAttributedString(
-            string: String(repeating: "probe stability 段落 text. ", count: 60),
+            string: String(repeating: "probe stability \u{6BB5}\u{843D} text. ", count: 60),
             attributes: [.font: NSFont.systemFont(ofSize: 14)]
         )
         let view = makeView(attributed)
@@ -236,7 +236,7 @@ final class JinTextMeasurementParityTests: XCTestCase {
     /// content with the old content's layout and size every affected row
     /// wrong.
     func testAttributeOnlyChangeUnderTheSameTokenIsNotServedFromTheOldLayout() {
-        let text = String(repeating: "同じ文字列 with identical characters throughout. ", count: 12)
+        let text = String(repeating: "\u{540C}じ\u{6587}\u{5B57}\u{5217} with identical characters throughout. ", count: 12)
         let small = NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 12)])
         let large = NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 28)])
 

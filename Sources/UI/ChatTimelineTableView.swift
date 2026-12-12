@@ -394,7 +394,7 @@ final class ChatTimelineHostingCell: NSTableCellView {
         clipsToBounds = true
         // Match the chat stage surface so a not-yet-committed host never
         // flashes AppKit default white / controlBackground through clear
-        // scroll layers (the "一片白" beat on send).
+        // scroll layers (the "blank flash" beat on send).
         wantsLayer = true
         layer?.backgroundColor = NSColor.clear.cgColor
         layer?.masksToBounds = true

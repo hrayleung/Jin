@@ -73,7 +73,7 @@ private extension MarkdownInlineRenderer {
             case let strike as Strikethrough:
                 if usesSingleTilde(strike) {
                     // cmark also accepts ~...~, pairing unrelated ranges like
-                    // `5~10 个 seed，2~4 核`. Keep those tildes visible; only
+                    // `5~10 seeds, 2~4 cores`. Keep those tildes visible; only
                     // explicit ~~...~~ receives a strikethrough in Jin.
                     appendRaw("~", frame: stack.last!)
                     for child in strike.children { render(child) }

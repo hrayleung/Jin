@@ -14,7 +14,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", .upToNextMinor(from: "0.12.1")),
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        // Jin's ID ends in .app. Sparkle must use a non-bundle cache directory (Sparkle #2882).
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
         .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.11.0"),
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.0.0"),
         .package(url: "https://github.com/apple/swift-collections.git", from: "1.4.0"),

@@ -21,18 +21,18 @@ final class NativeAnchorLayoutBuilderTests: XCTestCase {
 
     func testRepeatedBuildsProduceIdenticalAggregatorBlocks() {
         let markdown = """
-        段落一。
+        \u{6BB5}\u{843D}\u{4E00}。
 
-        > 引用段落
+        > \u{5F15}\u{7528}\u{6BB5}\u{843D}
         >
-        > - 嵌套列表项 A
-        > - 嵌套列表项 B
+        > - \u{5D4C}\u{5957}\u{5217}\u{8868}\u{9879} A
+        > - \u{5D4C}\u{5957}\u{5217}\u{8868}\u{9879} B
 
-        1. 第一项
+        1. \u{7B2C}\u{4E00}\u{9879}
 
-           续段。
+           \u{7EED}\u{6BB5}。
 
-        段落二。
+        \u{6BB5}\u{843D}\u{4E8C}。
         """
         let groups = parsedGroups(markdown)
 

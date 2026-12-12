@@ -29,7 +29,7 @@ final class MarkdownMathRenderingRegressionTests: XCTestCase {
     func testReportedInlineFormulasRenderAndCopyOriginalSource() throws {
         let formulas = [#"\(S_X\)"#, #"\(S_O\)"#, #"\(\gamma_X、\gamma_O\)"#, #"\(L_{\mathrm{TTFT}}\)"#, #"\(\tau\)"#, #"\(N=1024,\alpha=0.25\)"#]
         for formula in formulas {
-            let source = "说明：\(formula) 对应的大小。"
+            let source = "\u{8BF4}\u{660E}：\(formula) \u{5BF9}\u{5E94}\u{7684}\u{5927}\u{5C0F}。"
             for streaming in [false, true] {
                 guard case .paragraph(let run) = try XCTUnwrap(render(source, streaming: streaming).first) else {
                     return XCTFail("Expected a paragraph")
@@ -42,11 +42,11 @@ final class MarkdownMathRenderingRegressionTests: XCTestCase {
 
     func testReportedTableKeepsThreeColumnsAndAllCells() throws {
         let source = #"""
-        | 情况 | 判断 | 动作 |
+        | \#u{60C5}\#u{51B5} | \#u{5224}\#u{65AD} | \#u{52A8}\#u{4F5C} |
         |---|---|---|
-        | \(\Delta>\tau\) | C2C 相对更忙 | 减小 α，多用 Asym |
-        | \(\Delta<-\tau\) | HBM 相对更忙 | 增大 α，多用 Sym |
-        | \(|\Delta|\leq\tau\) | 两者差距不大 | 保持 α |
+        | \(\Delta>\tau\) | C2C \#u{76F8}\#u{5BF9}\#u{66F4}\#u{5FD9} | \#u{51CF}\#u{5C0F} α，\#u{591A}\#u{7528} Asym |
+        | \(\Delta<-\tau\) | HBM \#u{76F8}\#u{5BF9}\#u{66F4}\#u{5FD9} | \#u{589E}\#u{5927} α，\#u{591A}\#u{7528} Sym |
+        | \(|\Delta|\leq\tau\) | \#u{4E24}\#u{8005}\#u{5DEE}\#u{8DDD}\#u{4E0D}\#u{5927} | \#u{4FDD}\#u{6301} α |
         """#
         guard case .table(let header, _, let rows) = try XCTUnwrap(render(source).first) else {
             return XCTFail("Expected a table")
@@ -57,18 +57,18 @@ final class MarkdownMathRenderingRegressionTests: XCTestCase {
             XCTAssertEqual(row.count, 3)
             assertMath(row[0], sources: [formula])
         }
-        XCTAssertEqual(rows.last?[1].plainText, "两者差距不大")
-        XCTAssertEqual(rows.last?[2].plainText, "保持 α")
+        XCTAssertEqual(rows.last?[1].plainText, "\u{4E24}\u{8005}\u{5DEE}\u{8DDD}\u{4E0D}\u{5927}")
+        XCTAssertEqual(rows.last?[2].plainText, "\u{4FDD}\u{6301} α")
     }
 
     func testMathPunctuationSurvivesMarkdownAndEmphasis() throws {
         let formulas = [#"\(a*b*c\)"#, #"$x_1+y_2$"#, #"\(\operatorname*{argmax}_{x}f(x)\)"#, #"$|x|<\tau$"#]
         for formula in formulas {
-            guard case .paragraph(let run) = try XCTUnwrap(render("**公式 \(formula)** 后文").first) else {
+            guard case .paragraph(let run) = try XCTUnwrap(render("**\u{516C}\u{5F0F} \(formula)** \u{540E}\u{6587}").first) else {
                 return XCTFail("Expected a paragraph")
             }
             assertMath(run, sources: [formula])
-            XCTAssertEqual(JinMessageTextView.latexExpandedPlainString(from: run.attributedString), "公式 \(formula) 后文")
+            XCTAssertEqual(JinMessageTextView.latexExpandedPlainString(from: run.attributedString), "\u{516C}\u{5F0F} \(formula) \u{540E}\u{6587}")
         }
     }
 
@@ -137,7 +137,7 @@ final class MarkdownMathRenderingRegressionTests: XCTestCase {
     func testEscapedDelimitersAndCurrencyStayLiteral() throws {
         for (source, expected) in [
             (#"\$x\$ and \\(y\\)"#, #"$x$ and \(y\)"#),
-            (#"$AAPL、$TSLA；预算 $100–$200。"#, #"$AAPL、$TSLA；预算 $100–$200。"#)
+            (#"$AAPL、$TSLA；\#u{9884}\#u{7B97} $100–$200。"#, #"$AAPL、$TSLA；\#u{9884}\#u{7B97} $100–$200。"#)
         ] {
             guard case .paragraph(let run) = try XCTUnwrap(render(source).first) else {
                 return XCTFail("Expected a paragraph")
@@ -158,19 +158,19 @@ final class MarkdownMathRenderingRegressionTests: XCTestCase {
 
     func testTableExportsPreserveFormulaSourceAndRoundTrip() throws {
         let formula = #"\(|\Delta|\leq\tau\)"#
-        let source = "| 情况 | 动作 |\n|---|---|\n| \(formula) | 保持 α |"
+        let source = "| \u{60C5}\u{51B5} | \u{52A8}\u{4F5C} |\n|---|---|\n| \(formula) | \u{4FDD}\u{6301} α |"
         guard case .table(let header, let alignments, let rows) = try XCTUnwrap(render(source).first) else {
             return XCTFail("Expected a table")
         }
         let table = MarkdownTableView(header: header, alignments: alignments, rows: rows)
         let markdown = table.markdownPlainText(columnCount: 2)
         XCTAssertTrue(markdown.contains(formula))
-        XCTAssertEqual(table.tsvPlainText(columnCount: 2), "情况\t动作\n\(formula)\t保持 α")
+        XCTAssertEqual(table.tsvPlainText(columnCount: 2), "\u{60C5}\u{51B5}\t\u{52A8}\u{4F5C}\n\(formula)\t\u{4FDD}\u{6301} α")
         guard case .table(_, _, let restored) = try XCTUnwrap(render(markdown).first) else {
             return XCTFail("Expected exported markdown to remain a table")
         }
         assertMath(restored[0][0], sources: [formula])
-        XCTAssertEqual(restored[0][1].plainText, "保持 α")
+        XCTAssertEqual(restored[0][1].plainText, "\u{4FDD}\u{6301} α")
     }
 
     func testSymbolCommaAndRelationKeepTheirMathMeaning() throws {
@@ -191,7 +191,7 @@ final class MarkdownMathRenderingRegressionTests: XCTestCase {
 
     func testListItemsAndTableCodeUseTheSameProtection() throws {
         let formulas = [#"\(S_X\)"#, #"\(\gamma_X、\gamma_O\)"#, #"\(L_{\mathrm{TTFT}}\)"#]
-        let source = formulas.map { "- \($0)：说明。" }.joined(separator: "\n")
+        let source = formulas.map { "- \($0)：\u{8BF4}\u{660E}。" }.joined(separator: "\n")
         guard case .bulletList(let items, _) = try XCTUnwrap(render(source).first) else {
             return XCTFail("Expected a list")
         }

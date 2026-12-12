@@ -2256,7 +2256,7 @@ final class XAIAdapterMediaTests: XCTestCase {
                         "content": [
                             [
                                 "type": "output_text",
-                                "text": "总结：[[1]](https://docs.x.ai/docs/models) 和 [2](https://x.ai/blog) 有更新。"
+                                "text": "\u{603B}\u{7ED3}：[[1]](https://docs.x.ai/docs/models) \u{548C} [2](https://x.ai/blog) \u{6709}\u{66F4}\u{65B0}。"
                             ]
                         ]
                     ]
@@ -2311,10 +2311,10 @@ final class XAIAdapterMediaTests: XCTestCase {
             data: {"type":"response.created","response":{"id":"resp_stream_markdown_1"}}
 
             event: response.output_text.delta
-            data: {"type":"response.output_text.delta","delta":"结果见 [[1]](https://docs.x.ai/docs/models) "}
+            data: {"type":"response.output_text.delta","delta":"\u{7ED3}\u{679C}\u{89C1} [[1]](https://docs.x.ai/docs/models) "}
 
             event: response.output_text.delta
-            data: {"type":"response.output_text.delta","delta":"和 [2](https://x.ai/blog)"}
+            data: {"type":"response.output_text.delta","delta":"\u{548C} [2](https://x.ai/blog)"}
 
             event: response.completed
             data: {"type":"response.completed","response":{"id":"resp_stream_markdown_1","usage":{"input_tokens":6,"output_tokens":3}}}

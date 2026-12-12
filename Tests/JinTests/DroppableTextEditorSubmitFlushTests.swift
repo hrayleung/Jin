@@ -111,7 +111,7 @@ final class DroppableTextEditorSubmitFlushTests: XCTestCase {
 
     func testEnterSubmitsSynchronouslyWithTheLastTypedCharacter() {
         let harness = makeHarness()
-        type("你好", into: harness)
+        type("\u{4F60}\u{597D}", into: harness)
         // The deferred flush has not run: the binding is still stale.
         XCTAssertEqual(harness.box.value, "")
 
@@ -120,7 +120,7 @@ final class DroppableTextEditorSubmitFlushTests: XCTestCase {
         // Submitted without waiting a runloop turn...
         XCTAssertEqual(harness.submitCount(), 1)
         // ...and it saw the full draft, not the pre-keystroke value.
-        XCTAssertEqual(harness.submittedText(), "你好")
+        XCTAssertEqual(harness.submittedText(), "\u{4F60}\u{597D}")
     }
 
     /// The queued flush must not resurrect the draft after the send cleared it.

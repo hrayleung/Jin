@@ -340,7 +340,7 @@ private final class InlineScanner {
     /// before it — plain `Foo**Bar` does NOT match because that's the
     /// glued-bold-title pattern completion exists to close (`## Foo**Bar
     /// Baz` at a stream tail). CJK neighbours never match either:
-    /// `他说**这很重要` is a glued opener that completion should close.
+    /// `He said**important` is a glued opener that completion should close.
     private func isLiteralOperatorShaped(_ run: Run) -> Bool {
         guard run.start > 0, run.start + run.length < chars.count else { return false }
         let prev = chars[run.start - 1]

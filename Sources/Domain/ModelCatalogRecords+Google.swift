@@ -977,7 +977,7 @@ extension ModelCatalog {
         // tools, cached-input. `reasoning` + `include_reasoning` with
         // supports_max_tokens and NO reasoning_effort → toggle only (do not copy
         // Max's xhigh effort band). Architecture lists image+video; Alibaba Model
-        // Studio files this ID under text generation and omits it from 图像与视频理解,
+        // Studio files this ID under text generation and omits it from image and video understanding,
         // and .videoInput requires a live colour-clip probe, so neither .vision nor
         // .videoInput is claimed.
         Record(id: "qwen/qwen3.8-flash", displayName: "Qwen: Qwen3.8 Flash",

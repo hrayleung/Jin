@@ -131,7 +131,7 @@ Connect MCP servers under **Settings > MCP Servers**.
 
 Download the latest release from the [Releases](../../releases) page.
 
-- Release assets typically include `Jin.zip`, and release automation may also publish `Jin.dmg`
+- Download `Jin-<version>.zip` or the DMG when available
 - Jin uses [Sparkle](https://github.com/sparkle-project/Sparkle) for in-app updates after installation
 - Current packaged builds are **Apple Silicon-only**
 - If your release is zipped, unzip it first
@@ -186,7 +186,7 @@ Jin uses [Sparkle](https://github.com/sparkle-project/Sparkle) for in-app update
 - **Settings > General > Updates** exposes automatic update checks and optional pre-release channel opt-in
 - Update feed and signing key are configured in `Packaging/Info.plist` (`SUFeedURL`, `SUPublicEDKey`)
 - The appcast lives at `docs/appcast.xml`
-- CI packaging, signing, notarization, and release publishing live in `.github/workflows/ci-cd.yml`
+- Run `Packaging/release.sh` on the release Mac to package Jin, sign the Sparkle update, and publish to GitHub. GitHub Actions runs the tests.
 
 ## Contributing
 

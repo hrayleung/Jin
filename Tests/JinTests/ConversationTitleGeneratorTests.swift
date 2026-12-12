@@ -3,15 +3,15 @@ import XCTest
 
 final class ConversationTitleGeneratorTests: XCTestCase {
     func testNormalizeTitleTrimsQuotesAndPrefixAndNewline() {
-        let raw = "\n\"Title:  深度学习 入门\n第二行\"\n"
+        let raw = "\n\"Title:  \u{6DF1}\u{5EA6}\u{5B66}\u{4E60} \u{5165}\u{95E8}\n\u{7B2C}\u{4E8C}\u{884C}\"\n"
         let normalized = ConversationTitleGenerator.normalizeTitle(raw, maxCharacters: 50)
-        XCTAssertEqual(normalized, "深度学习 入门")
+        XCTAssertEqual(normalized, "\u{6DF1}\u{5EA6}\u{5B66}\u{4E60} \u{5165}\u{95E8}")
     }
 
     func testNormalizeTitleHandlesChineseTitlePrefix() {
-        let raw = "标题:   Swift 并发实践"
+        let raw = "\u{6807}\u{9898}:   Swift \u{5E76}\u{53D1}\u{5B9E}\u{8DF5}"
         let normalized = ConversationTitleGenerator.normalizeTitle(raw, maxCharacters: 50)
-        XCTAssertEqual(normalized, "Swift 并发实践")
+        XCTAssertEqual(normalized, "Swift \u{5E76}\u{53D1}\u{5B9E}\u{8DF5}")
     }
 
     func testNormalizeTitleCollapsesSpacesAndCapsLength() {
@@ -62,7 +62,7 @@ final class ConversationTitleGeneratorTests: XCTestCase {
     }
 
     func testDetectLanguageNameReturnsChineseForChineseUserMessage() {
-        let userMessage = Message(role: .user, content: [.text("帮我看看这段 SwiftUI 代码为什么会闪烁")])
+        let userMessage = Message(role: .user, content: [.text("\u{5E2E}\u{6211}\u{770B}\u{770B}\u{8FD9}\u{6BB5} SwiftUI \u{4EE3}\u{7801}\u{4E3A}\u{4EC0}\u{4E48}\u{4F1A}\u{95EA}\u{70C1}")])
         let language = ConversationTitleGenerator.detectLanguageName(from: [userMessage])
 
         XCTAssertTrue(

@@ -44,7 +44,7 @@ final class AttributedTextBlockStreamingSizingTests: XCTestCase {
 
         var previousHeight: CGFloat = 0
         for step in 0..<40 {
-            text += "第\(step)段：resolution-dependent scaling with a clause long enough to wrap. "
+            text += "\u{7B2C}\(step)\u{6BB5}：resolution-dependent scaling with a clause long enough to wrap. "
             signature &+= 1
             host.rootView = AnyView(
                 AttributedTextBlock(attributedString: attributed(text), contentSignature: signature)

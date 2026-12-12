@@ -78,7 +78,7 @@ final class JinMessageTextViewLayoutStressTests: XCTestCase {
         window.contentView?.layoutSubtreeIfNeeded()
 
         for step in 0..<120 {
-            text += "第\(step)段：resolution-dependent DiT scaling and different DiT/VAE behavior, "
+            text += "\u{7B2C}\(step)\u{6BB5}：resolution-dependent DiT scaling and different DiT/VAE behavior, "
                 + "plus `inline code` and a longer clause to force re-wrapping. "
             _ = view.applyAttributedStringPreferringIncremental(markdownAttributed(text))
 
@@ -103,7 +103,7 @@ final class JinMessageTextViewLayoutStressTests: XCTestCase {
     func testShrinkingReplacementsBetweenProbesAndConstraintPasses() {
         let (view, window) = hostedView()
         let long = String(
-            repeating: "长文本段落 with `code` runs and enough words to wrap several times. ",
+            repeating: "\u{957F}\u{6587}\u{672C}\u{6BB5}\u{843D} with `code` runs and enough words to wrap several times. ",
             count: 60
         )
         for step in 0..<80 {
@@ -126,7 +126,7 @@ final class JinMessageTextViewLayoutStressTests: XCTestCase {
     func testFrameWidthChangesInterleavedWithOffWidthProbes() {
         let (view, window) = hostedView()
         view.setScrubbedAttributedString(
-            markdownAttributed(String(repeating: "wrap probe 段落 with `code`. ", count: 200))
+            markdownAttributed(String(repeating: "wrap probe \u{6BB5}\u{843D} with `code`. ", count: 200))
         )
         for step in 0..<120 {
             let width = 300 + CGFloat((step * 53) % 600)
@@ -146,7 +146,7 @@ final class JinMessageTextViewLayoutStressTests: XCTestCase {
     /// the aggregator does this on live views.
     func testAttributePaintingBetweenProbes() {
         let (view, window) = hostedView()
-        let base = String(repeating: "highlight target 段落 with `code` runs. ", count: 120)
+        let base = String(repeating: "highlight target \u{6BB5}\u{843D} with `code` runs. ", count: 120)
         view.setScrubbedAttributedString(markdownAttributed(base))
         window.contentView?.layoutSubtreeIfNeeded()
 
