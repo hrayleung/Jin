@@ -2704,7 +2704,7 @@ extension ModelCatalog {
         // `video` in this model's input modalities, but the upstream rejects every
         // video shape (live probe 2026-08-22: `video_url` object / bare string / raw
         // base64 / data URI / remote https all return `[1210] Invalid API parameter`,
-        // and a remote URL comes back as `图片输入格式/解析错误` — the video is being
+        // and a remote URL comes back as `image input format/parsing error` — the video is being
         // pushed through the image decoder). An `image_url` part in the same request
         // answers 200. So: vision yes, video no. Do not re-add .videoInput from a
         // modality table; only a live probe that returns frame content counts.
@@ -3147,7 +3147,7 @@ extension ModelCatalog {
         // a context table). Reasoning is the Anthropic thinking-budget shape of this
         // route (toggleable; not in opencodeGoAlwaysOnReasoningModelIDs).
         // .vision is deliberately not claimed: help.aliyun.com/zh/model-studio/models
-        // lists qwen3.8-flash under 文本生成 and omits it from 图像与视频理解 (qwen3.8-max is
+        // lists qwen3.8-flash under text generation and omits it from image and video understanding (qwen3.8-max is
         // on that vision list). .videoInput is not claimed either — /messages has no
         // video block, same as qwen3.8-max. Seeded after glm-5.3 so the first-launch
         // default is unchanged.

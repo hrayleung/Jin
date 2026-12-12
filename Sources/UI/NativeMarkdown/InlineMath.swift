@@ -84,7 +84,7 @@ enum InlineMath {
     }
 
     /// Keep the heuristic conservative around CJK prose (including unsupported
-    /// inline `\text{中文}`), with a narrow exception for symbol separators.
+    /// inline `\text{CJK}`), with a narrow exception for symbol separators.
     /// Without this, two stray `$` characters around a
     /// CJK ticker list (`$AAPL、$TSLA`) or half a paragraph apart would be
     /// rendered as one garbage math span, swallowing the prose between.

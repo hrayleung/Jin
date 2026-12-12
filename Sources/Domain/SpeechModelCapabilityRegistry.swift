@@ -105,10 +105,10 @@ enum SpeechModelCapabilityRegistry {
 
     static let miMoVoices: [String] = [
         "mimo_default",
-        "冰糖",
-        "茉莉",
-        "苏打",
-        "白桦",
+        "\u{51B0}\u{7CD6}",
+        "\u{8309}\u{8389}",
+        "\u{82CF}\u{6253}",
+        "\u{767D}\u{6866}",
         "Mia",
         "Chloe",
         "Milo",

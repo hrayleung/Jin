@@ -58,7 +58,7 @@ enum MarkdownTextLossAudit {
 
     /// `skeleton` minus syntax characters, with one carve-out: a digit run
     /// immediately followed by `.` or `)` is dropped together with that
-    /// delimiter, because repairs legitimately convert prose like `…。1. 内容`
+    /// delimiter, because repairs legitimately convert prose like `…。1. text`
     /// into an ordered list whose marker digits become syntax. The rule is
     /// applied to both sides of every comparison, so it stays symmetric
     /// (e.g. version numbers like `2.5` lose the `2.` on both sides).

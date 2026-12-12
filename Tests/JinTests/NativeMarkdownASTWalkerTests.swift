@@ -76,9 +76,9 @@ final class NativeMarkdownASTWalkerTests: XCTestCase {
         // An intact table row whose cell contains `A\*` must render the
         // escaped asterisk as a literal `*` (no backslash, no row spill).
         let document = Document(parsing: """
-        | 维度 | 值 |
+        | \u{7EF4}\u{5EA6} | \u{503C} |
         | :--- | :--- |
-        | CORE Ranking | A / A\\* 级别 |
+        | CORE Ranking | A / A\\* \u{7EA7}\u{522B} |
         """)
         let blocks = MarkdownASTWalker(theme: theme).walk(document: document)
 
@@ -88,18 +88,18 @@ final class NativeMarkdownASTWalkerTests: XCTestCase {
         }
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows[0].count, 2)
-        XCTAssertEqual(rows[0][1].plainText, "A / A* 级别")
+        XCTAssertEqual(rows[0][1].plainText, "A / A* \u{7EA7}\u{522B}")
     }
 
     func testPrepareAndWalkKeepsCJKPlusOperatorTableIntact() {
         // End-to-end: prepareForRender must not shatter a table whose cell
         // contains `）+ `, and the walker must still emit one multi-row table.
         let markdown = """
-        | 方面 | taskset | cpuset |
+        | \u{65B9}\u{9762} | taskset | cpuset |
         | --- | --- | --- |
-        | **控制范围** | 仅 CPU affinity | CPU + 内存节点（NUMA）+ 更多策略 |
-        | **强制性** | 较弱（进程可自行修改） | 强（覆盖 affinity 设置） |
-        | **层次/结构** | 无 | 支持嵌套、exclusive 等 |
+        | **\u{63A7}\u{5236}\u{8303}\u{56F4}** | \u{4EC5} CPU affinity | CPU + \u{5185}\u{5B58}\u{8282}\u{70B9}（NUMA）+ \u{66F4}\u{591A}\u{7B56}\u{7565} |
+        | **\u{5F3A}\u{5236}\u{6027}** | \u{8F83}\u{5F31}（\u{8FDB}\u{7A0B}\u{53EF}\u{81EA}\u{884C}\u{4FEE}\u{6539}） | \u{5F3A}（\u{8986}\u{76D6} affinity \u{8BBE}\u{7F6E}） |
+        | **\u{5C42}\u{6B21}/\u{7ED3}\u{6784}** | \u{65E0} | \u{652F}\u{6301}\u{5D4C}\u{5957}、exclusive \u{7B49} |
         """
         let prepared = MarkdownRenderPreparation.prepareForRender(markdown, isStreaming: false)
         let document = Document(parsing: prepared.text)
@@ -112,8 +112,8 @@ final class NativeMarkdownASTWalkerTests: XCTestCase {
         XCTAssertEqual(header.count, 3)
         XCTAssertEqual(rows.count, 3)
         XCTAssertTrue(
-            rows[0].map(\.plainText).joined(separator: " | ").contains("更多策略"),
-            "third cell of first body row must keep '+ 更多策略' inside the table"
+            rows[0].map(\.plainText).joined(separator: " | ").contains("\u{66F4}\u{591A}\u{7B56}\u{7565}"),
+            "third cell of first body row must keep '+ \u{66F4}\u{591A}\u{7B56}\u{7565}' inside the table"
         )
     }
 

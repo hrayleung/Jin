@@ -61,11 +61,11 @@ final class ConversationSearchCacheTests: XCTestCase {
     }
 
     func testExtractSnippet_handlesCJKText() {
-        let text = "这是一段中文测试文本，用于验证搜索功能"
-        let snippet = ConversationSearchCache.extractSnippet(from: text, query: "搜索")
+        let text = "\u{8FD9}\u{662F}\u{4E00}\u{6BB5}\u{4E2D}\u{6587}\u{6D4B}\u{8BD5}\u{6587}\u{672C}，\u{7528}\u{4E8E}\u{9A8C}\u{8BC1}\u{641C}\u{7D22}\u{529F}\u{80FD}"
+        let snippet = ConversationSearchCache.extractSnippet(from: text, query: "\u{641C}\u{7D22}")
 
         XCTAssertNotNil(snippet)
-        XCTAssertTrue(snippet!.contains("搜索"))
+        XCTAssertTrue(snippet!.contains("\u{641C}\u{7D22}"))
     }
 
     // MARK: - extractSearchableText

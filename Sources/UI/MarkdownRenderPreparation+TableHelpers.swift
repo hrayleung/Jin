@@ -10,7 +10,7 @@ extension MarkdownRenderPreparation {
             let prefix = normalized[..<firstPipeIndex].trimmingCharacters(in: .whitespaces)
             let suffix = String(normalized[firstPipeIndex...])
             // Only split prose glued to a classic edge-pipe table. Using the
-            // broader no-edge-pipe detector here would treat `方面 | taskset`
+            // broader no-edge-pipe detector here would treat `Category | taskset`
             // as "prefix + table" and shatter valid no-edge-pipe rows.
             if !prefix.isEmpty,
                looksLikeEdgePipeTableRow(suffix),

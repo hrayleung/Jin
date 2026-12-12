@@ -25,26 +25,26 @@ final class InlineMathSplitTests: XCTestCase {
     // MARK: - Real math still splits
 
     func testSimpleDollarFormulaSplits() {
-        XCTAssertEqual(mathInners("当 $x > 0$ 时递增"), ["x > 0"])
+        XCTAssertEqual(mathInners("\u{5F53} $x > 0$ \u{65F6}\u{9012}\u{589E}"), ["x > 0"])
     }
 
     func testSubscriptNodesStillSplit() {
         XCTAssertEqual(
-            mathInners("已知 $(x_0, y_0), (x_1, y_1)$ 两点"),
+            mathInners("\u{5DF2}\u{77E5} $(x_0, y_0), (x_1, y_1)$ \u{4E24}\u{70B9}"),
             ["(x_0, y_0), (x_1, y_1)"]
         )
     }
 
     func testParenDelimitedFormulaSplits() {
-        XCTAssertEqual(mathInners("函数 \\(g(x) = e^x\\) 恒为正"), ["g(x) = e^x"])
+        XCTAssertEqual(mathInners("\u{51FD}\u{6570} \\(g(x) = e^x\\) \u{6052}\u{4E3A}\u{6B63}"), ["g(x) = e^x"])
     }
 
     func testSplitIsLossless() {
         let cases = [
-            "当 $x > 0$ 时函数 $f(x) = x^2$ 单调递增",
-            "预算在 $100–$200 之间；另外 $5 和 $10。",
-            "关注 $AAPL、$TSLA 两只股票。",
-            "转义 \\$50 和公式 $a+b$ 混排。",
+            "\u{5F53} $x > 0$ \u{65F6}\u{51FD}\u{6570} $f(x) = x^2$ \u{5355}\u{8C03}\u{9012}\u{589E}",
+            "\u{9884}\u{7B97}\u{5728} $100–$200 \u{4E4B}\u{95F4}；\u{53E6}\u{5916} $5 \u{548C} $10。",
+            "\u{5173}\u{6CE8} $AAPL、$TSLA \u{4E24}\u{53EA}\u{80A1}\u{7968}。",
+            "\u{8F6C}\u{4E49} \\$50 \u{548C}\u{516C}\u{5F0F} $a+b$ \u{6DF7}\u{6392}。",
         ]
         for input in cases {
             XCTAssertEqual(reassembled(input), input, "split must reassemble to the input")
@@ -54,7 +54,7 @@ final class InlineMathSplitTests: XCTestCase {
     // MARK: - Currency / ticker guards
 
     func testCurrencyRangeIsNotMath() {
-        XCTAssertTrue(mathInners("预算在 $100–$200 之间").isEmpty)
+        XCTAssertTrue(mathInners("\u{9884}\u{7B97}\u{5728} $100–$200 \u{4E4B}\u{95F4}").isEmpty)
     }
 
     func testSpacedCurrencyAmountsAreNotMath() {
@@ -62,22 +62,22 @@ final class InlineMathSplitTests: XCTestCase {
     }
 
     func testEscapedDollarIsNotMath() {
-        XCTAssertTrue(mathInners("价格是 \\$50 左右").isEmpty)
+        XCTAssertTrue(mathInners("\u{4EF7}\u{683C}\u{662F} \\$50 \u{5DE6}\u{53F3}").isEmpty)
     }
 
     func testCJKTickerListIsNotMath() {
         // `$AAPL、$TSLA` — the close-candidate is preceded by CJK punctuation;
         // the span contains CJK so it must be rejected.
-        XCTAssertTrue(mathInners("关注 $AAPL、$TSLA 两只股票").isEmpty)
+        XCTAssertTrue(mathInners("\u{5173}\u{6CE8} $AAPL、$TSLA \u{4E24}\u{53EA}\u{80A1}\u{7968}").isEmpty)
     }
 
     func testCJKContentBetweenDollarsIsNotMath() {
-        XCTAssertTrue(mathInners("成本 $一百元$ 左右").isEmpty)
+        XCTAssertTrue(mathInners("\u{6210}\u{672C} $\u{4E00}\u{767E}\u{5143}$ \u{5DE6}\u{53F3}").isEmpty)
     }
 
     func testEscapedCJKParenthesesAreNotMath() {
-        // LLMs escape parens in CJK prose: `\(约 100 元\)` is not a formula.
-        XCTAssertTrue(mathInners("成本\\(约 100 元\\)上下").isEmpty)
+        // LLMs escape parens in CJK prose: `\(about 100 yuan\)` is not a formula.
+        XCTAssertTrue(mathInners("\u{6210}\u{672C}\\(\u{7EA6} 100 \u{5143}\\)\u{4E0A}\u{4E0B}").isEmpty)
     }
 
     func testOverlongSpanIsNotMath() {
@@ -87,7 +87,7 @@ final class InlineMathSplitTests: XCTestCase {
 
     func testTrailingPriceAfterRealFormulaStillGuarded() {
         // One real formula plus a later stray `$` must not merge.
-        let inners = mathInners("公式 $E=mc^2$ 与价格 $99 美元")
+        let inners = mathInners("\u{516C}\u{5F0F} $E=mc^2$ \u{4E0E}\u{4EF7}\u{683C} $99 \u{7F8E}\u{5143}")
         XCTAssertEqual(inners, ["E=mc^2"])
     }
 }

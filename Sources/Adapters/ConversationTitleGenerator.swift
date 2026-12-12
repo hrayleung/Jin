@@ -259,7 +259,7 @@ Output the title text and nothing else.
             text = String(firstLine)
         }
 
-        while text.hasPrefix("标题:") || text.hasPrefix("Title:") {
+        while text.hasPrefix("\u{6807}\u{9898}:") || text.hasPrefix("Title:") {
             if let colon = text.firstIndex(of: ":") {
                 text = String(text[text.index(after: colon)...]).trimmed
             } else {

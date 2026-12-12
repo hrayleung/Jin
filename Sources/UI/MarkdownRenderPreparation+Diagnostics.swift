@@ -28,7 +28,7 @@ extension MarkdownRenderPreparation {
                 || protectedLine.contains("+")
 
             // Atomic group on `#{1,6}` so the regex can't backtrack to a
-            // shorter prefix. Without it, `## 二、…` (well-formed) would still
+            // shorter prefix. Without it, `## II. …` (well-formed) would still
             // match: greedy `##` fails lookahead `\S` (next char is space), but
             // backtracks to a single `#` and finds the second `#` as `\S`,
             // generating a false anomaly that breaks the score guard whenever
@@ -46,8 +46,8 @@ extension MarkdownRenderPreparation {
             }
             // Mirror the table-row short-circuit and `(?<!\\)`/`(?<!\d)`
             // guards in `insertBreaksBeforeEmbeddedBullets`: intact GFM
-            // table rows (e.g. cells with `）+ 更多`), escaped markers, and
-            // digit-glued `+`/`-` (`600+ 篇`) are not bullets, so they must
+            // table rows (e.g. cells with `）+ more`), escaped markers, and
+            // digit-glued `+`/`-` (`600+ papers`) are not bullets, so they must
             // not score as anomalies and open the repair gate.
             let isTableRow = looksLikeTableRow(protectedLine)
             if hasBulletChar,
