@@ -108,6 +108,18 @@ extension ModelCatalog {
     // whenever a media-generation control is active, so the claim would be dead weight.
     static let geminiRecords: [Record] = [
         // Seeded — live stable / current preview IDs only
+        // Gemini Helium (GA 2026-12-18, aistudio.google.com/docs/models/gemini-helium):
+        // 1,048,576 unified context / 65,536 synchronous output; text/image/video/audio/PDF;
+        // thinkingLevel minimal|low|medium|high(default)|xhigh; implicit caching only;
+        // custom temperature/topP/topK omitted via GeminiModelConstants.
+        Record(id: "gemini-helium", displayName: "Gemini Helium",
+               capabilities: [.streaming, .toolCalling, .vision, .videoInput, .audio, .reasoning, .promptCaching, .nativePDF, .codeExecution],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: true),
         // Gemini 4 Argon (GA 2026-10-08, ai.google.dev/gemini-api/docs/models/gemini-4-argon):
         // 1,048,576 input / 65,536 output; text/image/video/audio/PDF input;
         // thinkingLevel low/medium/high (default medium; thinkingBudget is NOT
@@ -389,6 +401,16 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .medium,
                    supportedEfforts: [.low, .medium, .high]),
+               isFullySupported: true, isSeeded: true),
+        // Vertex GA, December 18, 2026 (docs.cloud.google.com/gemini/platform/models/gemini/helium).
+        // Same 1,048,576 / 65,536 synchronous envelope and minimal..xhigh thinking levels (default high).
+        Record(id: "gemini-helium", displayName: "Gemini Helium",
+               capabilities: [.streaming, .toolCalling, .vision, .videoInput, .audio, .reasoning, .promptCaching, .nativePDF, .codeExecution],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
                isFullySupported: true, isSeeded: true),
         // Vertex GA, November 18. The verified-enterprise model uses the same
         // single-segment output limit on GenerateContent.
@@ -685,6 +707,90 @@ extension ModelCatalog {
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
         // OpenRouter chat inventory and serving endpoints (2026-11-18).
+        // Live /api/v1/models (2026-12-18): 1M / 65,536 synchronous output;
+        // text+image+file+audio+video->text (`.videoInput` withheld until live-probed on OR).
+        Record(id: "google/gemini-helium", displayName: "Google: Gemini Helium",
+               capabilities: [.streaming, .toolCalling, .vision, .audio, .nativePDF, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "google/gemini-helium:batch", displayName: "Google: Gemini Helium (batch)",
+               capabilities: [.streaming, .toolCalling, .vision, .audio, .nativePDF, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
+               isFullySupported: false, isSeeded: false),
+        // Mistral 5 Flash / Nano (live /api/v1/models 2026-12-17): 1M / 256K,
+        // text+image, tools, always-on low/high/max (default high). Temperature omitted on OR.
+        Record(id: "mistralai/mistral-5-flash", displayName: "Mistral: Mistral 5 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "mistralai/mistral-5-nano", displayName: "Mistral: Mistral 5 Nano",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        // DeepSeek V4.1 Flash 1214 (live /api/v1/models 2026-12-14):
+        // text+image, tools, cache read pricing, reasoning none/low/high/max (default high).
+        Record(id: "deepseek/deepseek-v4.1-flash-1214", displayName: "DeepSeek: DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "deepseek/deepseek-v4.1-flash-1214:tee", displayName: "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 393_216,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "deepseek/deepseek-v4.1-flash-1214:batch", displayName: "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: false, isSeeded: false),
+        // Nex AGI: Nex-IC (live /api/v1/models 2026-12-17): 262,144 / 235,929, text+image, toggle reasoning.
+        Record(id: "nex-agi/nex-ic", displayName: "Nex AGI: Nex-IC",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 262_144,
+               maxOutputTokens: 235_929,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
+        // Google: Lyria 4 (live /api/v1/models 2026-12-15): audio+text music model, catalog-only
+        // because Jin's OpenRouter chat surface does not handle audio generation output.
+        Record(id: "google/lyria-4", displayName: "Google: Lyria 4",
+               capabilities: [.streaming, .audio],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: nil,
+               isFullySupported: false, isSeeded: false),
+        // OpenRouter's dedicated /videos/models inventory (2026-12-19):
+        Record(id: "meta/muse-video-2", displayName: "Meta: Muse Video 2",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "bytedance/seedance-2.6", displayName: "ByteDance: Seedance 2.6",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
         Record(id: "google/gemini-4-neon", displayName: "Google: Gemini 4 Neon",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .audio],
                contextWindow: 1_048_576,
@@ -2880,6 +2986,14 @@ extension ModelCatalog {
                contextWindow: 1_048_576,
                maxOutputTokens: 943_718,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "~google/gemini-helium-latest", displayName: "Google: Gemini Helium Latest",
+               capabilities: [.streaming, .toolCalling, .vision, .audio, .nativePDF, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
         Record(id: "~google/gemini-neon-latest", displayName: "Google: Gemini Neon Latest",
                capabilities: [.streaming, .toolCalling, .vision, .audio, .nativePDF, .reasoning, .promptCaching],

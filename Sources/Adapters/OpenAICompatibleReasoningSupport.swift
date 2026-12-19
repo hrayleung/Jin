@@ -54,7 +54,12 @@ enum OpenAICompatibleReasoningSupport {
         requestShape: ModelRequestShape
     ) -> Bool {
         if isMistralReasoningEffortModel(providerConfig: providerConfig, modelID: modelID) {
-            applyMistralReasoningEffort(to: &body, reasoning: reasoning)
+            applyMistralReasoningEffort(
+                to: &body,
+                reasoning: reasoning,
+                providerConfig: providerConfig,
+                modelID: modelID
+            )
             return false
         }
 
@@ -204,7 +209,12 @@ enum OpenAICompatibleReasoningSupport {
                 return
             }
 
-            applyMistralReasoningEffort(to: &body, reasoning: reasoning)
+            applyMistralReasoningEffort(
+                to: &body,
+                reasoning: reasoning,
+                providerConfig: providerConfig,
+                modelID: modelID
+            )
             return
         }
 
@@ -272,6 +282,11 @@ enum OpenAICompatibleReasoningSupport {
         // mistral-large-4/-4-0 (Oct 2026 preview): reasoning_effort "none"/"high".
         "mistral-large-4",
         "mistral-large-4-0",
+        // mistral-5-flash / mistral-5-nano (Dec 2026 preview): always-on low/high/max (default high).
+        "mistral-5-flash",
+        "mistral-5-0-flash",
+        "mistral-5-nano",
+        "mistral-5-0-nano",
     ]
 
     private static let groqGPTOSSReasoningModelIDs: Set<String> = [
@@ -293,9 +308,26 @@ enum OpenAICompatibleReasoningSupport {
 
     private static func applyMistralReasoningEffort(
         to body: inout [String: Any],
-        reasoning: ReasoningControls
+        reasoning: ReasoningControls,
+        providerConfig: ProviderConfig,
+        modelID: String
     ) {
         body.removeValue(forKey: "reasoning")
+        let lower = modelID.lowercased()
+        if lower == "mistral-5-flash"
+            || lower == "mistral-5-0-flash"
+            || lower == "mistral-5-nano"
+            || lower == "mistral-5-0-nano" {
+            let requested: ReasoningEffort = (reasoning.enabled && reasoning.effort != .some(.none))
+                ? (reasoning.effort ?? .high)
+                : .low
+            body["reasoning_effort"] = mapReasoningEffort(
+                requested,
+                providerConfig: providerConfig,
+                modelID: modelID
+            )
+            return
+        }
         let isDisabled = reasoning.enabled == false || (reasoning.effort ?? ReasoningEffort.none) == .none
         body["reasoning_effort"] = isDisabled ? "none" : "high"
     }

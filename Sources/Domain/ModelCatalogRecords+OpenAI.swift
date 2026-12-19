@@ -35,6 +35,27 @@ extension ModelCatalog {
         // Responses API only, pairs the underlying GPT-6/6.1/6.2 models with clinical
         // instructions and a dedicated medical web search index. Code interpreter is
         // omitted conservatively until documented on per-ID model cards.
+        Record(id: "gpt-6.3-astra-healthcare", displayName: "GPT-6.3 Astra Healthcare",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .audio],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "gpt-6.1-terra-healthcare", displayName: "GPT-6.1 Terra Healthcare",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "gpt-6-luna-healthcare", displayName: "GPT-6 Luna Healthcare",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         Record(id: "gpt-6.2-astra-healthcare", displayName: "GPT-6.2 Astra Healthcare",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
                contextWindow: 1_050_000,
@@ -436,6 +457,16 @@ extension ModelCatalog {
     // MARK: Cloudflare AI Gateway
 
     static let cloudflareAIGatewayRecords: [Record] = [
+        // DeepSeek V4.1 Flash 1214 (Cloudflare AI Gateway, released 2026-12-14):
+        // 1,048,576 / 384,000, text+image input, tools, prompt caching, none/low/high/max.
+        Record(id: "deepseek/deepseek-v4.1-flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // Cloudflare's /compat path uses Chat Completions.
         Record(id: "openai/gpt-6.3-astra", displayName: "GPT-6.3 Astra",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
@@ -1430,6 +1461,66 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.none, .minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // AI Gateway /v1/models (2026-12-18). Supports temperature only (no top_p).
+        Record(id: "google/gemini-helium", displayName: "Gemini Helium",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        // AI Gateway /v1/models (2026-12-17): 1M / 256K, text+image+PDF, tools, reasoning none..high.
+        Record(id: "mistral/mistral-5-flash", displayName: "Mistral 5 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "mistral/mistral-5-nano", displayName: "Mistral 5 Nano",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
+        // AI Gateway /v1/models (2026-12-14): DeepSeek V4.1 Flash 1214 & Fast.
+        Record(id: "deepseek/deepseek-v4.1-flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "deepseek/deepseek-v4.1-flash-1214-fast", displayName: "DeepSeek V4.1 Flash 1214 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        // AI Gateway /v1/models (2026-12-15): QuiverAI Arrow 2.5 & Telos (editable SVG chat models).
+        Record(id: "quiverai/arrow-2.5", displayName: "Arrow 2.5",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 131_072,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "quiverai/arrow-2.5-telos", displayName: "Arrow 2.5 Telos",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 131_072,
+               maxOutputTokens: 125_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.low, .medium, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
         // AI Gateway /v1/models (2026-11-18).
         Record(id: "google/gemini-4-neon", displayName: "Gemini 4 Neon",

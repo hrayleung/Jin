@@ -10,7 +10,7 @@ final class December2026ModelSupportTests: XCTestCase {
             let entry = ModelCatalog.entry(for: "MiniMax-M4", provider: provider)
             XCTAssertNotNil(entry, "Missing MiniMax-M4 for \(provider)")
             XCTAssertEqual(entry?.contextWindow, 1_000_000)
-            XCTAssertNil(entry?.maxOutputTokens)
+            XCTAssertEqual(entry?.maxOutputTokens, 262_144)
             XCTAssertEqual(entry?.capabilities, [.streaming, .toolCalling, .vision, .reasoning])
             XCTAssertFalse(entry?.capabilities.contains(.videoInput) ?? true)
             XCTAssertEqual(entry?.reasoningConfig?.type, .effort)

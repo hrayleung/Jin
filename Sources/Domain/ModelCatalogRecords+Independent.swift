@@ -343,6 +343,27 @@ extension ModelCatalog {
                maxOutputTokens: 384_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high),
                isFullySupported: true, isSeeded: true),
+        // DeepSeek-V4.1-Flash-1214 on DeepInfra (models.dev + live /v1/openai/models, 2026-12-14):
+        // 1,048,576 / 384,000, text+image, tool calling, prompt caching, none/low/high/max.
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        // Qwen4-35B-A3B on DeepInfra (models.dev + live /v1/openai/models, 2026-12-04):
+        // 1,048,576 / 262,144, text+image (`.videoInput` withheld until live-probed),
+        // tools, prompt caching, reasoning none/low/high/xhigh.
+        Record(id: "Qwen/Qwen4-35B-A3B", displayName: "Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         // DeepSeek-V4.1-Flash-1017 on DeepInfra (deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1017,
         // listed 2026-10-17): 1,048,576 ctx / 384,000 out, text+image input,
         // Function Calling + JSON + Multimodal badges, cached-input pricing ($0.03/M),
@@ -824,6 +845,32 @@ extension ModelCatalog {
         Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", displayName: "DeepSeek V4.1 Flash 1017 Fast",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
                contextWindow: 1_000_000,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        // DeepSeek-V4.1-Flash-1214 family on Together (models.dev `togetherai`, 2026-12-14):
+        // 1,048,576 / 384,000, text+image, tools, prompt caching, always-on low/high/max.
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-fast", displayName: "DeepSeek V4.1 Flash 1214 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-spot", displayName: "DeepSeek V4.1 Flash 1214 Spot",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
                maxOutputTokens: 384_000,
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .high,
@@ -1368,18 +1415,37 @@ extension ModelCatalog {
                maxOutputTokens: 512_000,
                reasoningConfig: ModelReasoningConfig(type: .toggle),
                isFullySupported: true, isSeeded: true),
-        // MiniMax-M4 (platform.minimax.io/docs/release-notes/models + api-overview,
-        // released 2026-12-03): 1,000,000 total context, native text+image (`.videoInput`
-        // withheld until live-probed), tool calling, always-on thinking (`thinking.type = "adaptive"`,
-        // `reasoning_effort` low/medium/high/xhigh/max, default max). Separate max output cap
-        // is unpublished on MiniMax's own docs -> nil.
+        // MiniMax-M4 (platform.minimax.io/docs/guides/text-models-matrix,
+        // released 2026-12-03): 1,000,000 context / 262,144 max output, native text+image
+        // (`.videoInput` withheld until live-probed), tool calling, always-on adaptive thinking
+        // (`reasoning_effort` low/medium/high/xhigh/max, default max).
         Record(id: "MiniMax-M4", displayName: "MiniMax M4",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .max,
                    supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: true),
+        // MiniMax-M4-Highspeed (released 2026-12-14, same text-models-matrix specs).
+        Record(id: "MiniMax-M4-Highspeed", displayName: "MiniMax M4 Highspeed",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Third-party DeepSeek-Flash hosted by MiniMax (text-models-matrix, 2026-12-14):
+        // 1M / 393,216 (384K), text+image, toggleable reasoning low/high/max (default high).
+        Record(id: "DeepSeek-Flash", displayName: "DeepSeek Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 393_216,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // MiniMax-M3.1-Flash GA (platform.minimax.io/docs/release-notes/models.md +
         // guides/text-generation.md + api-reference/text-openai-api.md, released
         // 2026-10-19): now available on both Pay-as-you-go (`minimax`) and Token Plan
@@ -1447,17 +1513,27 @@ extension ModelCatalog {
                maxOutputTokens: 512_000,
                reasoningConfig: ModelReasoningConfig(type: .toggle),
                isFullySupported: true, isSeeded: true),
-        // MiniMax-M4 on MiniMax Token Plan (platform.minimax.io/docs/m-plan/intro +
-        // release-notes/models, released 2026-12-03): 1,000,000 context, native text+image
-        // (`.videoInput` withheld until live-probed), tool calling, always-on thinking
+        // MiniMax-M4 on MiniMax Token Plan (platform.minimax.io/docs/guides/text-models-matrix,
+        // released 2026-12-03): 1,000,000 context / 262,144 max output, native text+image
+        // (`.videoInput` withheld until live-probed), tool calling, always-on adaptive thinking
         // (`reasoning_effort` / `output_config.effort` low/medium/high/xhigh/max, default max).
         Record(id: "MiniMax-M4", displayName: "MiniMax M4",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .max,
                    supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: true),
+        // Third-party DeepSeek-Flash on MiniMax Token Plan (2026-12-14).
+        Record(id: "DeepSeek-Flash", displayName: "DeepSeek Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 393_216,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // MiniMax-M3.1-Flash GA (platform.minimax.io/docs/release-notes/models.md +
         // coding-plan/intro.md, released 2026-10-19): GA replacement for
         // `MiniMax-M3.1-Flash-Preview` (which continues to resolve to `MiniMax-M3.1-Flash`).
@@ -1787,6 +1863,74 @@ extension ModelCatalog {
                contextWindow: 1_040_000,
                maxOutputTokens: 384_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high),
+               isFullySupported: true, isSeeded: false),
+        // DeepSeek V4.1 Flash 1214 & routers (models.dev `fireworks-ai`, 2026-12-14):
+        // 1,048,576 / 384,000, text+image, tool calling, prompt caching, toggleable low/high/max.
+        Record(id: "accounts/fireworks/models/deepseek-v4p1-flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        Record(id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us", displayName: "DeepSeek V4.1 Flash 1214 (US Router)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot", displayName: "DeepSeek V4.1 Flash 1214 Spot (US)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot", displayName: "DeepSeek V4.1 Flash 1214 Spot",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast", displayName: "DeepSeek V4.1 Flash 1214 Ultra-fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex", displayName: "DeepSeek V4.1 Flash 1214 Flex",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot", displayName: "DeepSeek V4.1 Flash 1214 Flex Spot",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        // MiniMax-M4 on Fireworks (models.dev `fireworks-ai`, 2026-12-03):
+        // 1,048,576 / 262,144, text+image, tool calling, always-on low..max (default max).
+        Record(id: "accounts/fireworks/models/minimax-m4", displayName: "MiniMax M4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
         // DeepSeek V4.1 Flash 1017 (fireworks.ai/models/fireworks/deepseek-v4p1-flash-1017,
         // added 2026-10-17): 1,040,000 context / 384,000 output, serverless, image input,
@@ -2833,6 +2977,19 @@ extension ModelCatalog {
                maxOutputTokens: 128_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium),
                isFullySupported: true, isSeeded: true),
+        // Muse Ember 1.1 (live /zen/go/v1/models + models.dev `opencode-go`,
+        // released 2026-12-16): Responses-routed via `@ai-sdk/openai`, 1M / 270,000,
+        // always-on reasoning minimal..max (default max). `.nativePDF`/`.videoInput` stay off on Go.
+        Record(id: "muse-ember-1.1", displayName: "Muse Ember 1.1",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 270_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   defaultEffort: .max,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]
+               ),
+               isFullySupported: true, isSeeded: true),
         // Muse Ember 1.1 Free (live /zen/go/v1/models + models.dev `opencode-go`,
         // released 2026-12-09): Responses-routed via `@ai-sdk/openai`, 1M context /
         // 270,000 output, always-on reasoning minimal..max (default max).
@@ -3630,6 +3787,20 @@ extension ModelCatalog {
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
         // Morph general inference uses OpenAI chat messages, tools and effort controls.
+        Record(id: "morph-dsv41flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .vision, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "morph-dsv41flash-1214-fast", displayName: "DeepSeek V4.1 Flash 1214 Ultrafast",
+               capabilities: [.streaming, .vision, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         Record(id: "morph-dsv41flash-1017-fast", displayName: "DeepSeek V4.1 Flash 1017 Ultrafast",
                capabilities: [.streaming, .vision, .toolCalling, .reasoning, .promptCaching],
                contextWindow: 1_048_576,
@@ -3809,6 +3980,24 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.none, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        // DeepSeek V4.1 Flash 1214 + 1214 Fast (models.dev `baseten`, 2026-12-14):
+        // 1,048,576 / 262,144, text+image, tool calling, prompt caching, none/low/high/max.
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1214-Fast", displayName: "DeepSeek V4.1 Flash 1214 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
                isFullySupported: true, isSeeded: true),
         // DeepSeek V4.1 Flash 1017 + 1017 Fast (docs.baseten.co/inference/model-apis/overview.md +
         // reasoning.md + vision.md + prompt-caching.md, updated 2026-10-19): both are now on

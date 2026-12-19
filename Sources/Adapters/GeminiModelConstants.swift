@@ -7,6 +7,7 @@ enum GeminiModelConstants {
 
     /// All known Gemini model IDs (lowercased) used for capability inference.
     static let knownModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -44,9 +45,10 @@ enum GeminiModelConstants {
         "gemini-1.5-flash",
     ]
 
-    /// Gemini 4 family models (lowercased). Thinking cannot be disabled and legacy
+    /// Gemini 4 / post-4 family models (lowercased). Thinking cannot be disabled and legacy
     /// `thinkingBudget` returns HTTP 400 (ai.google.dev thinking docs, 2026-10-13).
     static let gemini4ModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -56,12 +58,14 @@ enum GeminiModelConstants {
     ]
 
     static let geminiXHighThinkingModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-hydrogen",
         "gemini-4-neon",
     ]
 
     /// Gemini 3 & 4 thinkingLevel-capable models (lowercased).
     static let gemini3ModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -98,6 +102,7 @@ enum GeminiModelConstants {
     /// Gemini 4 Argon model card, GA 2026-10-13: temperature/top_p/top_k aren't supported and
     /// return an API error if set).
     static let customSamplingUnsupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -193,6 +198,7 @@ enum GeminiModelConstants {
     /// Models that accept native PDF via `inlineData` (lowercased).
     /// Gemini 3 & 4 family models, plus Gemini 2.5 text models for Vertex.
     static let nativePDFModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -288,7 +294,8 @@ enum GeminiModelConstants {
 
     static func supportsExplicitContextCaching(_ modelID: String) -> Bool {
         let canonical = canonicalTerminalModelID(modelID)
-        return canonical != "gemini-4-neon"
+        return canonical != "gemini-helium"
+            && canonical != "gemini-4-neon"
             && canonical != "gemini-nano-banana-3"
             && canonical != "gemini-nano-banana-2.1"
     }
