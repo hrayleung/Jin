@@ -81,6 +81,38 @@ resolve_version() {
   echo "$normalized_version"
 }
 
+resolve_build_number() {
+  local short_version="$1"
+  local build_number
+
+  if [[ -n "${JIN_BUNDLE_VERSION:-}" ]]; then
+    if [[ ! "$JIN_BUNDLE_VERSION" =~ ^[1-9][0-9]*$ ]]; then
+      echo "JIN_BUNDLE_VERSION must be a positive integer build number." >&2
+      exit 1
+    fi
+    echo "$JIN_BUNDLE_VERSION"
+    return
+  fi
+
+  build_number="$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
+  if [[ ! "$build_number" =~ ^[0-9]+$ ]]; then
+    build_number=1
+  fi
+
+  if [[ -f "$ROOT/docs/appcast.xml" ]] && command -v xmllint >/dev/null 2>&1; then
+    local max_appcast_build
+    max_appcast_build="$(
+      xmllint --xpath "//item[*[local-name()='shortVersionString']!='$short_version' and title!='$short_version']/*[local-name()='version']/text()" "$ROOT/docs/appcast.xml" 2>/dev/null \
+        | awk 'BEGIN { max = 0 } /^[0-9]+$/ && ($1 + 0) > max { max = $1 + 0 } END { print max }'
+    )"
+    if [[ "$max_appcast_build" =~ ^[0-9]+$ ]] && (( build_number <= max_appcast_build )); then
+      build_number=$((max_appcast_build + 1))
+    fi
+  fi
+
+  echo "$build_number"
+}
+
 require_architecture() {
   local binary_path="$1"
   local expected_arch="$2"
@@ -148,7 +180,7 @@ chmod +x "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 cp "$ROOT/Packaging/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 APP_SHORT_VERSION="$(resolve_version 0.1.0)"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_SHORT_VERSION" "$APP_BUNDLE/Contents/Info.plist"
-APP_BUILD_NUMBER="$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
+APP_BUILD_NUMBER="$(resolve_build_number "$APP_SHORT_VERSION")"
 if [[ "$APP_BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $APP_BUILD_NUMBER" "$APP_BUNDLE/Contents/Info.plist"
 fi

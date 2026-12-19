@@ -52,6 +52,7 @@ TAG=""
 APPCAST_BIN=""
 SOURCE_HEAD=""
 SOURCE_COUNT=""
+EXPECTED_BUILD_NUMBER=""
 
 [[ "$REPLACE_EXISTING" == "0" || "$REPLACE_EXISTING" == "1" ]] || die "REPLACE_EXISTING must be 0 or 1."
 [[ "$DRY_RUN" == "0" || "$DRY_RUN" == "1" ]] || die "DRY_RUN must be 0 or 1."
@@ -66,6 +67,19 @@ resolve_appcast_bin() {
   else
     die "No generate_appcast binary found. Build Sparkle tooling or set SPARKLE_GENERATE_APPCAST."
   fi
+}
+
+resolve_expected_build_number() {
+  local build_number="$SOURCE_COUNT"
+  local max_appcast_build
+  max_appcast_build="$(
+    xmllint --xpath "//item[*[local-name()='shortVersionString']!='$VERSION' and title!='$VERSION']/*[local-name()='version']/text()" docs/appcast.xml 2>/dev/null \
+      | awk 'BEGIN { max = 0 } /^[0-9]+$/ && ($1 + 0) > max { max = $1 + 0 } END { print max }'
+  )"
+  if [[ "$max_appcast_build" =~ ^[0-9]+$ ]] && (( build_number <= max_appcast_build )); then
+    build_number=$((max_appcast_build + 1))
+  fi
+  echo "$build_number"
 }
 
 common_preflight() {
@@ -91,6 +105,7 @@ common_preflight() {
   test -f Packaging/package.sh || die "Packaging/package.sh not found."
   test -f Packaging/Info.plist || die "Packaging/Info.plist not found."
   test -f docs/appcast.xml || die "docs/appcast.xml not found."
+  EXPECTED_BUILD_NUMBER="$(resolve_expected_build_number)"
   rg -n "SUPublicEDKey" Packaging/Info.plist >/dev/null
   security find-generic-password -a ed25519 -s https://sparkle-project.org -w >/dev/null
   resolve_appcast_bin
@@ -176,7 +191,7 @@ package_release() {
   short_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$REPO_ROOT/dist/Jin.app/Contents/Info.plist")"
   build_number="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$REPO_ROOT/dist/Jin.app/Contents/Info.plist")"
   [[ "$short_version" == "$VERSION" ]] || die "Bundle short version $short_version does not match $VERSION."
-  [[ "$build_number" == "$SOURCE_COUNT" ]] || die "Bundle build number $build_number does not match source count $SOURCE_COUNT."
+  [[ "$build_number" == "$EXPECTED_BUILD_NUMBER" ]] || die "Bundle build number $build_number does not match expected build number $EXPECTED_BUILD_NUMBER."
 }
 
 sign_appcast() {
