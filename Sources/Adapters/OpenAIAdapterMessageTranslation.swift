@@ -167,7 +167,11 @@ extension OpenAIAdapter {
             guard role == .user else { return nil }
             if mediaCapabilities.contains(.audio) {
                 return try await OpenAIResponsesInputSupport.audioContentPart(
-                    audio, baseURL: baseURL, apiKey: apiKey, networkManager: networkManager
+                    audio,
+                    baseURL: baseURL,
+                    apiKey: apiKey,
+                    networkManager: networkManager,
+                    allowHostedFileUpload: usesNativeOpenAIPlatform
                 )
             }
             return try openAIInputAudioPart(audio)

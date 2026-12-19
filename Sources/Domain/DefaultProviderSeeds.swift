@@ -40,6 +40,7 @@ enum DefaultProviderSeeds {
             modal,
             makora,
             morphLLM,
+            ompPass,
             opencodeGo,
             router,
             gemini,
@@ -403,6 +404,17 @@ enum DefaultProviderSeeds {
             iconID: LobeProviderIconCatalog.defaultIconID(for: .morphllm),
             baseURL: ProviderType.morphllm.defaultBaseURL,
             models: ModelCatalog.seededModels(for: .morphllm)
+        )
+    }
+
+    static var ompPass: ProviderConfig {
+        ProviderConfig(
+            id: "omp-pass",
+            name: "omp pass",
+            type: .ompPass,
+            iconID: LobeProviderIconCatalog.defaultIconID(for: .ompPass),
+            baseURL: ProviderType.ompPass.defaultBaseURL,
+            models: ModelCatalog.seededModels(for: .ompPass)
         )
     }
 

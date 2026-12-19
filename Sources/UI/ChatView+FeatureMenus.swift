@@ -13,7 +13,14 @@ extension ChatView {
 
         Divider()
 
-        ForEach(OpenAIServiceTier.available(for: activeModelID, providerType: providerType), id: \.self) { serviceTier in
+        ForEach(
+            OpenAIServiceTier.available(
+                for: activeModelID,
+                providerType: providerType,
+                catalogMetadata: selectedModelInfo?.catalogMetadata
+            ),
+            id: \.self
+        ) { serviceTier in
             JinMenuSelectionItem(
                 serviceTier.displayName,
                 isSelected: selectedOpenAIServiceTier == serviceTier

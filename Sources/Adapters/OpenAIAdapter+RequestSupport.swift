@@ -64,7 +64,8 @@ extension OpenAIAdapter {
                 body["max_output_tokens"] = maxTokens
             }
         }
-        if let serviceTier = resolvedOpenAIServiceTier(from: controls, modelID: modelID, providerType: providerConfig.type) {
+        if providerConfig.type != .ompPass,
+           let serviceTier = resolvedOpenAIServiceTier(from: controls, modelID: modelID, providerType: providerConfig.type) {
             body["service_tier"] = serviceTier
         }
         OpenAIResponsesRequestSupport.applyReasoningConfig(
@@ -98,20 +99,35 @@ extension OpenAIAdapter {
             providerType: providerConfig.type,
             supportsSamplingParameters: supportsSamplingParameters
         )
+        if providerConfig.type == .ompPass {
+            OMPPassRequestSupport.stripBodySpeed(from: &body)
+        }
         OpenAIResponsesRequestSupport.applyRequiredIncludeFields(
             to: &body,
             webSearchEnabled: webSearchEnabled,
             codeExecutionEnabled: codeExecutionEnabled
         )
 
+        let additionalHeaders: [String: String]
+        switch providerConfig.type {
+        case .opencodeGo:
+            additionalHeaders = OpenCodeGoAdapter.outboundHeaders()
+        case .ompPass:
+            additionalHeaders = OMPPassAdapter.outboundHeaders(
+                for: modelID,
+                providerConfig: providerConfig,
+                controls: controls
+            )
+        default:
+            additionalHeaders = [:]
+        }
+
         return try makeAuthorizedJSONRequest(
             url: validatedURL("\(baseURL)/responses"),
             apiKey: apiKey,
             body: body,
             accept: nil,
-            additionalHeaders: providerConfig.type == .opencodeGo
-                ? OpenCodeGoAdapter.outboundHeaders()
-                : [:],
+            additionalHeaders: additionalHeaders,
             includeUserAgent: false
         )
     }

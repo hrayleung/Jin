@@ -54,6 +54,15 @@ enum ChatModelSelectionSupport {
         "zai-org/GLM-5.2-FP8",
         "google/gemma-4-26B-A4B",
     ]
+    static let preferredOMPPassModelOrder: [String] = [
+        "deepseek/deepseek-v4.1-flash",
+        "anthropic/claude-opus-5-5",
+        "openai/gpt-6.3-astra",
+        "google/gemini-4-neon",
+        "anthropic/claude-fable-5-2",
+        "anthropic/claude-sonnet-5-5",
+        "anthropic/claude-haiku-5-5",
+    ]
     static let preferredTogetherModelOrder: [String] = [
         "moonshotai/Kimi-K3",
         "moonshotai/Kimi-K2.5",
@@ -280,6 +289,13 @@ enum ChatModelSelectionSupport {
         case .morphllm:
             return models.first(where: { $0.id == "auto" })?.id
                 ?? models.first(where: { $0.id == "morph-v3-large" })?.id
+        case .ompPass:
+            for preferredID in preferredOMPPassModelOrder {
+                if let modelID = models.first(where: { $0.id.caseInsensitiveCompare(preferredID) == .orderedSame })?.id {
+                    return modelID
+                }
+            }
+            return models.first?.id
         case .opencodeGo:
             return models.first?.id
         case .meta:

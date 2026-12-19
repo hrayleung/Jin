@@ -18,7 +18,7 @@ extension ChatModelCapabilitySupport {
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .anthropic, .claudeManagedAgents, .perplexity,
              .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI,
-             .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
+             .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .ompPass, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
     }
@@ -145,7 +145,7 @@ extension ChatModelCapabilitySupport {
         // Router: every model in its live catalog reports `modalities.input` as
         // text (+image) only — no audio anywhere in the fleet.
         case .anthropic, .claudeManagedAgents, .perplexity, .groq, .cohere, .xai, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
+             .mimoTokenPlanAnthropic, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .ompPass, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
     }

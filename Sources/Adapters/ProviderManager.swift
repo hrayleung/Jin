@@ -106,6 +106,9 @@ actor ProviderManager {
         case .morphllm:
             let apiKey = requiredAPIKey(from: credentials, for: config.type)
             return MorphLLMAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)
+        case .ompPass:
+            let apiKey = requiredAPIKey(from: credentials, for: config.type)
+            return OMPPassAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)
         case .opencodeGo:
             let apiKey = requiredAPIKey(from: credentials, for: config.type)
             return OpenCodeGoAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)

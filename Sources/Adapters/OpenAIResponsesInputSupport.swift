@@ -2,6 +2,15 @@ import Foundation
 
 enum OpenAIResponsesInputSupport {
     static func mediaCapabilities(providerConfig: ProviderConfig, modelID: String) -> ModelCapability {
+        if providerConfig.type == .ompPass {
+            guard modelID.lowercased() == "openai/gpt-6.3-astra" else { return [] }
+            if let model = findConfiguredModel(in: providerConfig, for: modelID) {
+                return ModelSettingsResolver.resolve(model: model, providerType: .ompPass)
+                    .capabilities
+                    .intersection([.audio])
+            }
+            return [.audio]
+        }
         guard providerConfig.type == .openai || providerConfig.type == .openaiWebSocket,
               OpenAIModelSupport.isGPT63Astra(modelID) else { return [] }
         if let model = findConfiguredModel(in: providerConfig, for: modelID) {
@@ -21,7 +30,11 @@ enum OpenAIResponsesInputSupport {
 
     // Responses uses audio_url, unlike Chat Completions' input_audio.data/format.
     static func audioContentPart(
-        _ audio: AudioContent, baseURL: String, apiKey: String, networkManager: NetworkManager
+        _ audio: AudioContent,
+        baseURL: String,
+        apiKey: String,
+        networkManager: NetworkManager,
+        allowHostedFileUpload: Bool = true
     ) async throws -> [String: Any] {
         let mimeType: String
         switch normalizedMIMEType(audio.mimeType) {
@@ -42,6 +55,9 @@ enum OpenAIResponsesInputSupport {
         let encodedSize = prefix.utf8.count + 4 * ((data.count + 2) / 3)
         if encodedSize <= 50 * 1024 * 1024 {
             return ["type": "input_audio", "audio_url": prefix + data.base64EncodedString()]
+        }
+        guard allowHostedFileUpload else {
+            throw LLMError.invalidRequest(message: "The recording exceeds the 50 MiB inline audio limit.")
         }
 
         let suffix = ["audio/mpeg": "mp3", "audio/mp4": "m4a"][mimeType] ?? String(mimeType.dropFirst(6))

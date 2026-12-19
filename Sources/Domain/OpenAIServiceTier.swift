@@ -53,7 +53,11 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
         }
     }
 
-    static func available(for modelID: String?, providerType: ProviderType?) -> [OpenAIServiceTier] {
+    static func available(
+        for modelID: String?,
+        providerType: ProviderType?,
+        catalogMetadata: ModelCatalogMetadata? = nil
+    ) -> [OpenAIServiceTier] {
         switch providerType {
         case .openai, .openaiWebSocket:
             if let modelID, OpenAIModelSupport.isGPT63Astra(modelID) {
@@ -67,6 +71,10 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
             }
         case .vercelAIGateway:
             return supportsUltrafast(modelID: modelID, providerType: providerType) ? [.ultrafast] : []
+        case .ompPass:
+            return (catalogMetadata?.supportedServiceTiers ?? []).filter {
+                $0 == .priority || $0 == .fast || $0 == .ultrafast
+            }
         default:
             return []
         }
@@ -75,13 +83,15 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
     static func selected(
         in controls: GenerationControls,
         modelID: String?,
-        providerType: ProviderType?
+        providerType: ProviderType?,
+        catalogMetadata: ModelCatalogMetadata? = nil
     ) -> OpenAIServiceTier? {
         let legacy = controls.providerSpecific["service_tier"]?.value as? String
         guard let tier = controls.openAIServiceTier ?? normalized(rawValue: legacy) else { return nil }
-        let options = available(for: modelID, providerType: providerType)
+        let options = available(for: modelID, providerType: providerType, catalogMetadata: catalogMetadata)
         // Priority is the legacy wire name for Fast.
         if tier == .priority, options.contains(.fast) { return .fast }
+        if tier == .fast, options.contains(.priority) { return .priority }
         return options.contains(tier) ? tier : nil
     }
 
@@ -93,7 +103,14 @@ enum OpenAIServiceTier: String, Codable, CaseIterable {
         return OpenAIServiceTier(rawValue: normalized)
     }
 
-    static func supportsUltrafast(modelID: String?, providerType: ProviderType?) -> Bool {
+    static func supportsUltrafast(
+        modelID: String?,
+        providerType: ProviderType?,
+        catalogMetadata: ModelCatalogMetadata? = nil
+    ) -> Bool {
+        if providerType == .ompPass {
+            return available(for: modelID, providerType: providerType, catalogMetadata: catalogMetadata).contains(.ultrafast)
+        }
         guard let modelID else { return false }
         let lower = modelID.lowercased()
         switch providerType {

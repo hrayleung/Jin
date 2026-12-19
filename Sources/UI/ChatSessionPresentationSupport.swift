@@ -12,19 +12,31 @@ extension ChatAuxiliaryControlSupport {
     static func openAIServiceTierLabel(
         controls: GenerationControls,
         modelID: String? = nil,
-        providerType: ProviderType? = .openai
+        providerType: ProviderType? = .openai,
+        catalogMetadata: ModelCatalogMetadata? = nil
     ) -> String {
-        OpenAIServiceTier.selected(in: controls, modelID: modelID, providerType: providerType)?.displayName ?? "Auto"
+        OpenAIServiceTier.selected(
+            in: controls,
+            modelID: modelID,
+            providerType: providerType,
+            catalogMetadata: catalogMetadata
+        )?.displayName ?? "Auto"
     }
 
     static func openAIServiceTierBadgeText(
         supportsOpenAIServiceTierControl: Bool,
         controls: GenerationControls,
         modelID: String? = nil,
-        providerType: ProviderType? = .openai
+        providerType: ProviderType? = .openai,
+        catalogMetadata: ModelCatalogMetadata? = nil
     ) -> String? {
         guard supportsOpenAIServiceTierControl else { return nil }
-        return OpenAIServiceTier.selected(in: controls, modelID: modelID, providerType: providerType)?.badgeText
+        return OpenAIServiceTier.selected(
+            in: controls,
+            modelID: modelID,
+            providerType: providerType,
+            catalogMetadata: catalogMetadata
+        )?.badgeText
     }
 
     static func anthropicFastModeHelpText(

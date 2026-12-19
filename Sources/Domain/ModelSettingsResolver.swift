@@ -141,6 +141,22 @@ enum ModelSettingsResolver {
         if providerType == .opencodeGo {
             return !opencodeGoAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
+        if providerType == .ompPass {
+            let lower = modelID.lowercased()
+            if ompPassAlwaysOnReasoningModelIDs.contains(lower) {
+                return false
+            }
+            if lower.hasPrefix("anthropic/") {
+                let bare = String(lower.dropFirst("anthropic/".count))
+                return !anthropicAlwaysOnReasoningModelIDs.contains(bare)
+            }
+            if let declaredEfforts, !declaredEfforts.isEmpty {
+                return declaredEfforts.contains(.none)
+            }
+            return ModelCapabilityRegistry
+                .supportedReasoningEfforts(for: .ompPass, modelID: modelID, declaredEfforts: declaredEfforts)
+                .contains(.none)
+        }
         if providerType == .zhipuCodingPlan {
             return !zhipuAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
@@ -719,6 +735,24 @@ enum ModelSettingsResolver {
     /// "Muse Spark Open always reasons, so `none` is not supported").
     private static let groqAlwaysOnReasoningModelIDs: Set<String> = [
         "meta-models/muse-spark-open",
+    ]
+
+    /// omp pass (Stencil Cloud) IDs whose reasoning cannot be disabled on their native
+    /// wires (`providers/stencil.kdl`, `classes/{gemini,deepseek,anthropic,openai}.kdl`).
+    /// Claude Haiku 5.5 (`{type: "disabled"}` accepted on `/v1/messages`) and GPT-6.1
+    /// Terra / GPT-6 Luna (`none` in effort band on `/v1/responses`) stay toggleable.
+    private static let ompPassAlwaysOnReasoningModelIDs: Set<String> = [
+        "deepseek/deepseek-v4.1-flash",
+        "google/gemini-4-neon",
+        "google/gemini-4-carbon",
+        "google/gemini-4-hydrogen",
+        "anthropic/claude-opus-5-5",
+        "anthropic/claude-fable-5-2",
+        "anthropic/claude-sonnet-5-5",
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6-astra",
+        "openai/gpt-6.2-sol",
     ]
 
     private static func isSambaNovaAlwaysOnReasoningModel(_ modelID: String) -> Bool {

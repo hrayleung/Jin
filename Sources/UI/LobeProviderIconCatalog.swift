@@ -193,6 +193,10 @@ enum LobeProviderIconCatalog {
         LobeProviderIcon(id: "NPLCloud", docsSlug: "npl-cloud", filename: "nplcloud.svg"),
         LobeProviderIcon(id: "Nvidia", docsSlug: "nvidia", filename: "nvidia.svg"),
         LobeProviderIcon(id: "Ollama", docsSlug: "ollama", filename: "ollama.svg"),
+        // Not a Lobe icon — omp pass (Oh My Pi / Stencil Cloud, pass.omp.sh) has no
+        // lobe-icons entry, so the bundled PNGs render Oh My Pi's geometric Pi mark in
+        // monochrome (black on light, white on dark) to match the rest of the set.
+        LobeProviderIcon(id: "OMP", docsSlug: "omp", filename: "omp.svg"),
         LobeProviderIcon(id: "OpenAI", docsSlug: "open-ai", filename: "openai.svg"),
         LobeProviderIcon(id: "OpenCode", docsSlug: "opencode", filename: "opencode.svg"),
         LobeProviderIcon(id: "OpenChat", docsSlug: "open-chat", filename: "openchat.svg"),
@@ -332,6 +336,8 @@ enum LobeProviderIconCatalog {
             return "Makora"
         case .morphllm:
             return "Morph"
+        case .ompPass:
+            return "OMP"
         case .opencodeGo:
             return "OpenCode"
         case .router:

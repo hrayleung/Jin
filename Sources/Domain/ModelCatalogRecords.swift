@@ -50,6 +50,7 @@ extension ModelCatalog {
         .modal: modalRecords,
         .makora: makoraRecords,
         .morphllm: morphLLMRecords,
+        .ompPass: ompPassRecords,
         .opencodeGo: opencodeGoRecords,
         .router: routerRecords,
         .runinfra: runinfraRecords,

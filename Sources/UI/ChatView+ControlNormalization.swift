@@ -206,8 +206,20 @@ extension ChatView {
         ChatControlNormalizationSupport.normalizeOpenAIServiceTierControls(
             controls: &controls
         )
+        let metadata = selectedModelInfo?.catalogMetadata
+        if providerType == .ompPass {
+            let available = OpenAIServiceTier.available(
+                for: activeModelID,
+                providerType: providerType,
+                catalogMetadata: metadata
+            )
+            if let tier = controls.openAIServiceTier, !available.contains(tier) {
+                controls.openAIServiceTier = nil
+            }
+            return
+        }
         if controls.openAIServiceTier == .ultrafast,
-           !OpenAIServiceTier.supportsUltrafast(modelID: activeModelID, providerType: providerType) {
+           !OpenAIServiceTier.supportsUltrafast(modelID: activeModelID, providerType: providerType, catalogMetadata: metadata) {
             controls.openAIServiceTier = nil
         } else if providerType == .vercelAIGateway, controls.openAIServiceTier != .ultrafast {
             controls.openAIServiceTier = nil

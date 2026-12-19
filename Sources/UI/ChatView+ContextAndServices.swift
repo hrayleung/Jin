@@ -103,6 +103,13 @@ extension ChatView {
         if providerType == .vercelAIGateway {
             return OpenAIServiceTier.supportsUltrafast(modelID: activeModelID, providerType: providerType)
         }
+        if providerType == .ompPass {
+            return !OpenAIServiceTier.available(
+                for: activeModelID,
+                providerType: providerType,
+                catalogMetadata: selectedModelInfo?.catalogMetadata
+            ).isEmpty
+        }
         return ChatAuxiliaryControlSupport.supportsOpenAIServiceTierControl(
             providerType: providerType,
             supportsMediaGenerationControl: supportsMediaGenerationControl
@@ -110,7 +117,12 @@ extension ChatView {
     }
 
     var selectedOpenAIServiceTier: OpenAIServiceTier? {
-        OpenAIServiceTier.selected(in: controls, modelID: activeModelID, providerType: providerType)
+        OpenAIServiceTier.selected(
+            in: controls,
+            modelID: activeModelID,
+            providerType: providerType,
+            catalogMetadata: selectedModelInfo?.catalogMetadata
+        )
     }
 
     var supportsAnthropicFastModeControl: Bool {
