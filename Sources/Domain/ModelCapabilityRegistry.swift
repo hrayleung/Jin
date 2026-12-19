@@ -40,6 +40,7 @@ enum ModelCapabilityRegistry {
 
     private static let openAIStyleExtremeEffortModelIDs: Set<String> = [
         "gpt-6.3-astra",
+        "gpt-6.3-astra-healthcare",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -49,11 +50,13 @@ enum ModelCapabilityRegistry {
         "gpt-6-sol",
         "gpt-6-sol-pro",
         "gpt-6-luna",
+        "gpt-6-luna-healthcare",
         "gpt-6-luna-pro",
         "gpt-6.1-sol",
         "gpt-6.1-sol-healthcare",
         "gpt-6.1-sol-pro",
         "gpt-6.1-terra",
+        "gpt-6.1-terra-healthcare",
         "gpt-6.1-terra-pro",
         "gpt-6.1-terra-fast",
         "gpt-5.6",
@@ -90,6 +93,7 @@ enum ModelCapabilityRegistry {
     /// Older 5.x models reject "max", so it stays clamped to xhigh for them.
     private static let openAIStyleMaxEffortModelIDs: Set<String> = [
         "gpt-6.3-astra",
+        "gpt-6.3-astra-healthcare",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -99,11 +103,13 @@ enum ModelCapabilityRegistry {
         "gpt-6-sol",
         "gpt-6-sol-pro",
         "gpt-6-luna",
+        "gpt-6-luna-healthcare",
         "gpt-6-luna-pro",
         "gpt-6.1-sol",
         "gpt-6.1-sol-healthcare",
         "gpt-6.1-sol-pro",
         "gpt-6.1-terra",
+        "gpt-6.1-terra-healthcare",
         "gpt-6.1-terra-pro",
         "gpt-6.1-terra-fast",
         "gpt-5.6",
@@ -138,6 +144,7 @@ enum ModelCapabilityRegistry {
     /// Models that accept Responses API `text.verbosity`.
     private static let openAIStyleVerbosityModelIDs: Set<String> = [
         "gpt-6.3-astra",
+        "gpt-6.3-astra-healthcare",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -148,7 +155,9 @@ enum ModelCapabilityRegistry {
         "gpt-6.1-sol",
         "gpt-6.1-sol-healthcare",
         "gpt-6.1-terra",
+        "gpt-6.1-terra-healthcare",
         "gpt-6-luna",
+        "gpt-6-luna-healthcare",
         "gpt-5.6",
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -223,6 +232,7 @@ enum ModelCapabilityRegistry {
     /// Models documented by Google as supporting grounding with Google Search in Gemini API,
     /// plus narrow runtime trials we intentionally enable in Jin.
     private static let geminiGoogleSearchSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
@@ -255,6 +265,7 @@ enum ModelCapabilityRegistry {
     /// Models supporting grounding with Google Search in Vertex AI.
     /// Includes Gemini 3.1 Flash Image based on runtime validation.
     private static let vertexGoogleSearchSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
@@ -288,6 +299,7 @@ enum ModelCapabilityRegistry {
     /// OpenRouter `plugins: [{id: "web"}]` support stays conservative and does not
     /// inherit Gemini-only runtime trials automatically.
     private static let openRouterGoogleSearchSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
@@ -323,6 +335,7 @@ enum ModelCapabilityRegistry {
 
     /// Models documented by Google as supporting grounding with Google Maps in Gemini API.
     private static let geminiGoogleMapsSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
@@ -349,6 +362,7 @@ enum ModelCapabilityRegistry {
     /// Align with Vertex generative-ai Maps page + Enterprise model cards (2026-07).
     /// Keep exact IDs only; legacy aliases retained for persisted conversations.
     private static let vertexGoogleMapsSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-hydrogen",
         "gemini-4-carbon",
@@ -379,6 +393,7 @@ enum ModelCapabilityRegistry {
 
     /// Models documented by Google as supporting code execution in Gemini API.
     private static let geminiCodeExecutionSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -408,6 +423,7 @@ enum ModelCapabilityRegistry {
 
     /// Models documented by Google as supporting code execution in Vertex AI.
     private static let vertexCodeExecutionSupportedModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -710,6 +726,9 @@ enum ModelCapabilityRegistry {
         "deepseek-ai/deepseek-v4-flash-0731",
         "deepseek-ai/deepseek-v4.1-flash",
         "deepseek-ai/deepseek-v4.1-flash-1017",
+        "deepseek-ai/deepseek-v4.1-flash-1214",
+        "deepseek-ai/deepseek-v4.1-flash-1214-fast",
+        "deepseek-ai/deepseek-v4.1-flash-1214-spot",
     ]
     /// Together Qwen3.8-2.4T-A95B: always-on low/high/xhigh (Together model page).
     private static let togetherQwen38TextReasoningEffortModelIDs: Set<String> = [
@@ -782,6 +801,13 @@ enum ModelCapabilityRegistry {
         "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast",
         "fireworks/deepseek-v4p1-flash-1017-spot",
         "deepseek-v4p1-flash-1017-spot",
+        "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us",
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot",
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot",
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex",
+        "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot",
     ]
     /// Fireworks Qwen3.8-2.4T-A95B aliases. Fireworks page does not list effort
     /// values; inherit the HF/Modal same-weights band (low/medium/xhigh).
@@ -888,6 +914,7 @@ enum ModelCapabilityRegistry {
     /// and the M2.x line stay on the shared toggle mapping. Exact IDs only.
     private static let minimaxAlwaysThinkingEffortModelIDs: Set<String> = [
         "minimax-m4",
+        "minimax-m4-highspeed",
         "minimax-m3.1-flash",
         "minimax-m3.1-flash-preview",
     ]
@@ -1142,6 +1169,14 @@ enum ModelCapabilityRegistry {
         "mistral-large-4",
         "mistral-large-4-0",
     ]
+    /// Mistral 5 Flash / Nano (public preview 2026-12-17): always-on `low`, `high`
+    /// (default), `max` per official HF model cards.
+    private static let mistralLowHighMaxReasoningEffortModelIDs: Set<String> = [
+        "mistral-5-flash",
+        "mistral-5-0-flash",
+        "mistral-5-nano",
+        "mistral-5-0-nano",
+    ]
     private static let googleModelPrefixes = [
         "google/",
         "google-ai-studio/",
@@ -1219,6 +1254,7 @@ enum ModelCapabilityRegistry {
         case .vercelAIGateway:
             return !usesVercelResponses(lower) &&
                 !["tencent/hy4", "tencent/hy4-flash", "alibaba/qwen4-max", "recursive/flint-v1.0",
+                     "google/gemini-helium",
                      "google/gemini-4-neon",
                      "thinkingmachines/inkling-2-mini",
                      "inclusionai/ling-3.1-flash-1019",
@@ -1865,6 +1901,8 @@ enum ModelCapabilityRegistry {
             return [.low, .medium, .high]
         case .vercelAIGateway where xAIStandardEffortWithNoneModelIDs.contains(lowerModelID):
             return [.none, .low, .medium, .high]
+        case .mistral where mistralLowHighMaxReasoningEffortModelIDs.contains(lowerModelID):
+            return [.low, .high, .max]
         case .mistral where mistralNoneHighReasoningEffortModelIDs.contains(lowerModelID):
             return [.none, .high]
         case .mistral where mistralHighOnlyReasoningEffortModelIDs.contains(lowerModelID):
@@ -1911,7 +1949,8 @@ enum ModelCapabilityRegistry {
             return [.low, .medium, .high, .xhigh]
         case .opencodeGo where xAIAlwaysOnStandardEffortModelIDs.contains(lowerModelID):
             return [.low, .medium, .high]
-        case .opencodeGo where lowerModelID == "muse-ember-1.1-free":
+        case .opencodeGo where lowerModelID == "muse-ember-1.1"
+            || lowerModelID == "muse-ember-1.1-free":
             return [.minimal, .low, .medium, .high, .xhigh, .max]
         case .opencodeGo where isOpenCodeGoMuseSparkModelID(lowerModelID):
             // Live Go `/models` serves muse-spark-1.2 and muse-spark-1.2-contributor.
@@ -2059,6 +2098,9 @@ enum ModelCapabilityRegistry {
         if gemini37FlashEffortModelIDs.contains(id) {
             return defaultReasoningEfforts
         }
+        if id == "gemini-helium" {
+            return [.minimal, .low, .medium, .high, .xhigh]
+        }
         if GeminiModelConstants.geminiXHighThinkingModelIDs.contains(id) {
             return [.low, .medium, .high, .xhigh]
         }
@@ -2194,6 +2236,13 @@ enum ModelCapabilityRegistry {
         let shape = requestShape(for: providerType, modelID: modelID)
 
         if providerType == .mistral,
+           mistralLowHighMaxReasoningEffortModelIDs.contains(lowerModelID) {
+            return ModelReasoningConfig(
+                type: .effort, defaultEffort: .high,
+                supportedEfforts: [.low, .high, .max])
+        }
+
+        if providerType == .mistral,
            mistralNoneHighReasoningEffortModelIDs.contains(lowerModelID) {
             return ModelReasoningConfig(
                 type: .effort, defaultEffort: .high,
@@ -2246,7 +2295,8 @@ enum ModelCapabilityRegistry {
 
     private static func defaultGeminiReasoningConfig(lowerModelID: String) -> ModelReasoningConfig {
         let canonical = canonicalGoogleModelID(lowerModelID: lowerModelID)
-        if canonical == "gemini-4-hydrogen"
+        if canonical == "gemini-helium"
+            || canonical == "gemini-4-hydrogen"
             || canonical == "gemini-4-carbon-cyber-permissive"
             || lowerModelID.contains("gemini-3-pro") {
             return ModelReasoningConfig(type: .effort, defaultEffort: .high)

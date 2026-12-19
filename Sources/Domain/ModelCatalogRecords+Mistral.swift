@@ -14,6 +14,41 @@ extension ModelCatalog {
                contextWindow: 262_144,
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: true),
+        // Mistral 5 Flash / Nano (public preview 2026-12-17, docs.mistral.ai/models/mistral-5-{flash,nano}
+        // + HF model cards): 1M context / 256K max output, text + image, function calling,
+        // prefix caching, always-on reasoning_effort low/high/max (default high).
+        Record(id: "mistral-5-flash", displayName: "Mistral 5 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        Record(id: "mistral-5-0-flash", displayName: "Mistral 5.0 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "mistral-5-nano", displayName: "Mistral 5 Nano",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        Record(id: "mistral-5-0-nano", displayName: "Mistral 5.0 Nano",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // Mistral Large 4 (public preview 2026-10-06, docs.mistral.ai changelog
         // + model card): 1M context, multimodal, function calling, structured
         // outputs, reasoning_effort none|high (default high).

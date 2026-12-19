@@ -127,7 +127,8 @@ enum ModelSettingsResolver {
         if providerType == .cloudflareAIGateway {
             return !cloudflareAIGatewayAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
-        if providerType.isGoogleFamily, modelID.lowercased() == "gemini-4-neon" {
+        if providerType.isGoogleFamily,
+           modelID.lowercased() == "gemini-4-neon" || modelID.lowercased() == "gemini-helium" {
             return false
         }
         if providerType == .minimax || providerType == .minimaxCodingPlan {
@@ -214,6 +215,13 @@ enum ModelSettingsResolver {
         if providerType == .groq {
             return !groqAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
+        if providerType == .mistral {
+            let lower = modelID.lowercased()
+            return !(lower == "mistral-5-flash"
+                || lower == "mistral-5-0-flash"
+                || lower == "mistral-5-nano"
+                || lower == "mistral-5-0-nano")
+        }
         if providerType == .anthropic || providerType == .claudeManagedAgents {
             return !anthropicAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
@@ -290,6 +298,7 @@ enum ModelSettingsResolver {
     /// (developers.openai.com/api/docs/models/gpt-6.1-sol) — so Off is never offered.
     private static let openAIAlwaysOnReasoningModelIDs: Set<String> = [
         "gpt-6.3-astra",
+        "gpt-6.3-astra-healthcare",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -329,6 +338,9 @@ enum ModelSettingsResolver {
         "deepseek-ai/deepseek-v4.1-flash-1017",
         "deepseek-ai/deepseek-v4.1-flash-1017-fast",
         "deepseek-ai/deepseek-v4.1-flash-1017-spot",
+        "deepseek-ai/deepseek-v4.1-flash-1214",
+        "deepseek-ai/deepseek-v4.1-flash-1214-fast",
+        "deepseek-ai/deepseek-v4.1-flash-1214-spot",
         // Beam 1.0 501B A23B + Muse Spark Open 816B A42B (2026-10-15):
         // effort-only reasoning options (low..max / low..xhigh, no toggle or `none`).
         "reflection/beam-1.0-501b-a23b",
@@ -414,6 +426,7 @@ enum ModelSettingsResolver {
         "minimax-m3.1-flash",
         "minimax-m4",
         "kimi-k3.1-pro",
+        "muse-ember-1.1",
         "muse-ember-1.1-free",
         "subq-savant-1.4-free",
     ]
@@ -433,6 +446,10 @@ enum ModelSettingsResolver {
     /// but its catalog record keeps reasoningConfig nil (no reasoning UI, no reasoning
     /// shape sent), making this default moot — same precedent as `k3` on Kimi for Coding.
     private static let openRouterAlwaysOnReasoningModelIDs: Set<String> = [
+        "google/gemini-helium",
+        "~google/gemini-helium-latest",
+        "mistralai/mistral-5-flash",
+        "mistralai/mistral-5-nano",
         "google/gemini-4-neon",
         "~google/gemini-neon-latest",
         "~google/gemini-hydrogen-latest",
@@ -540,6 +557,9 @@ enum ModelSettingsResolver {
     /// record keeps reasoningConfig nil (no reasoning UI, no reasoning shape sent),
     /// making this default moot — same precedent as `k3` on Kimi for Coding.
     private static let vercelAIGatewayAlwaysOnReasoningModelIDs: Set<String> = [
+        "google/gemini-helium",
+        "quiverai/arrow-2.5",
+        "quiverai/arrow-2.5-telos",
         "google/gemini-4-neon",
         "recursive/flint-v1.0",
         "recursive/flint-v1.1",
@@ -779,6 +799,8 @@ enum ModelSettingsResolver {
             || lower == "fireworks/qwen3p8-max"
             || lower == "accounts/fireworks/models/minimax-m3p1-flash"
             || lower == "fireworks/minimax-m3p1-flash"
+            || lower == "accounts/fireworks/models/minimax-m4"
+            || lower == "fireworks/minimax-m4"
             || lower == "accounts/fireworks/models/kimi-k3p1-pro"
             || lower == "fireworks/kimi-k3p1-pro"
             || lower == "accounts/fireworks/routers/kimi-k3p1-pro-ultrafast"

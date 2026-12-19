@@ -1850,6 +1850,7 @@ final class ModelCatalogTests: XCTestCase {
                 "deepseek-ai/DeepSeek-V4-Flash-0731",
                 "deepseek-ai/DeepSeek-V4.1-Flash",
                 "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+                "deepseek-ai/DeepSeek-V4.1-Flash-1214",
                 "Qwen/Qwen3.8-2.4T-A95B",
                 "Qwen/Qwen3.8-27B",
                 "MiniMaxAI/MiniMax-M3",

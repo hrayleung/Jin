@@ -9,6 +9,7 @@ struct VertexAIModelSupport {
     }
 
     let knownModels: [(id: String, name: String, contextWindow: Int)] = [
+        ("gemini-helium", "Gemini Helium", 1_048_576),
         ("gemini-4-neon", "Gemini 4 Neon", 1_048_576),
         ("gemini-4-argon", "Gemini 4 Argon", 1_048_576),
         ("gemini-4-argon-cyber-permissive", "Gemini 4 Argon Cyber Permissive", 1_048_576),
@@ -262,6 +263,13 @@ struct VertexAIModelSupport {
                 type: .effort,
                 defaultEffort: .high,
                 supportedEfforts: [.low, .medium, .high]
+            )
+        }
+        if lower == "gemini-helium" {
+            return ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .high,
+                supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]
             )
         }
         if GeminiModelConstants.geminiXHighThinkingModelIDs.contains(lower) {

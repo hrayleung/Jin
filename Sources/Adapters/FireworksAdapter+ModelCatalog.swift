@@ -90,6 +90,7 @@ extension FireworksAdapter {
                 || suffix == "deepseek-v4-flash-0731"
                 || suffix == "deepseek-v4p1-flash"
                 || suffix == "deepseek-v4p1-flash-1017"
+                || suffix == "deepseek-v4p1-flash-1214"
                 || suffix == "muse-spark-open"
                 || suffix == "qwen3p8-2p4t-a95b"
                 || suffix == "glm-5p3"
@@ -220,6 +221,12 @@ extension FireworksAdapter {
         "deepseek-v4p1-flash-1017": FireworksFallbackSpec(
             name: "DeepSeek V4.1 Flash 1017",
             contextWindow: 1_040_000,
+            extraCapabilities: [.vision],
+            reasoning: true
+        ),
+        "deepseek-v4p1-flash-1214": FireworksFallbackSpec(
+            name: "DeepSeek V4.1 Flash 1214",
+            contextWindow: 1_048_576,
             extraCapabilities: [.vision],
             reasoning: true
         ),

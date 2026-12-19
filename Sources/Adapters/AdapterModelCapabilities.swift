@@ -262,6 +262,13 @@ func isFireworksDeepSeekV4GAModel(_ modelID: String) -> Bool {
         || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot"
         || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast"
         || lower == "fireworks/deepseek-v4p1-flash-1017-spot"
+        || lower == "accounts/fireworks/models/deepseek-v4p1-flash-1214"
+        || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us"
+        || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot"
+        || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1214-spot"
+        || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast"
+        || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex"
+        || lower == "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot"
         || lower == "accounts/fireworks/routers/deepseek-flash-latest"
         || lower == "fireworks/deepseek-flash-latest" {
         return true
@@ -273,6 +280,7 @@ func isFireworksDeepSeekV4GAModel(_ modelID: String) -> Bool {
         || canonical == "deepseek-v4p1-flash-1017"
         || canonical == "deepseek-v4p1-flash-1017-us"
         || canonical == "deepseek-v4p1-flash-1017-spot"
+        || canonical == "deepseek-v4p1-flash-1214"
         || canonical == "deepseek-flash-latest"
 }
 
@@ -390,6 +398,7 @@ private let openAIResponsesSamplingDeniedExactModelIDs: Set<String> = [
     "gpt-6.3-astra",
     "gpt-6.2-astra",
     "gpt-6.2-sol",
+    "gpt-6.3-astra-healthcare",
     "gpt-6.2-astra-healthcare",
     "gpt-6.2-sol-healthcare",
     "gpt-6-astra",
@@ -404,9 +413,11 @@ private let openAIResponsesSamplingDeniedExactModelIDs: Set<String> = [
     "gpt-6.1-sol-healthcare",
     "gpt-6.1-sol-pro",
     "gpt-6.1-terra",
+    "gpt-6.1-terra-healthcare",
     "gpt-6.1-terra-pro",
     "gpt-6.1-terra-fast",
     "gpt-6-luna",
+    "gpt-6-luna-healthcare",
     "gpt-6-luna-pro",
     "gpt-daybreak-red-latest",
     "gpt-daybreak-blue-latest",
@@ -476,6 +487,8 @@ func openRouterOmitsSamplingParameters(modelID: String) -> Bool {
 }
 
 private let openRouterSamplingDeniedModelIDs: Set<String> = [
+    "mistralai/mistral-5-flash",
+    "mistralai/mistral-5-nano",
     "openai/gpt-6.3-astra",
     "~openai/gpt-astra-latest",
     "openai/gpt-6.2-astra",

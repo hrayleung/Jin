@@ -34,6 +34,7 @@ extension ChatView {
 
     static let openAIAudioInputModelIDs: Set<String> = [
         "gpt-6.3-astra",
+        "gpt-6.3-astra-healthcare",
         "gpt-4o-audio-preview",
         "gpt-4o-audio-preview-2024-10-01",
         "gpt-4o-mini-audio-preview",
@@ -60,6 +61,7 @@ extension ChatView {
     ]
 
     static let geminiAudioInputModelIDs: Set<String> = [
+        "gemini-helium",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -118,6 +120,7 @@ extension ChatView {
     ]
 
     static let geminiPreferredModelOrder: [String] = [
+        "gemini-helium",
         "gemini-4-argon",
         "gemini-4-carbon",
         "gemini-4-hydrogen",
