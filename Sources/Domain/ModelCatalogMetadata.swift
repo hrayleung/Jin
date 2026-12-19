@@ -14,19 +14,24 @@ struct ModelCatalogMetadata: Codable, Equatable {
     /// `ModelInfo.id`, or after an Auto Endpoint row is promoted so `id` and
     /// this field match.
     var upstreamModelID: String?
+    /// Per-model speed tiers advertised by a live roster (for example Stencil Cloud's
+    /// `GET /v1/models` `"fast"` → `.priority` and `"ultrafast"` → `.ultrafast`).
+    var supportedServiceTiers: [OpenAIServiceTier]?
 
     init(
         availabilityMessage: String? = nil,
         upgradeTargetModelID: String? = nil,
         upgradeMessage: String? = nil,
         requestBaseURL: String? = nil,
-        upstreamModelID: String? = nil
+        upstreamModelID: String? = nil,
+        supportedServiceTiers: [OpenAIServiceTier]? = nil
     ) {
         self.availabilityMessage = availabilityMessage
         self.upgradeTargetModelID = upgradeTargetModelID
         self.upgradeMessage = upgradeMessage
         self.requestBaseURL = requestBaseURL
         self.upstreamModelID = upstreamModelID
+        self.supportedServiceTiers = supportedServiceTiers
     }
 
     var isEmpty: Bool {
@@ -35,5 +40,6 @@ struct ModelCatalogMetadata: Codable, Equatable {
             && upgradeMessage?.trimmedNonEmpty == nil
             && requestBaseURL?.trimmedNonEmpty == nil
             && upstreamModelID?.trimmedNonEmpty == nil
+            && (supportedServiceTiers?.isEmpty ?? true)
     }
 }

@@ -27,7 +27,14 @@ actor AnthropicAdapter: LLMProviderAdapter {
             tools: tools,
             streaming: streaming
         )
-        let initialRequest = try makeMessagesRequest(body: prepared.body, betaHeader: prepared.betaHeader)
+        let extraHeaders = providerConfig.type == .ompPass
+            ? OMPPassAdapter.speedHeaders(for: modelID, providerConfig: providerConfig, controls: controls)
+            : [:]
+        let initialRequest = try makeMessagesRequest(
+            body: prepared.body,
+            betaHeader: prepared.betaHeader,
+            additionalHeaders: extraHeaders
+        )
 
         return AsyncThrowingStream { continuation in
             let producerTask = Task {
@@ -78,7 +85,8 @@ actor AnthropicAdapter: LLMProviderAdapter {
                                     pausedContent: pausedContent,
                                     containerID: containerID
                                 ),
-                                betaHeader: prepared.betaHeader
+                                betaHeader: prepared.betaHeader,
+                                additionalHeaders: extraHeaders
                             )
                             usageAccumulator.beginNextResponse()
                             continue

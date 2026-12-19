@@ -443,6 +443,7 @@ func supportsOpenAIResponsesSamplingParameters(
     }
 
     if (providerType == .databricks && DatabricksGateway.usesModelServiceResponses(modelID))
+        || canonical == "gpt-6.3-astra"
         || openAIResponsesSamplingDeniedExactModelIDs.contains(canonical) {
         return false
     }

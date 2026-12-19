@@ -77,6 +77,7 @@ enum ProviderType: String, Codable, CaseIterable {
     case modal
     case makora
     case morphllm
+    case ompPass
     case openai
     case openaiCompatible
     case openaiWebSocket
@@ -97,6 +98,7 @@ enum ProviderType: String, Codable, CaseIterable {
         switch self {
         case .openai: return "OpenAI"
         case .openaiWebSocket: return "OpenAI (WebSocket)"
+        case .ompPass: return "omp pass"
         case .opencodeGo: return "OpenCode Go"
         case .githubCopilot: return "GitHub Copilot"
         case .openaiCompatible: return "OpenAI Compatible"
@@ -175,6 +177,10 @@ enum ProviderType: String, Codable, CaseIterable {
         switch self {
         case .openai: return "https://api.openai.com/v1"
         case .openaiWebSocket: return "wss://api.openai.com/v1"
+        // Stencil Cloud serves `GET /v1/models`, `POST /v1/messages`, `POST /v1/responses`,
+        // and `POST /v1/chat/completions` under `https://cloud.stencil.so`. `OMPPassAdapter`
+        // accepts either the bare origin or a `/v1` suffix when normalizing custom deployments.
+        case .ompPass: return "https://cloud.stencil.so/v1"
         case .opencodeGo: return nil
         case .githubCopilot: return "https://models.github.ai/inference"
         case .openaiCompatible: return "https://api.openai.com/v1"

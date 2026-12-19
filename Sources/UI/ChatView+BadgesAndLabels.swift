@@ -84,7 +84,10 @@ extension ChatView {
 
     var openAIServiceTierLabel: String {
         ChatAuxiliaryControlSupport.openAIServiceTierLabel(
-            controls: controls, modelID: activeModelID, providerType: providerType
+            controls: controls,
+            modelID: activeModelID,
+            providerType: providerType,
+            catalogMetadata: selectedModelInfo?.catalogMetadata
         )
     }
 
@@ -108,7 +111,8 @@ extension ChatView {
             supportsOpenAIServiceTierControl: supportsOpenAIServiceTierControl,
             controls: controls,
             modelID: activeModelID,
-            providerType: providerType
+            providerType: providerType,
+            catalogMetadata: selectedModelInfo?.catalogMetadata
         )
     }
 

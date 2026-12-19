@@ -58,14 +58,15 @@ enum AnthropicModelLimits {
     /// Older Opus routes retain their existing beta-header behavior; retired 4.7
     /// and unverified date-suffixed variants remain excluded.
     static func supportsFastMode(for modelID: String) -> Bool {
-        let lower = modelID.lowercased()
+        let lower = bareAnthropicModelID(modelID.lowercased())
         return lower == "claude-opus-5" || lower == "claude-opus-5-5" || lower == "claude-opus-4-8"
             || lower == "claude-fable-5-2" || lower == "claude-mythos-5-2"
     }
 
     /// These exact models enforce thinking-prefix binding on every account.
     static func requiresThinkingBindingControls(for modelID: String) -> Bool {
-        ["claude-fable-5-2", "claude-mythos-5-2"].contains(modelID.lowercased())
+        let bare = bareAnthropicModelID(modelID.lowercased())
+        return ["claude-fable-5-2", "claude-mythos-5-2"].contains(bare)
     }
 
     static func supportsMaxEffort(for modelID: String) -> Bool {
@@ -156,8 +157,9 @@ enum AnthropicModelLimits {
     /// safety classifiers. Note: the older invitation-only `claude-mythos-preview` is a
     /// different model and is intentionally NOT matched here.
     static func isFableMythos5(_ lowercasedModelID: String) -> Bool {
-        ["claude-fable-5", "claude-fable-5-1", "claude-fable-5-2",
-         "claude-mythos-5", "claude-mythos-5-1", "claude-mythos-5-2"].contains(lowercasedModelID)
+        let bare = bareAnthropicModelID(lowercasedModelID)
+        return ["claude-fable-5", "claude-fable-5-1", "claude-fable-5-2",
+                "claude-mythos-5", "claude-mythos-5-1", "claude-mythos-5-2"].contains(bare)
     }
 
     /// Claude Opus 5. Same adaptive-thinking-only surface as Opus 4.8 (no `budget_tokens`,

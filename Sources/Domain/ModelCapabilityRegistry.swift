@@ -1174,13 +1174,17 @@ enum ModelCapabilityRegistry {
             return .anthropic
         case .opencodeGo where modelID.lowercased() == "qwen4-max":
             return .anthropic
+        case .ompPass where modelID.lowercased().hasPrefix("anthropic/"):
+            return .anthropic
+        case .ompPass where modelID.lowercased().hasPrefix("openai/"):
+            return .openAIResponses
         case .databricks where DatabricksGateway.usesModelServiceResponses(modelID):
             return .openAIResponses
         case .gemini, .vertexai:
             return .gemini
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .xai, .deepseek,
-             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .perplexity, .modal, .morphllm, .opencodeGo,
+             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .perplexity, .modal, .morphllm, .ompPass, .opencodeGo,
              .zyphra, .makora, .meta, .runinfra, .none:
             return .openAICompatible
         }
@@ -1395,6 +1399,10 @@ enum ModelCapabilityRegistry {
             if glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID) {
                 return true
             }
+        case .ompPass:
+            if lowerModelID == "deepseek/deepseek-v4.1-flash" || lowerModelID.hasPrefix("openai/gpt-6") {
+                return true
+            }
         case .opencodeGo:
             if deepSeekV4ReasoningEffortModelIDs.contains(lowerModelID)
                 || glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID)
@@ -1536,6 +1544,10 @@ enum ModelCapabilityRegistry {
             return defaultGeminiReasoningEfforts
         case .anthropic, .claudeManagedAgents:
             return supportedAnthropicEfforts(lowerModelID: lowerModelID)
+        case .ompPass where lowerModelID.hasPrefix("anthropic/"):
+            return supportedAnthropicEfforts(lowerModelID: lowerModelID)
+        case .ompPass where lowerModelID == "deepseek/deepseek-v4.1-flash":
+            return [.low, .high, .max]
         case .cerebras where lowerModelID == "qwen-3.8-27b":
             return [.none, .low, .medium, .high]
         case .makora where glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID),
@@ -2108,7 +2120,7 @@ enum ModelCapabilityRegistry {
             return routerWebSearchModelIDs.contains(lowerModelID)
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .groq,
              .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .zyphra, .makora, .kimiForCoding, .none:
+             .mimoTokenPlanAnthropic, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .ompPass, .zyphra, .makora, .kimiForCoding, .none:
             return false
         }
     }
@@ -2391,7 +2403,7 @@ enum ModelCapabilityRegistry {
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .perplexity, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra,
              .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm,
-             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
+             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .ompPass, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
     }
@@ -2423,7 +2435,7 @@ enum ModelCapabilityRegistry {
         case .openai, .openaiWebSocket, .anthropic, .claudeManagedAgents, .xai, .githubCopilot,
              .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter, .perplexity,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .opencodeGo,
+             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .ompPass, .opencodeGo,
              .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }

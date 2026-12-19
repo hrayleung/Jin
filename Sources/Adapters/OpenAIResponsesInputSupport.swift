@@ -19,6 +19,13 @@ enum OpenAIResponsesInputSupport {
         ]
     }
 
+    static func audioContentPart(audioURL: String) -> [String: Any] {
+        [
+            "type": "input_audio",
+            "audio_url": audioURL
+        ]
+    }
+
     static func remoteFileContentPart(url: URL) -> [String: Any] {
         [
             "type": "input_file",

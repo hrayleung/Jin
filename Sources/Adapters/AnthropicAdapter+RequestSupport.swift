@@ -48,7 +48,12 @@ extension AnthropicAdapter {
         "2023-06-01"
     }
 
-    func anthropicHeaders(apiKey: String, contentType: String? = nil, betaHeader: String? = nil) -> [String: String] {
+    func anthropicHeaders(
+        apiKey: String,
+        contentType: String? = nil,
+        betaHeader: String? = nil,
+        additionalHeaders: [String: String] = [:]
+    ) -> [String: String] {
         if providerConfig.type == .databricks {
             // Unity AI Gateway authenticates with a Databricks token via Bearer and routes to the
             // registered provider service via the Databricks-Model-Provider-Service header (not
@@ -62,6 +67,28 @@ extension AnthropicAdapter {
             }
             if let contentType {
                 headers["Content-Type"] = contentType
+            }
+            return headers
+        }
+
+        if providerConfig.type == .ompPass {
+            // Stencil Cloud authenticates every route — including `/v1/messages` — via
+            // `Authorization: Bearer <sk-omp-…>` with no `x-api-key` header.
+            var headers: [String: String] = [
+                "Authorization": "Bearer \(apiKey)",
+                "anthropic-version": anthropicVersion
+            ]
+            if let contentType {
+                headers["Content-Type"] = contentType
+            }
+            if let betaHeader {
+                headers["anthropic-beta"] = betaHeader
+            }
+            for (field, value) in OMPPassAdapter.outboundHeaders() {
+                headers[field] = value
+            }
+            for (field, value) in additionalHeaders {
+                headers[field] = value
             }
             return headers
         }
@@ -90,6 +117,9 @@ extension AnthropicAdapter {
                 headers[field] = value
             }
         }
+        for (field, value) in additionalHeaders {
+            headers[field] = value
+        }
 
         return headers
     }
@@ -108,7 +138,14 @@ extension AnthropicAdapter {
             tools: tools,
             streaming: streaming
         )
-        return try makeMessagesRequest(body: prepared.body, betaHeader: prepared.betaHeader)
+        let extraHeaders = providerConfig.type == .ompPass
+            ? OMPPassAdapter.speedHeaders(for: modelID, providerConfig: providerConfig, controls: controls)
+            : [:]
+        return try makeMessagesRequest(
+            body: prepared.body,
+            betaHeader: prepared.betaHeader,
+            additionalHeaders: extraHeaders
+        )
     }
 
     /// Kept apart from the `URLRequest` so a `pause_turn` continuation can re-send the same body
@@ -201,14 +238,21 @@ extension AnthropicAdapter {
         if isOpenCodeGoQwen4Max {
             AnthropicRequestBodySupport.applyQwen4MaxThinking(to: &body, controls: controls, modelID: modelID)
         }
-        if providerConfig.type == .anthropic {
+        if providerConfig.type == .anthropic || providerConfig.type == .ompPass {
             AnthropicRequestBodySupport.applyThinkingBindingControls(to: &body, modelID: modelID)
+        }
+        if providerConfig.type == .ompPass {
+            OMPPassRequestSupport.stripBodySpeed(from: &body)
         }
 
         return (body, preparation.betaHeader)
     }
 
-    func makeMessagesRequest(body: [String: Any], betaHeader: String?) throws -> URLRequest {
+    func makeMessagesRequest(
+        body: [String: Any],
+        betaHeader: String?,
+        additionalHeaders: [String: String] = [:]
+    ) throws -> URLRequest {
         let endpointBaseURL: String
         if providerConfig.type == .opencodeGo, let modelID = body["model"] as? String {
             endpointBaseURL = OpenCodeGoAdapter.inferenceBaseURL(for: modelID, defaultBaseURL: baseURL)
@@ -217,7 +261,11 @@ extension AnthropicAdapter {
         }
         return try NetworkRequestFactory.makeJSONRequest(
             url: validatedURL("\(endpointBaseURL)/messages"),
-            headers: anthropicHeaders(apiKey: apiKey, betaHeader: betaHeader),
+            headers: anthropicHeaders(
+                apiKey: apiKey,
+                betaHeader: betaHeader,
+                additionalHeaders: additionalHeaders
+            ),
             body: body
         )
     }
@@ -271,7 +319,7 @@ extension AnthropicAdapter {
             codeExecutionEnabled: codeExecutionEnabled,
             // Fable/Mythos 5.2 fast mode is GA and needs no fast-mode beta header.
             fastModeEnabled: fastModeEnabled && !AnthropicModelLimits.requiresThinkingBindingControls(for: modelID),
-            thinkingBindingControlsEnabled: providerConfig.type == .anthropic
+            thinkingBindingControlsEnabled: (providerConfig.type == .anthropic || providerConfig.type == .ompPass)
                 && AnthropicModelLimits.requiresThinkingBindingControls(for: modelID)
         )
 

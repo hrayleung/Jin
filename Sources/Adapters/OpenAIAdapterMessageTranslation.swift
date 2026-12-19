@@ -155,7 +155,21 @@ extension OpenAIAdapter {
 
         case .audio(let audio):
             guard role == .user else { return nil }
-            return try openAIInputAudioPart(audio)
+            if let data = audio.data {
+                return OpenAIResponsesInputSupport.audioContentPart(
+                    audioURL: mediaDataURI(mimeType: audio.mimeType, data: data)
+                )
+            }
+            if let url = audio.url {
+                if url.isFileURL {
+                    let data = try resolveFileData(from: url)
+                    return OpenAIResponsesInputSupport.audioContentPart(
+                        audioURL: mediaDataURI(mimeType: audio.mimeType, data: data)
+                    )
+                }
+                return OpenAIResponsesInputSupport.audioContentPart(audioURL: url.absoluteString)
+            }
+            return nil
 
         case .thinking, .redactedThinking:
             return nil
