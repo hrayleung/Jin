@@ -261,9 +261,9 @@ final class FuzzyMatchCrossEntityTests: XCTestCase {
     func testFoldingHandlesFullwidthDiacriticsAndCJKWithoutOverreaching() {
         XCTAssertEqual(search("ＧＰＴ").first?.providerID, "openai")
         XCTAssertEqual(search("café").first?.providerID, "cafe-proxy")
-        XCTAssertEqual(search("克劳德").map(\.providerID), ["claude-cjk"])
+        XCTAssertEqual(search("\u{514B}\u{52B3}\u{5FB7}").map(\.providerID), ["claude-cjk"])
         // A CJK query that matches nothing must come back empty, not crash.
-        XCTAssertTrue(search("中文").isEmpty)
+        XCTAssertTrue(search("\u{4E2D}\u{6587}").isEmpty)
     }
 
     func testNormalizationIsLengthPreservingForFoldingHazards() {
@@ -373,7 +373,7 @@ final class FuzzyMatchCrossEntityTests: XCTestCase {
         provider(id: "vercel-ai-gateway", name: "Vercel AI Gateway", typeRaw: "vercelAIGateway", models: [
             model(id: "openai/gpt-5.6-sol", name: "GPT-5.6 Sol")
         ]),
-        provider(id: "claude-cjk", name: "克劳德", typeRaw: "anthropic", models: [
+        provider(id: "claude-cjk", name: "\u{514B}\u{52B3}\u{5FB7}", typeRaw: "anthropic", models: [
             model(id: "claude-haiku-5", name: "Claude Haiku 5")
         ])
     ]

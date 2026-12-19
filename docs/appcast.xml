@@ -3,6 +3,46 @@
     <channel>
         <title>Jin</title>
         <item>
+            <title>1.5.2</title>
+            <pubDate>Sat, 12 Dec 2026 01:03:10 -0800</pubDate>
+            <link>https://github.com/hrayleung/Jin/releases</link>
+            <sparkle:version>839</sparkle:version>
+            <sparkle:shortVersionString>1.5.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.5.2/Jin-1.5.2-build-839.zip" length="30077940" type="application/octet-stream" sparkle:edSignature="+B141KohL4EUjTuahHCgPD3LKyhw3+Lc7GFeO7FsMWqj7jPs+0uPv0gAyMjw6z+F+FR2U0TeB7IRWkS/6jftBw=="/>
+        </item>
+        <item>
+            <title>1.5.1</title>
+            <pubDate>Thu, 10 Dec 2026 23:12:53 -0800</pubDate>
+            <link>https://github.com/hrayleung/Jin/releases</link>
+            <sparkle:version>832</sparkle:version>
+            <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.5.1/Jin-1.5.1.zip" length="30070474" type="application/octet-stream" sparkle:edSignature="27cnxztyUFQmnEhRydJyzJaX/nPtBa1N4+oB4syObD9SoWYAFp+YrmYUWR1njID+Z897nC/dZ2S4Og5tZnwrAQ=="/>
+        </item>
+        <item>
+            <title>1.5.0</title>
+            <pubDate>Mon, 07 Dec 2026 22:49:14 -0800</pubDate>
+            <link>https://github.com/hrayleung/Jin/releases</link>
+            <sparkle:version>828</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.5.0/Jin-1.5.0.zip" length="30027504" type="application/octet-stream" sparkle:edSignature="eotf0YiUOwqqPQBrFLGwYxLCngqI8d9FoVn9e+23ZKsrqf0Kj9EgqpYaaWAOiBaZg9G6EacJS40N7V0MoBpICA=="/>
+        </item>
+        <item>
+            <title>1.4.9</title>
+            <pubDate>Sat, 05 Dec 2026 06:05:24 -0800</pubDate>
+            <link>https://github.com/hrayleung/Jin/releases</link>
+            <sparkle:version>826</sparkle:version>
+            <sparkle:shortVersionString>1.4.9</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.9/Jin-1.4.9.zip" length="30009257" type="application/octet-stream" sparkle:edSignature="golib6cq9oxnIVBLye0iU0nnVwDw5fc5We+B5Z44ZDC0v8Dc0qVli5dh09CENSO+FPQpSerrRnFyp9L6prppAQ=="/>
+        </item>
+        <item>
             <title>1.4.8</title>
             <pubDate>Fri, 04 Dec 2026 00:10:17 -0800</pubDate>
             <link>https://github.com/hrayleung/Jin/releases</link>
@@ -61,46 +101,6 @@
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.3/Jin-1.4.3.zip" length="29986563" type="application/octet-stream" sparkle:edSignature="aeS/IX/TDGurspeUNJvrC0KOda/REcvXemlir/PVqvkH6geBiBo1d+z0Cax9skk8/v1XRz4OAy5lvjWHhmrnAg=="/>
-        </item>
-        <item>
-            <title>1.4.2</title>
-            <pubDate>Sat, 21 Nov 2026 04:22:25 -0800</pubDate>
-            <link>https://github.com/hrayleung/Jin/releases</link>
-            <sparkle:version>809</sparkle:version>
-            <sparkle:shortVersionString>1.4.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.2/Jin-1.4.2.zip" length="30001411" type="application/octet-stream" sparkle:edSignature="cM62m8KNsqrfz8bK7qBXOwzmrZp1mAlgSET/N74qScp8+fkefEtNTapR9jP1IpIrI19poVNITXKHR/+qTKO9Bg=="/>
-        </item>
-        <item>
-            <title>1.4.1</title>
-            <pubDate>Thu, 19 Nov 2026 01:50:19 -0800</pubDate>
-            <link>https://github.com/hrayleung/Jin/releases</link>
-            <sparkle:version>804</sparkle:version>
-            <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.1/Jin-1.4.1.zip" length="29808631" type="application/octet-stream" sparkle:edSignature="b8BCwyAQ5M2GEhaLqG1RS5ZXEDARodFh8M8SJ73CL047hipevD378EsxPoL+9Hm657EV4COHN2jNoknyY2aZAA=="/>
-        </item>
-        <item>
-            <title>1.4.0</title>
-            <pubDate>Wed, 18 Nov 2026 21:25:48 -0800</pubDate>
-            <link>https://github.com/hrayleung/Jin/releases</link>
-            <sparkle:version>802</sparkle:version>
-            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.0/Jin-1.4.0.zip" length="29803252" type="application/octet-stream" sparkle:edSignature="WQW2bthydHOrbCjNoVJesyFyTcklBV7mC1lThmNqO6ml2F9H6hbiyTGZcgDjOkPSkRU6w++0a0tiMZ9LmjymAw=="/>
-        </item>
-        <item>
-            <title>1.3.9</title>
-            <pubDate>Tue, 17 Nov 2026 21:57:21 -0800</pubDate>
-            <link>https://github.com/hrayleung/Jin/releases</link>
-            <sparkle:version>800</sparkle:version>
-            <sparkle:shortVersionString>1.3.9</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.3.9/Jin-1.3.9.zip" length="29792794" type="application/octet-stream" sparkle:edSignature="3yKgM4LAyQ7RTrnDP3w/n2CfQCwiT6mR7TGaVmUg3gPkx0SXCEofGb2oaTy71sQoikTPWffGukUtasG48FlyAw=="/>
         </item>
         <item>
             <title>0.70</title>

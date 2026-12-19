@@ -20,6 +20,18 @@ extension ModelCatalog {
     /// Verified against the Databricks "Databricks-hosted foundation models" supported-models
     /// docs (AWS/Azure/GCP), 2026-07.
     static let databricksRecords: [Record] = [
+        // Unity Gateway (supported-models.md + query-reason-models.md, 2026-12-04):
+        // Amazon Ergo 1.0 is Unity Gateway only (`databricks-amazon-ergo-1-0` is unsupported).
+        // Text-only input, Chat Completions, streaming, function calling, always-on
+        // reasoning with `low`/`medium` (default)/`high`/`xhigh`/`max` (`none` rejected).
+        Record(id: "system.ai.amazon-ergo-1-0", displayName: "Amazon Ergo 1.0",
+               capabilities: [.streaming, .toolCalling, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // Unity Gateway (supported-models.md + query-reason-models.md, 2026-11-25):
         // Gemini 4 Neon is Unity Gateway only (`databricks-gemini-4-neon` is unsupported).
         // Always-on reasoning with `low`/`medium` (default)/`high`; `none`/`minimal` rejected.

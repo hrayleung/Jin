@@ -50,7 +50,7 @@ extension OpenCodeGoAdapter {
         switch modelID.lowercased() {
         case "qwen4-max":
             return "https://opencode.ai/inference/go/anthropic/v1"
-        case "hy4-flash-free":
+        case "hy4-flash-free", "deepseek-v4.1-flash-fast":
             return "https://opencode.ai/inference/go/openai/v1"
         default:
             return defaultBaseURL ?? hardcodedBaseURL
@@ -125,7 +125,10 @@ extension OpenCodeGoAdapter {
             || lowerModelID == "longcat-2.5-free"
             || lowerModelID == "iceman-contributor-free"
 
-        if ["hy4", "hy4-flash-free"].contains(lowerModelID), let reasoning = controls.reasoning {
+        if lowerModelID == "deepseek-v4.1-flash-fast", let reasoning = controls.reasoning {
+            body["reasoning_effort"] = reasoning.enabled && reasoning.effort != .some(.none)
+                ? mapReasoningEffort(reasoning.effort ?? .high, modelID: modelID) : "none"
+        } else if ["hy4", "hy4-flash-free"].contains(lowerModelID), let reasoning = controls.reasoning {
             body["reasoning_effort"] = reasoning.enabled && reasoning.effort != .some(.none)
                 ? "high" : "none"
         } else if omitReasoningEffort {
@@ -196,6 +199,7 @@ extension OpenCodeGoAdapter {
         // DeepSeek vision IDs restrict images to user messages (api-docs.deepseek.com/guides/vision).
         let visionUserImagesOnly = modelID.lowercased() == "deepseek-v4-flash-vision-exp"
             || modelID.lowercased() == "deepseek-v4.1-flash"
+            || modelID.lowercased() == "deepseek-v4.1-flash-fast"
         return try translateMessagesToOpenAIFormat(messages) { message in
             try translateNonToolMessage(
                 message,

@@ -30,7 +30,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
     private func prose(_ marker: String, paragraphs: Int) -> NSAttributedString {
         attributed(
             String(
-                repeating: "\(marker) resolution-dependent 段落 with enough text to wrap several times. ",
+                repeating: "\(marker) resolution-dependent \u{6BB5}\u{843D} with enough text to wrap several times. ",
                 count: paragraphs
             )
         )
@@ -248,9 +248,9 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
     /// `replaceCharactersInRange:` inside the first one. The second apply must
     /// be queued, not nested — and must still land.
     func testReentrantApplyIsDeferredAndStillLands() {
-        let (view, probe) = makeView(attributed("第一版内容"), liveWidth: 420, probeWidth: 300)
+        let (view, probe) = makeView(attributed("\u{7B2C}\u{4E00}\u{7248}\u{5185}\u{5BB9}"), liveWidth: 420, probeWidth: 300)
 
-        let second = attributed("第二版内容，更长一些的替换文本")
+        let second = attributed("\u{7B2C}\u{4E8C}\u{7248}\u{5185}\u{5BB9}，\u{66F4}\u{957F}\u{4E00}\u{4E9B}\u{7684}\u{66FF}\u{6362}\u{6587}\u{672C}")
         var mode: JinMessageTextView.ApplyMode?
         var storageLengthDuringProbe: Int?
         probe.onEdited = { [weak view] in
@@ -259,7 +259,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
             mode = view.applyAttributedStringPreferringIncremental(second)
         }
 
-        view.setScrubbedAttributedString(attributed("中间版本"))
+        view.setScrubbedAttributedString(attributed("\u{4E2D}\u{95F4}\u{7248}\u{672C}"))
 
         XCTAssertEqual(mode, .deferred, "the re-entrant apply wrote into a storage that was mid-edit")
         XCTAssertEqual(
@@ -278,7 +278,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
     /// `AttributedTextBlock.updateNSView` via the aggregator's `register`, so
     /// it lands in the same re-entrant frame.
     func testReentrantStorageMutationIsDeferredAndStillRuns() {
-        let (view, probe) = makeView(attributed("需要高亮的一段文本"), liveWidth: 420, probeWidth: 300)
+        let (view, probe) = makeView(attributed("\u{9700}\u{8981}\u{9AD8}\u{4EAE}\u{7684}\u{4E00}\u{6BB5}\u{6587}\u{672C}"), liveWidth: 420, probeWidth: 300)
 
         var ranDuringEdit: Bool?
         var painted = false
@@ -297,7 +297,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
             XCTAssertEqual(ranDuringEdit, false, "the mutation ran nested inside the outer edit")
         }
 
-        view.setScrubbedAttributedString(attributed("换过的一段文本内容"))
+        view.setScrubbedAttributedString(attributed("\u{6362}\u{8FC7}\u{7684}\u{4E00}\u{6BB5}\u{6587}\u{672C}\u{5185}\u{5BB9}"))
 
         XCTAssertTrue(painted, "the deferred mutation was dropped instead of replayed")
         XCTAssertNotNil(
@@ -312,11 +312,11 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
     /// length underneath it. Anything computing ranges outside the closure
     /// must clamp inside it.
     func testDeferredMutationSeesTheReplayedContentNotTheOneItWasQueuedAgainst() {
-        let (view, probe) = makeView(attributed("一段很长很长的原始文本内容"), liveWidth: 420, probeWidth: 300)
+        let (view, probe) = makeView(attributed("\u{4E00}\u{6BB5}\u{5F88}\u{957F}\u{5F88}\u{957F}\u{7684}\u{539F}\u{59CB}\u{6587}\u{672C}\u{5185}\u{5BB9}"), liveWidth: 420, probeWidth: 300)
         let lengthWhenQueued = view.textStorage?.length ?? 0
         XCTAssertGreaterThan(lengthWhenQueued, 6)
 
-        let short = attributed("短文本")
+        let short = attributed("\u{77ED}\u{6587}\u{672C}")
         var lengthWhenReplayed: Int?
         var queued = false
         probe.onEdited = { [weak view] in
@@ -328,7 +328,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
             _ = view.applyAttributedStringPreferringIncremental(short)
         }
 
-        view.setScrubbedAttributedString(attributed("中间版本的文本"))
+        view.setScrubbedAttributedString(attributed("\u{4E2D}\u{95F4}\u{7248}\u{672C}\u{7684}\u{6587}\u{672C}"))
 
         XCTAssertEqual(view.attributedString().string, short.string)
         XCTAssertEqual(
@@ -351,7 +351,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
         let messageID = UUID()
         let anchorID = "anchor"
         let blockID = UUID()
-        let blockText = "一段完整的原始文本内容"
+        let blockText = "\u{4E00}\u{6BB5}\u{5B8C}\u{6574}\u{7684}\u{539F}\u{59CB}\u{6587}\u{672C}\u{5185}\u{5BB9}"
 
         let aggregator = SelectionAggregator(
             messageID: messageID,
@@ -375,7 +375,7 @@ final class JinMessageTextViewEditReentrancyTests: XCTestCase {
         // The view already holds a SHORTER string than the block model — what
         // a replayed apply leaves behind.
         let view = JinMessageTextView()
-        view.setScrubbedAttributedString(attributed("短"))
+        view.setScrubbedAttributedString(attributed("\u{77ED}"))
         aggregator.register(blockID: blockID, textView: view)
 
         XCTAssertEqual(view.textStorage?.length, 1)

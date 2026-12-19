@@ -29,7 +29,7 @@ extension ChatView {
                 return effort.xAIMultiAgentDisplayName
             }
             let base = effort?.displayName ?? "On"
-            if controls.reasoning?.mode == .pro {
+            if supportsOpenAIProMode, controls.reasoning?.mode == .pro {
                 return "\(base) · Pro"
             }
             return base

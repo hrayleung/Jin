@@ -176,6 +176,17 @@ extension ModelCatalog {
                maxOutputTokens: 32_768,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .minimal),
                isFullySupported: true, isSeeded: true),
+        // GA 2026-12-08. Docs: 131_072 input / 65_536 output; thinking
+        // minimal|medium|high (default medium); image sizes 1K/2K/4K/8K (no 512px);
+        // no function calling on the image surface.
+        Record(id: "gemini-nano-banana-3", displayName: "Gemini Nano Banana 3",
+               capabilities: [.streaming, .vision, .reasoning, .nativePDF, .imageGeneration],
+               contextWindow: 131_072,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.minimal, .medium, .high]),
+               isFullySupported: true, isSeeded: true),
         // GA 2026-10-06. Docs: 131_072 input / 32_768 output; thinking
         // minimal|medium|high (default medium); image sizes 1K/2K/4K (no 512px);
         // no function calling on the image surface.
@@ -459,6 +470,17 @@ extension ModelCatalog {
                maxOutputTokens: 32_768,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .minimal),
                isFullySupported: true, isSeeded: true),
+        // GA 2026-12-08 on Vertex (same ID as Gemini API, global endpoint).
+        // 131_072 / 65_536; thinking minimal|medium|high (default medium);
+        // image sizes 1K/2K/4K/8K (no 512px).
+        Record(id: "gemini-nano-banana-3", displayName: "Gemini Nano Banana 3",
+               capabilities: [.streaming, .vision, .reasoning, .nativePDF, .imageGeneration],
+               contextWindow: 131_072,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.minimal, .medium, .high]),
+               isFullySupported: true, isSeeded: true),
         // GA 2026-10-06 on Vertex (same ID as Gemini API). Thinking
         // minimal|medium|high (default medium); image sizes 1K/2K/4K (no 512px).
         Record(id: "gemini-nano-banana-2.1", displayName: "Gemini Nano Banana 2.1",
@@ -669,12 +691,35 @@ extension ModelCatalog {
                maxOutputTokens: 943_718,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium, supportedEfforts: [.low, .medium, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
-        // OpenRouter's dedicated video generation inventory (2026-11-16).
+        // OpenRouter's dedicated /videos/models inventory.
+        Record(id: "black-forest-labs/flux-3-1-video", displayName: "Black Forest Labs: FLUX 3.1 Video",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "alibaba/happywan", displayName: "Alibaba: HappyWan",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "alibaba/happywan-prime", displayName: "Alibaba: HappyWan Prime",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
         Record(id: "bytedance/seedance-2.5-flash", displayName: "ByteDance: Seedance 2.5 Flash",
                capabilities: [.videoGeneration],
                contextWindow: 0,
                reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
+        // OpenRouter publishes audio input on the chat route. Batch is /batches only.
+        Record(id: "openai/gpt-6.3-astra", displayName: "OpenAI: GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .audio],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "openai/gpt-6.3-astra:batch", displayName: "OpenAI: GPT-6.3 Astra (Batch)",
+               capabilities: [],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: nil,
+               isFullySupported: false, isSeeded: false),
         // OpenRouter /api/v1/models (2026-11-18). Pro is routed by its own ID.
         Record(id: "openai/gpt-6.2-astra", displayName: "OpenAI: GPT-6.2 Astra",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
@@ -742,6 +787,22 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
                                                      supportedEfforts: [.none, .low, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
+        // Live /api/v1/models (2026-12-08): 1M context / 65,536 max output, text+image+video
+        // (videoInput withheld until live-probed).
+        Record(id: "qwen/qwen4-35b-a3b", displayName: "Qwen: Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "qwen/qwen4-35b-a3b:tee", displayName: "Qwen: Qwen4 35B A3B (TEE)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         // Official live /models, verified 2026-11-10. Limits and effort bands belong to this gateway.
         Record(id: "thinkingmachines/inkling-2-small:free", displayName: "Thinking Machines: Inkling 2 Small (free)",
                capabilities: [.streaming, .toolCalling, .reasoning, .vision],
@@ -760,6 +821,14 @@ extension ModelCatalog {
                capabilities: [.streaming, .toolCalling, .reasoning, .audio, .vision, .promptCaching],
                contextWindow: 1_048_576,
                maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max, supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Live /api/v1/models (2026-12-08): 1M context / 524,288 max output,
+        // text+image+file+audio+video -> text (videoInput withheld until live-probed).
+        Record(id: "meta/muse-ember-1.1:free", displayName: "Meta: Muse Ember 1.1 (free)",
+               capabilities: [.streaming, .toolCalling, .reasoning, .audio, .vision],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 524_288,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max, supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
         Record(id: "liquid/lfm-3-1.7b", displayName: "LiquidAI: LFM3-1.7B",
@@ -791,6 +860,15 @@ extension ModelCatalog {
                isFullySupported: true, isSeeded: false),
         // Audio uses the existing input_audio path; PDF/video inputs remain unclaimed.
         Record(id: "stealth/crouton-alpha", displayName: "Crouton Alpha",
+               capabilities: [.streaming, .toolCalling, .vision, .audio, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max,
+                                                     supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Live /api/v1/models (2026-12-08): 1M context / 943,718 max output.
+        // Audio uses the existing input_audio path; PDF/video inputs remain unclaimed.
+        Record(id: "stealth/tinsel-alpha", displayName: "Tinsel Alpha",
                capabilities: [.streaming, .toolCalling, .vision, .audio, .reasoning],
                contextWindow: 1_048_576,
                maxOutputTokens: 943_718,
@@ -899,7 +977,7 @@ extension ModelCatalog {
         // tools, cached-input. `reasoning` + `include_reasoning` with
         // supports_max_tokens and NO reasoning_effort → toggle only (do not copy
         // Max's xhigh effort band). Architecture lists image+video; Alibaba Model
-        // Studio files this ID under text generation and omits it from 图像与视频理解,
+        // Studio files this ID under text generation and omits it from image and video understanding,
         // and .videoInput requires a live colour-clip probe, so neither .vision nor
         // .videoInput is claimed.
         Record(id: "qwen/qwen3.8-flash", displayName: "Qwen: Qwen3.8 Flash",
@@ -2057,10 +2135,11 @@ extension ModelCatalog {
         // OpenAI `~openai/*-latest` aliases (created 2026-09-05): same 1,050,000 /
         // 128,000 metadata as `~openai/gpt-latest` — effort default medium.
         Record(id: "~openai/gpt-astra-latest", displayName: "OpenAI: GPT Astra (Latest)",
-               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .audio],
                contextWindow: 1_050_000,
                maxOutputTokens: 128_000,
-               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium),
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
         Record(id: "~openai/gpt-sol-latest", displayName: "OpenAI: GPT Sol (Latest)",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
@@ -2268,6 +2347,15 @@ extension ModelCatalog {
 
         // --- 2026-09-30…10-06 OpenRouter additions (live GET /api/v1/models
         // `created` stamps + /api/v1/images/models + /api/v1/videos/models) ---
+        // Gemini Nano Banana 3 (live /api/v1/models 2026-12-08): 131,072 ctx /
+        // 65,536 max output, text+image → text+image, thinking minimal|medium|high.
+        Record(id: "google/gemini-nano-banana-3", displayName: "Google: Gemini Nano Banana 3",
+               capabilities: [.streaming, .vision, .reasoning, .imageGeneration],
+               contextWindow: 131_072,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.minimal, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
         // Gemini Nano Banana 2.1 (created 2026-10-06): text+image → text+image;
         // OR reports 65,536 ctx / 58,982 max output and a minimal|high effort
         // band — narrower than the upstream Google surface (131,072 / minimal|
@@ -2744,6 +2832,12 @@ extension ModelCatalog {
                    supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: false),
         Record(id: "amazon/ergo-1.0", displayName: "Amazon Ergo",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "amazon/ergo-1.0:tee", displayName: "Amazon Ergo (TEE)",
                capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
                contextWindow: 1_048_576,
                maxOutputTokens: 131_072,

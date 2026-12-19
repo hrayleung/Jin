@@ -7,6 +7,79 @@ final class AdapterRequestConstructionTests: XCTestCase {
         AdapterRequestConstructionMockURLProtocol.requestHandler = nil
     }
 
+    func testAstraHostedVideoUsesFilesAndServerToolOnBothTransports() async throws {
+        let (configuration, protocolType) = makeAdapterRequestConstructionSessionConfiguration()
+        let network = NetworkManager(configuration: configuration)
+        protocolType.requestHandler = { request in
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(url.absoluteString, "https://api.openai.com/v1/files")
+            let data = try XCTUnwrap(adapterRequestBodyData(request))
+            let form = String(decoding: data, as: UTF8.self)
+            XCTAssertTrue(form.contains("user_data"))
+            XCTAssertTrue(form.contains("video/mp4"))
+            let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
+            return (response, Data(#"{"id":"file-test-video"}"#.utf8))
+        }
+        let id = "gpt-6.3-astra"
+        var model = ModelCatalog.modelInfo(for: id, provider: .openai)
+        XCTAssertFalse(model.capabilities.contains(.videoInput))
+        model.overrides = ModelOverrides(capabilities: model.capabilities.union(.videoInput))
+        let video = VideoContent(mimeType: "video/mp4", data: Data(UUID().uuidString.utf8))
+        let messages = [Message(role: .user, content: [.video(video)])]
+        let httpConfig = ProviderConfig(id: "http", name: "HTTP", type: .openai, models: [model])
+        let wsConfig = ProviderConfig(id: "ws", name: "WS", type: .openaiWebSocket, models: [model])
+        let http = OpenAIAdapter(providerConfig: httpConfig, apiKey: "test-key", networkManager: network)
+        let socket = OpenAIWebSocketAdapter(providerConfig: wsConfig, apiKey: "test-key", networkManager: network)
+        let request = try await http.buildRequest(
+            messages: messages, modelID: id, controls: .init(), tools: [], streaming: true
+        )
+        let data = try XCTUnwrap(request.httpBody)
+        let httpBody = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let socketBody = try await socket.buildResponsePayload(
+            messages: messages, modelID: id, controls: .init(), tools: [], previousResponseID: nil
+        )
+        for body in [httpBody, socketBody] {
+            let items = try XCTUnwrap(body["input"] as? [[String: Any]])
+            let content = try XCTUnwrap(items.first?["content"] as? [[String: String]])
+            XCTAssertEqual(content.first, ["type": "input_video_reference", "execution": "server", "file_id": "file-test-video"])
+            XCTAssertEqual(body["tools"] as? [[String: String]], [["type": "video_read", "execution": "server"]])
+        }
+    }
+
+    func testMorphDeepSeekFastSendsVisionAndToolsViaChatCompletions() async throws {
+        let (configuration, protocolType) = makeAdapterRequestConstructionSessionConfiguration()
+        let provider = ProviderConfig(id: "morph", name: "Morph", type: .morphllm)
+        let id = "morph-dsv41flash-1017-fast"
+        protocolType.requestHandler = { request in
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(url.absoluteString, "https://api.morphllm.com/v1/chat/completions")
+            let data = try XCTUnwrap(adapterRequestBodyData(request))
+            let body = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            XCTAssertEqual(body["model"] as? String, id)
+            XCTAssertEqual(body["reasoning"] as? [String: String], ["effort": "max"])
+            XCTAssertEqual((body["tools"] as? [Any])?.count, 1)
+            let messages = try XCTUnwrap(body["messages"] as? [[String: Any]])
+            let parts = try XCTUnwrap(messages.first?["content"] as? [[String: Any]])
+            XCTAssertEqual(parts.first?["type"] as? String, "image_url")
+            let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
+            let result = """
+            {"id":"test-id","object":"chat.completion","created":123,"model":"\(id)",
+             "choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}
+            """
+            return (response, Data(result.utf8))
+        }
+        let adapter = MorphLLMAdapter(providerConfig: provider, apiKey: "test-key",
+                                     networkManager: NetworkManager(configuration: configuration))
+        let image = ImageContent(mimeType: "image/png", data: Data([1, 2, 3]))
+        let tool = ToolDefinition(id: "lookup", name: "lookup", description: "Look up a value",
+                                  parameters: ParameterSchema(properties: [:]), source: .builtin)
+        let stream = try await adapter.sendMessage(
+            messages: [Message(role: .user, content: [.image(image)])], modelID: id,
+            controls: .init(reasoning: .init(enabled: true, effort: .max)), tools: [tool], streaming: false
+        )
+        for try await _ in stream {}
+    }
+
     func testVercelGPT62SendUsesResponsesAtNormalizedGatewayURL() async throws {
         let (configuration, protocolType) = makeAdapterRequestConstructionSessionConfiguration()
         let provider = ProviderConfig(id: "vercel", name: "Vercel", type: .vercelAIGateway,

@@ -77,20 +77,20 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testUnescapesAllEscapedEmphasisRunsInOneLine() {
-        let input = "- \\*\\*要点一\\*\\*：说明文字，以及 \\*\\*要点二\\*\\*：补充说明。"
+        let input = "- \\*\\*\u{8981}\u{70B9}\u{4E00}\\*\\*：\u{8BF4}\u{660E}\u{6587}\u{5B57}，\u{4EE5}\u{53CA} \\*\\*\u{8981}\u{70B9}\u{4E8C}\\*\\*：\u{8865}\u{5145}\u{8BF4}\u{660E}。"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
         XCTAssertTrue(result.didChange)
-        XCTAssertTrue(result.text.contains("**要点一**"), "first run not unescaped: \(result.text.debugDescription)")
-        XCTAssertTrue(result.text.contains("**要点二**"), "second run not unescaped: \(result.text.debugDescription)")
+        XCTAssertTrue(result.text.contains("**\u{8981}\u{70B9}\u{4E00}**"), "first run not unescaped: \(result.text.debugDescription)")
+        XCTAssertTrue(result.text.contains("**\u{8981}\u{70B9}\u{4E8C}**"), "second run not unescaped: \(result.text.debugDescription)")
         XCTAssertFalse(result.text.contains("\\*"))
     }
 
     func testDoesNotUnescapeMidSentenceLiteralAsterisksOnUngatedLine() {
         // A line that does NOT start with an escaped run means the escapes
         // are intentional literals (e.g. teaching markdown syntax).
-        let input = "输入 \\*斜体\\* 即可显示星号。"
+        let input = "\u{8F93}\u{5165} \\*\u{659C}\u{4F53}\\* \u{5373}\u{53EF}\u{663E}\u{793A}\u{661F}\u{53F7}。"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -403,7 +403,7 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testDoesNotSplitPunctuationLedBoldSubtitleInHeading() {
-        let input = "### 第一部分：MaxLinear**—— subtitle here**"
+        let input = "### \u{7B2C}\u{4E00}\u{90E8}\u{5206}：MaxLinear**—— subtitle here**"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -459,7 +459,7 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     // MARK: - CJK-glued embedded heading / ordered-list-marker repairs
 
     func testSplitsCJKGluedEmbeddedHeading() {
-        let input = "##二、著名事件与投资战役###1.早期成名作：麦当劳与加拿大太平洋铁路"
+        let input = "##\u{4E8C}、\u{8457}\u{540D}\u{4E8B}\u{4EF6}\u{4E0E}\u{6295}\u{8D44}\u{6218}\u{5F79}###1.\u{65E9}\u{671F}\u{6210}\u{540D}\u{4F5C}：\u{9EA6}\u{5F53}\u{52B3}\u{4E0E}\u{52A0}\u{62FF}\u{5927}\u{592A}\u{5E73}\u{6D0B}\u{94C1}\u{8DEF}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -467,22 +467,22 @@ final class MarkdownRenderPreparationTests: XCTestCase {
         XCTAssertEqual(result.diagnostics.repairMode, .repaired)
         XCTAssertLessThan(result.diagnostics.anomalyScoreAfter, result.diagnostics.anomalyScoreBefore)
         XCTAssertTrue(
-            result.text.contains("## 二、著名事件与投资战役\n### 1.早期成名作：麦当劳与加拿大太平洋铁路"),
+            result.text.contains("## \u{4E8C}、\u{8457}\u{540D}\u{4E8B}\u{4EF6}\u{4E0E}\u{6295}\u{8D44}\u{6218}\u{5F79}\n### 1.\u{65E9}\u{671F}\u{6210}\u{540D}\u{4F5C}：\u{9EA6}\u{5F53}\u{52B3}\u{4E0E}\u{52A0}\u{62FF}\u{5927}\u{592A}\u{5E73}\u{6D0B}\u{94C1}\u{8DEF}"),
             "expected CJK-glued ### to be split; got: \(result.text.debugDescription)"
         )
     }
 
     func testSplitsWhitespaceSeparatedEmbeddedHeadingConservatively() {
-        let input = "背景说明 ###下一节"
+        let input = "\u{80CC}\u{666F}\u{8BF4}\u{660E} ###\u{4E0B}\u{4E00}\u{8282}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
         XCTAssertTrue(result.didChange)
-        XCTAssertEqual(result.text, "背景说明\n\n### 下一节")
+        XCTAssertEqual(result.text, "\u{80CC}\u{666F}\u{8BF4}\u{660E}\n\n### \u{4E0B}\u{4E00}\u{8282}")
     }
 
     func testDoesNotSplitInlineCJKDoubleHashProse() {
-        let input = "这是普通段落，C语言的##运算符用于宏拼接"
+        let input = "\u{8FD9}\u{662F}\u{666E}\u{901A}\u{6BB5}\u{843D}，C\u{8BED}\u{8A00}\u{7684}##\u{8FD0}\u{7B97}\u{7B26}\u{7528}\u{4E8E}\u{5B8F}\u{62FC}\u{63A5}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -492,7 +492,7 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testDoesNotSplitSpacedInlineCJKDoubleHashProse() {
-        let input = "这是普通段落，C语言的 ##运算符用于宏拼接"
+        let input = "\u{8FD9}\u{662F}\u{666E}\u{901A}\u{6BB5}\u{843D}，C\u{8BED}\u{8A00}\u{7684} ##\u{8FD0}\u{7B97}\u{7B26}\u{7528}\u{4E8E}\u{5B8F}\u{62FC}\u{63A5}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -502,7 +502,7 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testSplitsCJKGluedOrderedListMarkerInHeading() {
-        let input = "##三、投资风格与持仓特点1. **极度集中**：通常将资金集中在5–10只高度确信的股票上"
+        let input = "##\u{4E09}、\u{6295}\u{8D44}\u{98CE}\u{683C}\u{4E0E}\u{6301}\u{4ED3}\u{7279}\u{70B9}1. **\u{6781}\u{5EA6}\u{96C6}\u{4E2D}**：\u{901A}\u{5E38}\u{5C06}\u{8D44}\u{91D1}\u{96C6}\u{4E2D}\u{5728}5–10\u{53EA}\u{9AD8}\u{5EA6}\u{786E}\u{4FE1}\u{7684}\u{80A1}\u{7968}\u{4E0A}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -510,13 +510,13 @@ final class MarkdownRenderPreparationTests: XCTestCase {
         XCTAssertEqual(result.diagnostics.repairMode, .repaired)
         XCTAssertLessThan(result.diagnostics.anomalyScoreAfter, result.diagnostics.anomalyScoreBefore)
         XCTAssertTrue(
-            result.text.contains("## 三、投资风格与持仓特点\n1. **极度集中**："),
+            result.text.contains("## \u{4E09}、\u{6295}\u{8D44}\u{98CE}\u{683C}\u{4E0E}\u{6301}\u{4ED3}\u{7279}\u{70B9}\n1. **\u{6781}\u{5EA6}\u{96C6}\u{4E2D}**："),
             "expected CJK-glued ordered-list marker to be split out of heading; got: \(result.text.debugDescription)"
         )
     }
 
     func testCJKEmphasisBoundaryDoesNotInsertZeroWidthSpaceBeforeTrailingPunctuation() {
-        let input = "1. **极度集中**：通常将资金集中在5–10只高度确信的股票上"
+        let input = "1. **\u{6781}\u{5EA6}\u{96C6}\u{4E2D}**：\u{901A}\u{5E38}\u{5C06}\u{8D44}\u{91D1}\u{96C6}\u{4E2D}\u{5728}5–10\u{53EA}\u{9AD8}\u{5EA6}\u{786E}\u{4FE1}\u{7684}\u{80A1}\u{7968}\u{4E0A}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -525,32 +525,32 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testHeadingOnlyOrderedListRepairDoesNotScanSplitBodyLine() {
-        let input = "## 标题- 项目 中概股1. 是普通句子"
+        let input = "## \u{6807}\u{9898}- \u{9879}\u{76EE} \u{4E2D}\u{6982}\u{80A1}1. \u{662F}\u{666E}\u{901A}\u{53E5}\u{5B50}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
         XCTAssertTrue(result.didChange)
-        XCTAssertTrue(result.text.contains("## 标题\n- 项目 中概股1. 是普通句子"))
-        XCTAssertFalse(result.text.contains("\n1. 是普通句子"))
+        XCTAssertTrue(result.text.contains("## \u{6807}\u{9898}\n- \u{9879}\u{76EE} \u{4E2D}\u{6982}\u{80A1}1. \u{662F}\u{666E}\u{901A}\u{53E5}\u{5B50}"))
+        XCTAssertFalse(result.text.contains("\n1. \u{662F}\u{666E}\u{901A}\u{53E5}\u{5B50}"))
     }
 
     func testCJKGluedTransformsApplyDuringStreaming() {
-        let input = "##二、著名事件与投资战役###1.早期成名作：麦当劳与加拿大太平洋铁路"
+        let input = "##\u{4E8C}、\u{8457}\u{540D}\u{4E8B}\u{4EF6}\u{4E0E}\u{6295}\u{8D44}\u{6218}\u{5F79}###1.\u{65E9}\u{671F}\u{6210}\u{540D}\u{4F5C}：\u{9EA6}\u{5F53}\u{52B3}\u{4E0E}\u{52A0}\u{62FF}\u{5927}\u{592A}\u{5E73}\u{6D0B}\u{94C1}\u{8DEF}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: true)
 
         XCTAssertTrue(result.didChange)
         XCTAssertTrue(
-            result.text.contains("## 二、著名事件与投资战役\n### 1.早期成名作：麦当劳与加拿大太平洋铁路"),
+            result.text.contains("## \u{4E8C}、\u{8457}\u{540D}\u{4E8B}\u{4EF6}\u{4E0E}\u{6295}\u{8D44}\u{6218}\u{5F79}\n### 1.\u{65E9}\u{671F}\u{6210}\u{540D}\u{4F5C}：\u{9EA6}\u{5F53}\u{52B3}\u{4E0E}\u{52A0}\u{62FF}\u{5927}\u{592A}\u{5E73}\u{6D0B}\u{94C1}\u{8DEF}"),
             "streaming repair should split the same way; got: \(result.text.debugDescription)"
         )
     }
 
     func testDoesNotSplitNonHeadingCJKOrderedListMarker() {
         // Heading-gated repair must not fire on regular paragraphs that happen
-        // to contain a digit glued to a Han character (`段落1.`). Splitting
+        // to contain a digit glued to a Han character. Splitting
         // those would turn ordinary prose into spurious list items.
-        let input = "这是一段普通段落1. 列举一下"
+        let input = "\u{8FD9}\u{662F}\u{4E00}\u{6BB5}\u{666E}\u{901A}\u{6BB5}\u{843D}1. \u{5217}\u{4E3E}\u{4E00}\u{4E0B}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -560,9 +560,9 @@ final class MarkdownRenderPreparationTests: XCTestCase {
 
     func testLeavesCleanCJKHeadingUnchanged() {
         let input = """
-        ## 四、总结
+        ## \u{56DB}、\u{603B}\u{7ED3}
 
-        潘兴广场是华尔街最具戏剧性的对冲基金。
+        \u{6F58}\u{5174}\u{5E7F}\u{573A}\u{662F}\u{534E}\u{5C14}\u{8857}\u{6700}\u{5177}\u{620F}\u{5267}\u{6027}\u{7684}\u{5BF9}\u{51B2}\u{57FA}\u{91D1}。
         """
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
@@ -573,29 +573,29 @@ final class MarkdownRenderPreparationTests: XCTestCase {
 
     func testDoesNotSplitTableRowOnEscapedAsteriskBullet() {
         // Regression: `A\*` (the model escaped the asterisk to print "A*") was
-        // mistaken for an embedded bullet (` * 级别…`), splitting the table row
+        // mistaken for an embedded bullet (` * level…`), splitting the table row
         // into a one-cell row plus a stray bullet list. The escaped marker must
         // stay literal so the row survives intact.
         let input = """
-        | 维度 | NSDI | MobiHoc |
+        | \u{7EF4}\u{5EA6} | NSDI | MobiHoc |
         | :--- | :--- | :--- |
-        | **CORE Ranking** | A / A\\* 级别（系统方向公认的殿堂级会议） | B 级别（历史上曾为 A 级，偏重理论） |
+        | **CORE Ranking** | A / A\\* \u{7EA7}\u{522B}（\u{7CFB}\u{7EDF}\u{65B9}\u{5411}\u{516C}\u{8BA4}\u{7684}\u{6BBF}\u{5802}\u{7EA7}\u{4F1A}\u{8BAE}） | B \u{7EA7}\u{522B}（\u{5386}\u{53F2}\u{4E0A}\u{66FE}\u{4E3A} A \u{7EA7}，\u{504F}\u{91CD}\u{7406}\u{8BBA}） |
         """
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
         XCTAssertFalse(result.text.contains("\n* "), "escaped \\* must not become a bullet; got: \(result.text.debugDescription)")
         XCTAssertTrue(
-            result.text.contains("| **CORE Ranking** | A / A\\* 级别（系统方向公认的殿堂级会议） | B 级别（历史上曾为 A 级，偏重理论） |"),
+            result.text.contains("| **CORE Ranking** | A / A\\* \u{7EA7}\u{522B}（\u{7CFB}\u{7EDF}\u{65B9}\u{5411}\u{516C}\u{8BA4}\u{7684}\u{6BBF}\u{5802}\u{7EA7}\u{4F1A}\u{8BAE}） | B \u{7EA7}\u{522B}（\u{5386}\u{53F2}\u{4E0A}\u{66FE}\u{4E3A} A \u{7EA7}，\u{504F}\u{91CD}\u{7406}\u{8BBA}） |"),
             "table row should remain on one line; got: \(result.text.debugDescription)"
         )
     }
 
     func testDoesNotSplitDigitGluedPlusMarkerInCJKProse() {
-        // Regression: `每年 600+ 篇` — the `+` after a digit is a count, not a
-        // bullet. It was splitting `（每年 600+ 篇）` into a paragraph plus a
-        // stray bullet list (`+ 篇）…`).
-        let input = "虽然近年来随着投稿量激增（每年 600+ 篇），录用论文数量有所增加。"
+        // Regression: `600+ papers per year` — the `+` after a digit is a count, not a
+        // bullet. It was splitting `（600+ papers per year）` into a paragraph plus a
+        // stray bullet list (`+ papers）…`).
+        let input = "\u{867D}\u{7136}\u{8FD1}\u{5E74}\u{6765}\u{968F}\u{7740}\u{6295}\u{7A3F}\u{91CF}\u{6FC0}\u{589E}（\u{6BCF}\u{5E74} 600+ \u{7BC7}），\u{5F55}\u{7528}\u{8BBA}\u{6587}\u{6570}\u{91CF}\u{6709}\u{6240}\u{589E}\u{52A0}。"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -606,7 +606,7 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testDoesNotSplitDigitGluedDashMarkerInCJKProse() {
-        let input = "录用率在 600- 篇之间波动。"
+        let input = "\u{5F55}\u{7528}\u{7387}\u{5728} 600- \u{7BC7}\u{4E4B}\u{95F4}\u{6CE2}\u{52A8}。"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -614,14 +614,14 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testDoesNotSplitTableRowOnCJKClosingParenPlusOperator() {
-        // Regression: cell text `（NUMA）+ 更多策略` matches the embedded-bullet
-        // pattern (`）+ 更多`). Splitting mid-row ends the GFM table early and
+        // Regression: cell text `（NUMA）+ more strategies` matches the embedded-bullet
+        // pattern (`）+ more`). Splitting mid-row ends the GFM table early and
         // dumps later rows as pipe prose under a stray list item.
-        let controlRow = "| **控制范围** | 仅 CPU affinity | CPU + 内存节点（NUMA）+ 更多策略 |"
-        let mandatoryRow = "| **强制性** | 较弱（进程可自行修改） | 强（覆盖 affinity 设置） |"
-        let structureRow = "| **层次/结构** | 无 | 支持嵌套、exclusive 等 |"
+        let controlRow = "| **\u{63A7}\u{5236}\u{8303}\u{56F4}** | \u{4EC5} CPU affinity | CPU + \u{5185}\u{5B58}\u{8282}\u{70B9}（NUMA）+ \u{66F4}\u{591A}\u{7B56}\u{7565} |"
+        let mandatoryRow = "| **\u{5F3A}\u{5236}\u{6027}** | \u{8F83}\u{5F31}（\u{8FDB}\u{7A0B}\u{53EF}\u{81EA}\u{884C}\u{4FEE}\u{6539}） | \u{5F3A}（\u{8986}\u{76D6} affinity \u{8BBE}\u{7F6E}） |"
+        let structureRow = "| **\u{5C42}\u{6B21}/\u{7ED3}\u{6784}** | \u{65E0} | \u{652F}\u{6301}\u{5D4C}\u{5957}、exclusive \u{7B49} |"
         let input = """
-        | 方面 | taskset | cpuset |
+        | \u{65B9}\u{9762} | taskset | cpuset |
         | --- | --- | --- |
         \(controlRow)
         \(mandatoryRow)
@@ -639,7 +639,7 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     }
 
     func testDoesNotSplitTableRowOnOrderedListLikeCell() {
-        let row = "| 步骤 | 说明 | 1. 初始化缓存后继续 |"
+        let row = "| \u{6B65}\u{9AA4} | \u{8BF4}\u{660E} | 1. \u{521D}\u{59CB}\u{5316}\u{7F13}\u{5B58}\u{540E}\u{7EE7}\u{7EED} |"
         let input = """
         | A | B | C |
         | --- | --- | --- |
@@ -655,10 +655,10 @@ final class MarkdownRenderPreparationTests: XCTestCase {
     func testDoesNotSplitTableRowWithoutEdgePipesOnCJKPlusOperator() {
         // GFM allows rows without leading/trailing pipes. The shatter guard
         // must still treat them as table rows so `）+ ` is not bullet-split.
-        let controlRow = "控制范围 | 仅 CPU affinity | CPU + 内存节点（NUMA）+ 更多策略"
-        let mandatoryRow = "强制性 | 较弱（进程可自行修改） | 强（覆盖 affinity 设置）"
+        let controlRow = "\u{63A7}\u{5236}\u{8303}\u{56F4} | \u{4EC5} CPU affinity | CPU + \u{5185}\u{5B58}\u{8282}\u{70B9}（NUMA）+ \u{66F4}\u{591A}\u{7B56}\u{7565}"
+        let mandatoryRow = "\u{5F3A}\u{5236}\u{6027} | \u{8F83}\u{5F31}（\u{8FDB}\u{7A0B}\u{53EF}\u{81EA}\u{884C}\u{4FEE}\u{6539}） | \u{5F3A}（\u{8986}\u{76D6} affinity \u{8BBE}\u{7F6E}）"
         let input = """
-        方面 | taskset | cpuset
+        \u{65B9}\u{9762} | taskset | cpuset
         --- | --- | ---
         \(controlRow)
         \(mandatoryRow)

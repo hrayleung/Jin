@@ -5,7 +5,7 @@ import XCTest
 final class JinMarkdownLineBreakTests: XCTestCase {
 
     func testKeepsShortEnglishParentheticalWithCJKText() {
-        let lines = wrappedLines("操作系统内核 (Kernel) 的内存 Dump", width: 80)
+        let lines = wrappedLines("\u{64CD}\u{4F5C}\u{7CFB}\u{7EDF}\u{5185}\u{6838} (Kernel) \u{7684}\u{5185}\u{5B58} Dump", width: 80)
 
         XCTAssertFalse(
             lines.contains { $0.hasPrefix("(Kernel)") },
@@ -14,7 +14,7 @@ final class JinMarkdownLineBreakTests: XCTestCase {
     }
 
     func testKeepsShortFullwidthEnglishParentheticalWithCJKText() {
-        let lines = wrappedLines("操作系统内核（Kernel）的内存 Dump", width: 80)
+        let lines = wrappedLines("\u{64CD}\u{4F5C}\u{7CFB}\u{7EDF}\u{5185}\u{6838}（Kernel）\u{7684}\u{5185}\u{5B58} Dump", width: 80)
 
         XCTAssertFalse(
             lines.contains { $0.hasPrefix("（Kernel）") },

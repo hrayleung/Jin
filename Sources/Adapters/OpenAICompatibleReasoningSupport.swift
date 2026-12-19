@@ -182,6 +182,21 @@ enum OpenAICompatibleReasoningSupport {
         providerConfig: ProviderConfig,
         modelID: String
     ) {
+        if providerConfig.type == .cloudflareAIGateway, modelID.lowercased() == "openai/gpt-6.3-astra" {
+            // /compat forwards OpenAI Chat Completions fields, including a flat effort.
+            for key in ["temperature", "top_p", "reasoning", "reasoning_effort"] {
+                body.removeValue(forKey: key)
+            }
+            if let limit = body.removeValue(forKey: "max_tokens") {
+                body["max_completion_tokens"] = limit
+            }
+            if let reasoning = controls.reasoning {
+                let effort = reasoning.enabled && reasoning.effort != .some(.none) ? reasoning.effort ?? .medium : .low
+                body["reasoning_effort"] = mapReasoningEffort(effort, providerConfig: providerConfig, modelID: modelID)
+            }
+            return
+        }
+
         if isMistralReasoningEffortModel(providerConfig: providerConfig, modelID: modelID) {
             body.removeValue(forKey: "reasoning")
             guard let reasoning = controls.reasoning else {

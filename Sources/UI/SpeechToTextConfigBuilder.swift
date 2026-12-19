@@ -112,7 +112,7 @@ struct SpeechToTextConfigBuilder {
                     supported: capabilities.responseFormats,
                     fallback: "json"
                 ),
-                timestampGranularities: Preferences.resolvedTimestampGranularities(
+                timestampGranularities: capabilities.timestampGranularities.isEmpty ? nil : Preferences.resolvedTimestampGranularities(
                     defaults.string(forKey: AppPreferenceKeys.sttOpenRouterTimestampGranularitiesJSON)
                 )
             )

@@ -227,6 +227,7 @@ extension ContentView {
         "databricks": "databricks-claude-sonnet-4-6",
         "vercel-ai-gateway": "openai/gpt-5.2",
         "vertexai": "gemini-3-pro-preview",
+        "subq": "subq-savant-1.4",
         "meta": "muse-spark-1.2",
     ]
 }

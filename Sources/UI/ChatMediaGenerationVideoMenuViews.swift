@@ -239,6 +239,7 @@ struct OpenRouterVideoGenerationMenuView: View {
     let currentAspectRatio: OpenRouterVideoAspectRatio?
     let currentResolution: OpenRouterVideoResolution?
     let currentImageInputMode: OpenRouterVideoImageInputMode?
+    let quality: Binding<OpenRouterVideoQuality?>?
     let showsAudioToggle: Bool
     let showsWatermarkToggle: Bool
     let generateAudioBinding: Binding<Bool>
@@ -292,6 +293,18 @@ struct OpenRouterVideoGenerationMenuView: View {
         }
         .id("openrouter-video-resolution-\(currentResolution?.rawValue ?? "default")")
 
+        if let quality {
+            Menu("Quality: \(quality.wrappedValue?.rawValue.capitalized ?? "Default")") {
+                JinMenuSelectionItem("Default", isSelected: quality.wrappedValue == nil) {
+                    quality.wrappedValue = nil
+                }
+                ForEach(OpenRouterVideoQuality.allCases, id: \.self) { value in
+                    JinMenuSelectionItem(value.rawValue.capitalized, isSelected: quality.wrappedValue == value) {
+                        quality.wrappedValue = value
+                    }
+                }
+            }
+        }
         Menu(imageModeMenuTitle) {
             JinMenuSelectionItem("Default (Smart)", isSelected: currentImageInputMode == nil) {
                 onSetImageInputMode(nil)

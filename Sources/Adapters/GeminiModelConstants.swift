@@ -17,6 +17,7 @@ enum GeminiModelConstants {
         "gemini-3-pro",
         "gemini-3-pro-preview",
         "gemini-3.1-pro-preview",
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
@@ -71,6 +72,7 @@ enum GeminiModelConstants {
         "gemini-3-pro",
         "gemini-3-pro-preview",
         "gemini-3.1-pro-preview",
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
@@ -107,6 +109,7 @@ enum GeminiModelConstants {
         "gemini-3.7-flash",
         "gemini-3.6-flash",
         "gemini-3.5-flash-lite",
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
     ]
 
@@ -115,6 +118,7 @@ enum GeminiModelConstants {
     static let imageGenerationModelIDs: Set<String> = [
         "gemini-3-pro-image",
         "gemini-3-pro-image-preview",
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
@@ -132,6 +136,7 @@ enum GeminiModelConstants {
     /// All members accept 512px + 1K/2K/4K unless also listed in
     /// `imageModelsWithout512pxModelIDs`.
     static let flashImageGenerationModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
@@ -142,7 +147,14 @@ enum GeminiModelConstants {
     /// Nano Banana 2.1 (ai.google.dev image-generation table, 2026-10-06) lists
     /// 1K/2K/4K columns only.
     static let imageModelsWithout512pxModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
+    ]
+
+    /// Image models that support 8K output (`imageSize: "8K"`, ~67 MP).
+    /// Nano Banana 3 (GA 2026-12-08) adds 8K alongside 1K/2K/4K.
+    static let imageModelsWith8KModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
     ]
 
     /// Exact image model IDs whose `seed` generation field is documented
@@ -150,6 +162,17 @@ enum GeminiModelConstants {
     /// seed/topK/logprobs/temperature/topP "aren't supported ... Setting any of
     /// these parameters returns an API error". Other image models accept seed.
     static let imageSeedUnsupportedModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
+        "gemini-nano-banana-2.1",
+    ]
+
+    /// Exact image model IDs that reject or break on `maxOutputTokens` /
+    /// `max_output_tokens` (`gemini-nano-banana-3` returns HTTP 400
+    /// "max_output_tokens is not supported for this model."; Google AI
+    /// Developers Forum + Firebase AI Logic docs also advise omitting
+    /// `maxOutputTokens` on `gemini-nano-banana-2.1`).
+    static let maxOutputTokensUnsupportedModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
     ]
 
@@ -180,6 +203,7 @@ enum GeminiModelConstants {
         "gemini-3-pro",
         "gemini-3-pro-preview",
         "gemini-3.1-pro-preview",
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
         "gemini-3-flash-preview",
         "gemini-3.1-flash-image",
@@ -256,8 +280,17 @@ enum GeminiModelConstants {
         !imageSeedUnsupportedModelIDs.contains(canonicalTerminalModelID(modelID))
     }
 
+    /// Whether the model accepts `maxOutputTokens` / `max_tokens`.
+    /// Path-qualified and gateway-prefixed IDs are canonicalized first.
+    static func supportsMaxOutputTokens(_ modelID: String) -> Bool {
+        !maxOutputTokensUnsupportedModelIDs.contains(canonicalTerminalModelID(modelID))
+    }
+
     static func supportsExplicitContextCaching(_ modelID: String) -> Bool {
-        canonicalTerminalModelID(modelID) != "gemini-4-neon"
+        let canonical = canonicalTerminalModelID(modelID)
+        return canonical != "gemini-4-neon"
+            && canonical != "gemini-nano-banana-3"
+            && canonical != "gemini-nano-banana-2.1"
     }
 
     /// Terminal model ID from path-qualified forms used by Gemini/Vertex routing.

@@ -26,7 +26,7 @@ final class CJKPunctuationSpacingTests: XCTestCase {
     }
 
     func testAssignsHalfWidthFeatureToFullwidthBrackets() {
-        let string = "生态（HDFS、YARN）。"
+        let string = "\u{751F}\u{6001}（HDFS、YARN）。"
         let attributed = NSMutableAttributedString(string: string, attributes: [.font: body])
         CJKPunctuationSpacing.apply(to: attributed)
 
@@ -44,12 +44,12 @@ final class CJKPunctuationSpacingTests: XCTestCase {
     }
 
     func testLeavesNonBracketCharactersUntouched() {
-        let string = "生态（HDFS）"
+        let string = "\u{751F}\u{6001}（HDFS）"
         let attributed = NSMutableAttributedString(string: string, attributes: [.font: body])
         CJKPunctuationSpacing.apply(to: attributed)
 
         let ns = string as NSString
-        for label in ["生", "H", "态"] {
+        for label in ["\u{751F}", "H", "\u{6001}"] {
             let i = ns.range(of: label).location
             let font = attributed.attribute(.font, at: i, effectiveRange: nil) as? NSFont
             XCTAssertNil(halfWidthFeature(of: font!), "'\(label)' should not get the spacing feature")
@@ -60,7 +60,7 @@ final class CJKPunctuationSpacingTests: XCTestCase {
 
     func testIdeographicCommaAndPeriodAreNotTouched() {
         // Sentence punctuation is intentionally out of scope.
-        let string = "甲、乙。丙"
+        let string = "\u{7532}、\u{4E59}。\u{4E19}"
         let attributed = NSMutableAttributedString(string: string, attributes: [.font: body])
         CJKPunctuationSpacing.apply(to: attributed)
         attributed.enumerateAttribute(.font, in: NSRange(location: 0, length: attributed.length)) { value, _, _ in
@@ -82,7 +82,7 @@ final class CJKPunctuationSpacingTests: XCTestCase {
     }
 
     func testNoBracketsIsANoOp() {
-        let string = "纯中文段落没有括号 plus some ascii."
+        let string = "\u{7EAF}\u{4E2D}\u{6587}\u{6BB5}\u{843D}\u{6CA1}\u{6709}\u{62EC}\u{53F7} plus some ascii."
         let attributed = NSMutableAttributedString(string: string, attributes: [.font: body])
         let before = NSAttributedString(attributedString: attributed)
         CJKPunctuationSpacing.apply(to: attributed)
@@ -90,7 +90,7 @@ final class CJKPunctuationSpacingTests: XCTestCase {
     }
 
     func testIsIdempotent() {
-        let string = "生态（HDFS）"
+        let string = "\u{751F}\u{6001}（HDFS）"
         let attributed = NSMutableAttributedString(string: string, attributes: [.font: body])
         CJKPunctuationSpacing.apply(to: attributed)
         let once = NSAttributedString(attributedString: attributed)
@@ -142,8 +142,8 @@ final class CJKPunctuationSpacingTests: XCTestCase {
     func testFoldedRawParagraphRunGetsBracketFix() {
         let theme = MarkdownTheme.resolved(appFontFamily: "", codeFontFamily: "")
         let run = InlineRun(
-            attributedString: NSAttributedString(string: "生态（HDFS）", attributes: [.font: theme.bodyFont]),
-            plainText: "生态（HDFS）",
+            attributedString: NSAttributedString(string: "\u{751F}\u{6001}（HDFS）", attributes: [.font: theme.bodyFont]),
+            plainText: "\u{751F}\u{6001}（HDFS）",
             linkURLs: []
         )
         let groups = NativeMarkdownGroupBuilder.build(blocks: [.paragraph(run)], theme: theme)
@@ -161,7 +161,7 @@ final class CJKPunctuationSpacingTests: XCTestCase {
     /// in a real `JinMessageTextView`. If fixing stripped the feature, the
     /// brackets would silently revert to full-width in the live view.
     func testFeatureSurvivesTextStorageFontFixing() {
-        let string = "态（H）这"
+        let string = "\u{6001}（H）\u{8FD9}"
         let attributed = NSMutableAttributedString(string: string, attributes: [.font: body])
         CJKPunctuationSpacing.apply(to: attributed)
 
@@ -189,7 +189,7 @@ final class CJKPunctuationSpacingTests: XCTestCase {
         guard let pingfang = NSFont(name: "PingFangSC-Regular", size: 14) else {
             throw XCTSkip("PingFang SC unavailable on this host")
         }
-        let probe = "态（H"
+        let probe = "\u{6001}（H"
         func parenAdvance(applyFix: Bool) -> CGFloat {
             let attributed = NSMutableAttributedString(string: probe, attributes: [.font: pingfang])
             if applyFix { CJKPunctuationSpacing.apply(to: attributed) }

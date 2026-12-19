@@ -105,10 +105,10 @@ enum SpeechModelCapabilityRegistry {
 
     static let miMoVoices: [String] = [
         "mimo_default",
-        "冰糖",
-        "茉莉",
-        "苏打",
-        "白桦",
+        "\u{51B0}\u{7CD6}",
+        "\u{8309}\u{8389}",
+        "\u{82CF}\u{6253}",
+        "\u{767D}\u{6866}",
         "Mia",
         "Chloe",
         "Milo",
@@ -203,6 +203,10 @@ enum SpeechModelCapabilityRegistry {
     ]
 
     private static let openRouterGeminiResponseFormats = ["wav", "pcm"]
+
+    static func usesOpenRouterVoicePrompt(model: String) -> Bool {
+        model == "qwen/qwen-audio-3.1-tts-next"
+    }
 
     private static func openRouterSynthesisCapabilities(model: String) -> SpeechSynthesisCapabilities {
         let responseFormats = openRouterGeminiTTSModelIDs.contains(model)
@@ -313,13 +317,15 @@ enum SpeechModelCapabilityRegistry {
             return openAITranscriptionCapabilities(model: model)
         case .openRouter:
             // OpenRouter rejects text/srt/vtt on the transcription endpoint.
+            let jsonOnly = model == "qwen/qwen-audio-3.1-asr-flash"
+                || model == "qwen/qwen-audio-3.1-asr-flash-filetrans"
             return SpeechTranscriptionCapabilities(
-                responseFormats: ["json", "verbose_json"],
+                responseFormats: jsonOnly ? ["json"] : ["json", "verbose_json"],
                 languageParameter: .single,
                 supportsPrompt: false,
                 supportsKeywords: false,
                 supportsTemperature: true,
-                timestampGranularities: ["segment", "word"],
+                timestampGranularities: jsonOnly ? [] : ["segment", "word"],
                 supportsTranslation: false,
                 supportsDiarization: false,
                 timestampsConflictWithLanguage: false

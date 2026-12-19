@@ -238,7 +238,7 @@ else
   echo "Warning: no SwiftPM dynamic frameworks found in release build outputs."
 fi
 
-echo "Preparing for ad-hoc code signing…"
+echo "Preparing for code signing…"
 chmod -R u+w "$APP_BUNDLE"
 xattr -cr "$APP_BUNDLE"
 find "$APP_BUNDLE" -name '._*' -delete
@@ -249,12 +249,104 @@ if [[ -z "${BUNDLE_ID:-}" ]]; then
   exit 1
 fi
 
-codesign --remove-signature "$APP_BUNDLE/Contents/MacOS/$APP_NAME" >/dev/null 2>&1 || true
-codesign --remove-signature "$APP_BUNDLE" >/dev/null 2>&1 || true
+SIGN_IDENTITY="${JIN_CODESIGN_IDENTITY:-}"
+SIGN_KEYCHAIN=""
+TEMP_KEYCHAIN=""
+TEMP_P12=""
+PREV_KEYCHAINS=()
 
-echo "Code signing app bundle (identifier: ${BUNDLE_ID})…"
-codesign --force --deep --sign - --identifier "$BUNDLE_ID" "$APP_BUNDLE"
+cleanup_signing() {
+  if [[ -n "$TEMP_P12" && -f "$TEMP_P12" ]]; then
+    rm -f "$TEMP_P12"
+  fi
+  if [[ -n "$TEMP_KEYCHAIN" ]]; then
+    if [[ "${#PREV_KEYCHAINS[@]}" -gt 0 ]]; then
+      security list-keychains -d user -s "${PREV_KEYCHAINS[@]}" >/dev/null 2>&1 || true
+    fi
+    security delete-keychain "$TEMP_KEYCHAIN" >/dev/null 2>&1 || true
+    rm -f "$TEMP_KEYCHAIN"
+  fi
+}
+trap cleanup_signing EXIT
+
+if [[ -z "$SIGN_IDENTITY" && -n "${JIN_CODESIGN_P12_BASE64:-}" ]]; then
+  [[ -n "${JIN_CODESIGN_P12_PASSWORD:-}" ]] || {
+    echo "Error: JIN_CODESIGN_P12_PASSWORD is required when JIN_CODESIGN_P12_BASE64 is set." >&2
+    exit 1
+  }
+  TEMP_P12="$(mktemp /tmp/jin-codesign.XXXXXX.p12)"
+  TEMP_KEYCHAIN="$(mktemp /tmp/jin-codesign.XXXXXX.keychain-db)"
+  rm -f "$TEMP_KEYCHAIN"
+  TEMP_KC_PASS="$(openssl rand -hex 24)"
+
+  printf '%s' "$JIN_CODESIGN_P12_BASE64" | base64 --decode > "$TEMP_P12"
+  while IFS= read -r kc; do
+    kc="${kc//\"/}"
+    kc="${kc#"${kc%%[![:space:]]*}"}"
+    [[ -n "$kc" ]] && PREV_KEYCHAINS+=("$kc")
+  done < <(security list-keychains -d user)
+
+  security create-keychain -p "$TEMP_KC_PASS" "$TEMP_KEYCHAIN"
+  security set-keychain-settings -lut 21600 "$TEMP_KEYCHAIN"
+  security unlock-keychain -p "$TEMP_KC_PASS" "$TEMP_KEYCHAIN"
+  security import "$TEMP_P12" -k "$TEMP_KEYCHAIN" -P "$JIN_CODESIGN_P12_PASSWORD" -T /usr/bin/codesign >/dev/null
+  security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$TEMP_KC_PASS" "$TEMP_KEYCHAIN" >/dev/null
+  security list-keychains -d user -s "$TEMP_KEYCHAIN" "${PREV_KEYCHAINS[@]}"
+
+  SIGN_IDENTITY="$(security find-identity -v -p codesigning "$TEMP_KEYCHAIN" | awk -F'"' '/1\)/ { print $2; exit }')"
+  if [[ -z "$SIGN_IDENTITY" ]]; then
+    # Self-signed certs without system trust still appear in find-identity without -v
+    SIGN_IDENTITY="$(security find-identity -p codesigning "$TEMP_KEYCHAIN" | awk -F'"' '/1\)/ { print $2; exit }')"
+  fi
+  if [[ -z "$SIGN_IDENTITY" ]]; then
+    echo "Error: no code signing identity found in imported JIN_CODESIGN_P12_BASE64." >&2
+    exit 1
+  fi
+  SIGN_KEYCHAIN="$TEMP_KEYCHAIN"
+fi
+
+if [[ -z "$SIGN_IDENTITY" ]]; then
+  SIGN_IDENTITY="-"
+fi
+
+sign_item() {
+  local target="$1"
+  shift
+  local args=(--force --sign "$SIGN_IDENTITY")
+  if [[ -n "$SIGN_KEYCHAIN" ]]; then
+    args+=(--keychain "$SIGN_KEYCHAIN")
+  fi
+  codesign "${args[@]}" "$@" "$target"
+}
+
+if [[ "$SIGN_IDENTITY" == "-" ]]; then
+  echo "Code signing app bundle ad-hoc (identifier: ${BUNDLE_ID})…"
+else
+  echo "Code signing app bundle with identity '${SIGN_IDENTITY}' (identifier: ${BUNDLE_ID})…"
+fi
+
+# Sign nested frameworks and Sparkle helpers inside-out without overriding
+# their own bundle identifiers (avoiding deprecated --deep --identifier).
+shopt -s nullglob
+for framework in "$APP_BUNDLE/Contents/Frameworks"/*.framework; do
+  if [[ -d "$framework/Versions/Current/XPCServices" ]]; then
+    for xpc in "$framework/Versions/Current/XPCServices"/*.xpc; do
+      sign_item "$xpc"
+    done
+  fi
+  if [[ -f "$framework/Versions/Current/Autoupdate" ]]; then
+    sign_item "$framework/Versions/Current/Autoupdate"
+  fi
+  if [[ -d "$framework/Versions/Current/Updater.app" ]]; then
+    sign_item "$framework/Versions/Current/Updater.app"
+  fi
+  sign_item "$framework"
+done
+shopt -u nullglob
+
+sign_item "$APP_BUNDLE" --identifier "$BUNDLE_ID"
 codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
+codesign -d -r- "$APP_BUNDLE" 2>&1 || true
 
 ZIP_PATH="$DIST/$APP_NAME.zip"
 echo "Creating distributable zip: $ZIP_PATH"

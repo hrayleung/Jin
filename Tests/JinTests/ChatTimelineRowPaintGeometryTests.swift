@@ -56,7 +56,7 @@ final class ChatTimelineRowPaintGeometryTests: XCTestCase {
     func testShortUserRowPaintsEverythingItReserves() throws {
         try assertPaintMatchesRowHeight(
             label: "short-user",
-            item: makeItem(role: "user", text: "review简洁些，ai味道别太重了")
+            item: makeItem(role: "user", text: "review\u{7B80}\u{6D01}\u{4E9B}，ai\u{5473}\u{9053}\u{522B}\u{592A}\u{91CD}\u{4E86}")
         )
     }
 

@@ -11,7 +11,7 @@ import Foundation
 /// format and return merged code. No tool calling support.
 actor MorphLLMAdapter: LLMProviderAdapter {
     let providerConfig: ProviderConfig
-    let capabilities: ModelCapability = [.streaming]
+    let capabilities: ModelCapability = [.streaming, .vision, .toolCalling, .reasoning, .promptCaching]
 
     let networkManager: NetworkManager
     let apiKey: String
@@ -29,6 +29,16 @@ actor MorphLLMAdapter: LLMProviderAdapter {
         tools: [ToolDefinition],
         streaming: Bool
     ) async throws -> AsyncThrowingStream<StreamEvent, Error> {
+        // General inference needs multimodal messages, tool calls and reasoning replay.
+        if ModelCatalog.entry(for: modelID, provider: .morphllm)?.capabilities.contains(.toolCalling) == true {
+            var config = providerConfig
+            config.baseURL = "\(baseURLRoot)/v1"
+            let adapter = OpenAICompatibleAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)
+            return try await adapter.sendMessage(
+                messages: messages, modelID: modelID, controls: controls, tools: tools, streaming: streaming
+            )
+        }
+
         let request = try buildRequest(
             messages: messages,
             modelID: modelID,

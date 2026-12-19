@@ -18,6 +18,7 @@ extension ChatView {
 
     static let geminiImageGenerationModelIDs: Set<String> = [
         "gemini-3-pro-image-preview",
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
         "gemini-3.1-flash-image-preview",
         "gemini-2.5-flash-image",
@@ -32,6 +33,7 @@ extension ChatView {
     ]
 
     static let openAIAudioInputModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-4o-audio-preview",
         "gpt-4o-audio-preview-2024-10-01",
         "gpt-4o-mini-audio-preview",

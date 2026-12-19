@@ -16,9 +16,9 @@ final class SpreadsheetTextExtractorTests: XCTestCase {
 
         let text = try XCTUnwrap(extracted)
         XCTAssertTrue(text.contains("Sheet: Projects"))
-        XCTAssertTrue(text.contains("项目\t学校"))
-        XCTAssertTrue(text.contains("Tokyo Exchange\t东京大学"))
-        XCTAssertTrue(text.contains("Kyoto Program\t京都大学"))
+        XCTAssertTrue(text.contains("\u{9879}\u{76EE}\t\u{5B66}\u{6821}"))
+        XCTAssertTrue(text.contains("Tokyo Exchange\t\u{4E1C}\u{4EAC}\u{5927}\u{5B66}"))
+        XCTAssertTrue(text.contains("Kyoto Program\t\u{4EAC}\u{90FD}\u{5927}\u{5B66}"))
     }
 
     func testExtractTextFromXLSXFallsBackToWorksheetListWhenWorkbookMetadataMissing() throws {
@@ -71,8 +71,8 @@ private func makeSampleXLSX(at tempDir: URL) throws -> URL {
     try """
     <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="4" uniqueCount="4">
-      <si><t>项目</t></si>
-      <si><t>学校</t></si>
+      <si><t>\u{9879}\u{76EE}</t></si>
+      <si><t>\u{5B66}\u{6821}</t></si>
       <si><t>Tokyo Exchange</t></si>
       <si><t>Kyoto Program</t></si>
     </sst>
@@ -92,11 +92,11 @@ private func makeSampleXLSX(at tempDir: URL) throws -> URL {
         </row>
         <row r="2">
           <c r="A2" t="s"><v>2</v></c>
-          <c r="B2" t="inlineStr"><is><t>东京大学</t></is></c>
+          <c r="B2" t="inlineStr"><is><t>\u{4E1C}\u{4EAC}\u{5927}\u{5B66}</t></is></c>
         </row>
         <row r="3">
           <c r="A3" t="s"><v>3</v></c>
-          <c r="B3" t="inlineStr"><is><t>京都大学</t></is></c>
+          <c r="B3" t="inlineStr"><is><t>\u{4EAC}\u{90FD}\u{5927}\u{5B66}</t></is></c>
         </row>
       </sheetData>
     </worksheet>

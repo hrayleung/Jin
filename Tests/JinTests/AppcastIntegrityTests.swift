@@ -60,12 +60,15 @@ final class AppcastIntegrityTests: XCTestCase {
             let parts = components + Array(repeating: 0, count: max(0, 3 - components.count))
             XCTAssertFalse((item.enclosure["sparkle:edSignature"] ?? "").isEmpty, "\(version): missing sparkle:edSignature")
             XCTAssertGreaterThan(Int(item.enclosure["length"] ?? "") ?? 0, 0, "\(version): enclosure length must be > 0")
-            XCTAssertTrue(
-                (item.enclosure["url"] ?? "").hasSuffix("/releases/download/v\(version)/Jin-\(version).zip"),
-                "\(version): enclosure url must be .../releases/download/v\(version)/Jin-\(version).zip"
-            )
             let build = Int(item.build) ?? -1
             XCTAssertGreaterThan(build, 0, "\(version): sparkle:version must be a positive build number")
+            // A reissue needs its own URL while cached feeds still reference the previous ZIP.
+            let asset = "https://github.com/hrayleung/Jin/releases/download/v\(version)/Jin-\(version)"
+            let url = item.enclosure["url"]
+            XCTAssertTrue(
+                url == "\(asset).zip" || url == "\(asset)-build-\(build).zip",
+                "\(version): enclosure must match the release version and any explicit build number"
+            )
             if let previous {
                 XCTAssertTrue(parts.lexicographicallyPrecedes(previous.version), "\(version): items must be newest first, unique")
                 XCTAssertGreaterThan(previous.build, build, "\(version): build numbers must strictly decrease")

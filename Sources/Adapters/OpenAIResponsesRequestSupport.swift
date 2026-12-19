@@ -24,7 +24,7 @@ enum OpenAIResponsesRequestSupport {
         if let cacheKey = normalizedTrimmedString(controls.contextCache?.cacheKey) {
             body["prompt_cache_key"] = cacheKey
         }
-        if OpenAIModelSupport.isGPT62(modelID) {
+        if OpenAIModelSupport.usesModernResponsesFormat(modelID) {
             switch controls.contextCache?.ttl {
             case .customSeconds(1800): body["prompt_cache_options"] = ["ttl": "30m"]
             case .customSeconds(43200): body["prompt_cache_options"] = ["ttl": "12h"]
@@ -117,9 +117,14 @@ enum OpenAIResponsesRequestSupport {
         controls: GenerationControls,
         functionTools: [[String: Any]],
         supportsWebSearch: Bool,
-        codeExecutionEnabled: Bool
+        codeExecutionEnabled: Bool,
+        videoReadEnabled: Bool = false
     ) -> [[String: Any]] {
         var toolObjects: [[String: Any]] = []
+
+        if videoReadEnabled {
+            toolObjects.append(["type": "video_read", "execution": "server"])
+        }
 
         if controls.webSearch?.enabled == true, supportsWebSearch {
             var webSearchTool: [String: Any] = ["type": "web_search"]
@@ -143,7 +148,7 @@ enum OpenAIResponsesRequestSupport {
         providerType: ProviderType?,
         supportsSamplingParameters: Bool
     ) {
-        let isGPT62 = (body["model"] as? String).map(OpenAIModelSupport.isGPT62) ?? false
+        let modernFormat = (body["model"] as? String).map(OpenAIModelSupport.usesModernResponsesFormat) ?? false
         for (key, value) in controls.providerSpecific {
             guard key != "prompt_cache_min_tokens", key != "service_tier" else {
                 continue
@@ -151,7 +156,7 @@ enum OpenAIResponsesRequestSupport {
             if !supportsSamplingParameters, key == "temperature" || key == "top_p" {
                 continue
             }
-            if isGPT62, key == "prompt_cache_retention" || key == "top_logprobs" {
+            if modernFormat, key == "prompt_cache_retention" || key == "top_logprobs" {
                 continue
             }
             // On a strict gateway, never let a custom param overwrite the computed `reasoning`

@@ -53,30 +53,30 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testNestedTightListFoldsIntoSingleProseGroup() {
         let markdown = """
-        前言段落。
+        \u{524D}\u{8A00}\u{6BB5}\u{843D}。
 
-        - 一级项目 A
-          - 二级项目 A1
-          - 二级项目 A2
-            - 三级项目 A2x
-        - 一级项目 B
+        - \u{4E00}\u{7EA7}\u{9879}\u{76EE} A
+          - \u{4E8C}\u{7EA7}\u{9879}\u{76EE} A1
+          - \u{4E8C}\u{7EA7}\u{9879}\u{76EE} A2
+            - \u{4E09}\u{7EA7}\u{9879}\u{76EE} A2x
+        - \u{4E00}\u{7EA7}\u{9879}\u{76EE} B
 
-        结尾段落。
+        \u{7ED3}\u{5C3E}\u{6BB5}\u{843D}。
         """
         let all = groups(markdown)
         XCTAssertEqual(all.count, 1, "everything is prose-only and must fold into one group; got \(all.count)")
         assertOffsetContract(markdown)
 
         let prose = proseGroups(markdown)[0]
-        XCTAssertTrue(prose.plain.contains("•\t一级项目 A"))
-        XCTAssertTrue(prose.plain.contains("◦\t二级项目 A1"))
-        XCTAssertTrue(prose.plain.contains("▪\t三级项目 A2x"))
+        XCTAssertTrue(prose.plain.contains("•\t\u{4E00}\u{7EA7}\u{9879}\u{76EE} A"))
+        XCTAssertTrue(prose.plain.contains("◦\t\u{4E8C}\u{7EA7}\u{9879}\u{76EE} A1"))
+        XCTAssertTrue(prose.plain.contains("▪\t\u{4E09}\u{7EA7}\u{9879}\u{76EE} A2x"))
     }
 
     func testNestedListIndentIncreasesPerLevel() {
         let markdown = """
-        - 一级
-          - 二级
+        - \u{4E00}\u{7EA7}
+          - \u{4E8C}\u{7EA7}
         """
         let prose = proseGroups(markdown)[0]
         let text = prose.plain as NSString
@@ -93,25 +93,25 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testLooseListWithMultiParagraphItemFolds() {
         let markdown = """
-        1. 第一步标题
+        1. \u{7B2C}\u{4E00}\u{6B65}\u{6807}\u{9898}
 
-           第一步的补充说明段落。
+           \u{7B2C}\u{4E00}\u{6B65}\u{7684}\u{8865}\u{5145}\u{8BF4}\u{660E}\u{6BB5}\u{843D}。
 
-        2. 第二步
+        2. \u{7B2C}\u{4E8C}\u{6B65}
         """
         let all = groups(markdown)
         XCTAssertEqual(all.count, 1)
         assertOffsetContract(markdown)
 
         let prose = proseGroups(markdown)[0]
-        XCTAssertTrue(prose.plain.contains("1.\t第一步标题"))
-        XCTAssertTrue(prose.plain.contains("\n第一步的补充说明段落。"), "continuation paragraph must carry no marker")
-        XCTAssertTrue(prose.plain.contains("2.\t第二步"))
+        XCTAssertTrue(prose.plain.contains("1.\t\u{7B2C}\u{4E00}\u{6B65}\u{6807}\u{9898}"))
+        XCTAssertTrue(prose.plain.contains("\n\u{7B2C}\u{4E00}\u{6B65}\u{7684}\u{8865}\u{5145}\u{8BF4}\u{660E}\u{6BB5}\u{843D}。"), "continuation paragraph must carry no marker")
+        XCTAssertTrue(prose.plain.contains("2.\t\u{7B2C}\u{4E8C}\u{6B65}"))
     }
 
     func testWideOrdinalMarkersGetWiderTextColumn() {
-        let narrow = proseGroups("1. 项目\n2. 项目")[0]
-        let wide = proseGroups("98. 项目\n99. 项目\n100. 项目")[0]
+        let narrow = proseGroups("1. \u{9879}\u{76EE}\n2. \u{9879}\u{76EE}")[0]
+        let wide = proseGroups("98. \u{9879}\u{76EE}\n99. \u{9879}\u{76EE}\n100. \u{9879}\u{76EE}")[0]
 
         func textColumn(_ group: (attributed: NSAttributedString, plain: String, links: [LinkRange])) -> CGFloat {
             let style = group.attributed.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
@@ -119,18 +119,18 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
         }
 
         XCTAssertGreaterThan(textColumn(wide), textColumn(narrow))
-        XCTAssertTrue(wide.plain.contains("100.\t项目"))
+        XCTAssertTrue(wide.plain.contains("100.\t\u{9879}\u{76EE}"))
     }
 
     func testLinkInsideFoldedNestedListTranslatesCorrectly() {
         let markdown = """
-        - 外层项目
-          - 参考 [文档](https://example.com/docs) 链接
+        - \u{5916}\u{5C42}\u{9879}\u{76EE}
+          - \u{53C2}\u{8003} [\u{6587}\u{6863}](https://example.com/docs) \u{94FE}\u{63A5}
         """
         let prose = proseGroups(markdown)[0]
         XCTAssertEqual(prose.links.count, 1)
         let linkText = (prose.attributed.string as NSString).substring(with: prose.links[0].range)
-        XCTAssertEqual(linkText, "文档")
+        XCTAssertEqual(linkText, "\u{6587}\u{6863}")
         XCTAssertEqual(prose.links[0].url.absoluteString, "https://example.com/docs")
     }
 
@@ -138,8 +138,8 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testListWithCodeBlockChildFallsBackToComplexList() {
         let markdown = """
-        - 普通项目
-        - 带代码的项目
+        - \u{666E}\u{901A}\u{9879}\u{76EE}
+        - \u{5E26}\u{4EE3}\u{7801}\u{7684}\u{9879}\u{76EE}
 
           ```swift
           let x = 1
@@ -156,13 +156,13 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testProseBlockQuoteFoldsWithDepthAttributeAndTint() {
         let markdown = """
-        引用之前的段落。
+        \u{5F15}\u{7528}\u{4E4B}\u{524D}\u{7684}\u{6BB5}\u{843D}。
 
-        > 引用的第一段。
+        > \u{5F15}\u{7528}\u{7684}\u{7B2C}\u{4E00}\u{6BB5}。
         >
-        > 引用的第二段。
+        > \u{5F15}\u{7528}\u{7684}\u{7B2C}\u{4E8C}\u{6BB5}。
 
-        引用之后的段落。
+        \u{5F15}\u{7528}\u{4E4B}\u{540E}\u{7684}\u{6BB5}\u{843D}。
         """
         let all = groups(markdown)
         XCTAssertEqual(all.count, 1, "prose-only quote must fold into the prose group")
@@ -170,7 +170,7 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
         let prose = proseGroups(markdown)[0]
         let text = prose.plain as NSString
-        let quoteLocation = text.range(of: "引用的第一段").location
+        let quoteLocation = text.range(of: "\u{5F15}\u{7528}\u{7684}\u{7B2C}\u{4E00}\u{6BB5}").location
         XCTAssertNotEqual(quoteLocation, NSNotFound)
 
         let depth = prose.attributed.attribute(.jinBlockQuoteDepth, at: quoteLocation, effectiveRange: nil) as? NSNumber
@@ -179,7 +179,7 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
         let style = prose.attributed.attribute(.paragraphStyle, at: quoteLocation, effectiveRange: nil) as? NSParagraphStyle
         XCTAssertEqual(style?.headIndent, 13)
 
-        let beforeLocation = text.range(of: "引用之前").location
+        let beforeLocation = text.range(of: "\u{5F15}\u{7528}\u{4E4B}\u{524D}").location
         XCTAssertNil(
             prose.attributed.attribute(.jinBlockQuoteDepth, at: beforeLocation, effectiveRange: nil),
             "non-quote prose must not carry the depth attribute"
@@ -188,9 +188,9 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testNestedBlockQuoteGetsDeeperDepth() {
         let markdown = """
-        > 外层引用。
+        > \u{5916}\u{5C42}\u{5F15}\u{7528}。
         >
-        > > 内层引用。
+        > > \u{5185}\u{5C42}\u{5F15}\u{7528}。
         """
         assertOffsetContract(markdown)
         let prose = proseGroups(markdown)[0]
@@ -198,12 +198,12 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
         let outer = prose.attributed.attribute(
             .jinBlockQuoteDepth,
-            at: text.range(of: "外层引用").location,
+            at: text.range(of: "\u{5916}\u{5C42}\u{5F15}\u{7528}").location,
             effectiveRange: nil
         ) as? NSNumber
         let inner = prose.attributed.attribute(
             .jinBlockQuoteDepth,
-            at: text.range(of: "内层引用").location,
+            at: text.range(of: "\u{5185}\u{5C42}\u{5F15}\u{7528}").location,
             effectiveRange: nil
         ) as? NSNumber
         XCTAssertEqual(outer?.intValue, 1)
@@ -212,17 +212,17 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testQuoteContainingListFolds() {
         let markdown = """
-        > 引用开头。
+        > \u{5F15}\u{7528}\u{5F00}\u{5934}。
         >
-        > - 引用里的项目一
-        > - 引用里的项目二
+        > - \u{5F15}\u{7528}\u{91CC}\u{7684}\u{9879}\u{76EE}\u{4E00}
+        > - \u{5F15}\u{7528}\u{91CC}\u{7684}\u{9879}\u{76EE}\u{4E8C}
         """
         let all = groups(markdown)
         XCTAssertEqual(all.count, 1)
         assertOffsetContract(markdown)
 
         let prose = proseGroups(markdown)[0]
-        XCTAssertTrue(prose.plain.contains("•\t引用里的项目一"))
+        XCTAssertTrue(prose.plain.contains("•\t\u{5F15}\u{7528}\u{91CC}\u{7684}\u{9879}\u{76EE}\u{4E00}"))
         // List inside the quote must be indented past the quote gutter.
         let text = prose.plain as NSString
         let style = prose.attributed.attribute(
@@ -235,7 +235,7 @@ final class NativeMarkdownGroupBuilderTests: XCTestCase {
 
     func testQuoteWithCodeBlockFallsBackToComplexQuote() {
         let markdown = """
-        > 引用文字
+        > \u{5F15}\u{7528}\u{6587}\u{5B57}
         >
         > ```swift
         > let x = 1

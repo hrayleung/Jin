@@ -108,8 +108,8 @@ enum MarkdownStructuralRepair {
             protectedRanges: ranges,
             with: "\n$1 "
         )
-        // CJK-glued embedded heading: `战役###1.早期…` (no whitespace before the
-        // `#`). `\p{Han}` in lookbehind would be variable-width in UTF-16
+        // An embedded heading may follow a Han character with no space before
+        // the first `#`. `\p{Han}` in lookbehind would be variable-width in UTF-16
         // (Extension B chars are surrogate pairs), so capture the preceding
         // char instead and re-emit it. Set is restricted to Han + CJK punctuation
         // so version strings (`C#####foo`) and Latin tail (`Baz##Heading`) are
@@ -131,7 +131,7 @@ enum MarkdownStructuralRepair {
         _ ranges: [Range<String.Index>]
     ) -> String {
         // Intact GFM table rows must stay on one line. Cell text often has
-        // operator-like `+`/`-` after CJK closers (`（NUMA）+ 更多策略`) that
+        // operator-like `+`/`-` after CJK closers (`（NUMA）+ more strategies`) that
         // match the bullet pattern below; inserting a newline shatters the
         // row, ends the table early, and dumps the rest as pipe prose.
         if MarkdownRenderPreparation.looksLikeTableRow(line) { return line }
@@ -140,7 +140,7 @@ enum MarkdownStructuralRepair {
         //   `(?<!\\)` — an escaped `A\*`/`\-` (the model meant a literal `*`,
         //     common inside table cells); splitting it shatters the table row.
         //   `(?<!\d)` — a marker glued to a digit is a count/range/operator,
-        //     not a list marker: `每年 600+ 篇`, `5-10 个` must not become bullets.
+        //     not a list marker: `600+ papers per year`, `5-10 items` must not become bullets.
         // Genuine glued bullets follow a letter or CJK punctuation
         // (`Geopolitics- **U.S.**`), so neither guard touches them.
         guard line.contains("-") || line.contains("*") || line.contains("+") else { return line }
@@ -156,7 +156,7 @@ enum MarkdownStructuralRepair {
         _ line: String,
         _ ranges: [Range<String.Index>]
     ) -> String {
-        // Same shatter risk as bullets: cells like `| 步骤 | 1. 初始化 |`
+        // Same shatter risk as bullets: cells like `| Step | 1. Initialize |`
         // must not gain a mid-row newline before the ordered marker.
         if MarkdownRenderPreparation.looksLikeTableRow(line) { return line }
         guard line.rangeOfCharacter(from: .decimalDigits) != nil else { return line }
@@ -170,7 +170,7 @@ enum MarkdownStructuralRepair {
 
     /// Heading-only variant: when the current line is an ATX heading and the
     /// model glued an ordered-list marker directly to a Han character (e.g.
-    /// `## 三、投资风格与持仓特点1. **极度集中**…`), split before the marker. The
+    /// `## III. Investment style1. **Concentrated holdings**…`), split before the marker. The
     /// general-purpose `insertBreaksBeforeEmbeddedOrderedListMarkers` requires
     /// preceding ASCII/CJK punctuation, which Chinese titles don't have, so
     /// this fills the gap without loosening the broader paragraph rule.
@@ -216,7 +216,7 @@ enum MarkdownStructuralRepair {
 
     /// Inserts a zero-width space (U+200B) at `**` boundaries that
     /// CommonMark's flanking rules would otherwise reject, so the LLM-
-    /// common pattern `**...（SIAC）**对` renders as bold instead of
+    /// common pattern `**...（SIAC）**` followed by a Han character renders as bold instead of
     /// falling through to literal asterisks.
     ///
     /// **Background**: CommonMark §6.2 requires a closing `**` to be
@@ -224,8 +224,8 @@ enum MarkdownStructuralRepair {
     /// is a Unicode punctuation, the rule additionally demands the
     /// character immediately after `**` be whitespace or punctuation.
     /// CJK text frequently violates this:
-    /// `**新加坡国际仲裁中心（SIAC）**对` puts the closing `**` between
-    /// `）` (punctuation) and `对` (letter), the spec rejects it, and
+    /// When the closing `**` falls between a fullwidth closing parenthesis
+    /// and a Han character, the spec rejects it, and
     /// swift-markdown surfaces the whole run as a single literal text
     /// node with the `**` markers showing through.
     ///
@@ -233,7 +233,7 @@ enum MarkdownStructuralRepair {
     /// the run "preceded by a letter" from CommonMark's perspective —
     /// the visible glyph sequence is unchanged but the parser now
     /// happily produces a `Strong` node. The symmetric case (opening
-    /// `**` between letter and punctuation, e.g. `他**——副标题**`) is
+    /// `**` between a Han character and punctuation) is
     /// handled by inserting the ZWSP after the opening `**` instead.
     ///
     /// The ZWSP is invisible when rendered and harmless when copied;
@@ -324,9 +324,9 @@ enum MarkdownStructuralRepair {
             // exhibits the broken model habit of escaping intended
             // emphasis); once gated, the relaxed pattern unescapes EVERY
             // whitespace-preceded run on that line — previously only the
-            // first run was repaired (`\*\*A\*\* 与 \*\*B\*\*` left the
+            // first run was repaired (`\*\*A\*\* and \*\*B\*\*` left the
             // second literal). Ungated lines keep their escapes: prose like
-            // `输入 \*斜体\* 即可` means literal asterisks.
+            // `Type \*italic\* here` means literal asterisks.
             guard MarkdownRenderPreparation.matches(
                 escapedLeadingEmphasisPattern(for: marker),
                 in: normalized
@@ -386,7 +386,7 @@ enum MarkdownStructuralRepair {
             let prefix = normalized[..<firstPipeIndex].trimmingCharacters(in: .whitespaces)
             let suffix = String(normalized[firstPipeIndex...])
             // Edge-pipe only: broader no-edge-pipe detection would treat
-            // `方面 | taskset | cpuset` as prose+table and shatter valid rows.
+            // `Category | taskset | cpuset` as prose+table and shatter valid rows.
             if !prefix.isEmpty,
                MarkdownRenderPreparation.looksLikeEdgePipeTableRow(suffix),
                !MarkdownRenderPreparation.looksLikeParagraphWithPipes(prefix) {
@@ -481,7 +481,7 @@ enum MarkdownStructuralRepair {
 
     /// Rejects splits inside multi-hump PascalCase identifiers such as
     /// `MarkdownRenderPreparation` (2 humps) — code symbols routinely appear
-    /// in headings (`## MarkdownRenderPreparation 模块详解`) and must not be
+    /// in headings (`## MarkdownRenderPreparation module details`) and must not be
     /// torn into heading + fake body. The compact-term guard only protects
     /// left segments of 1-4 chars, which long identifiers exceed. A single
     /// hump (`InfrastructureToken sentence…`) still splits — that's the real

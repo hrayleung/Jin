@@ -161,6 +161,30 @@ final class SpeechPluginConfigFactoryTests: XCTestCase {
         XCTAssertEqual(miMo.voice, "mimo_default")
     }
 
+    func testQwenAudio31DropsUnsupportedTimestamps() throws {
+        defaults.set(SpeechToTextProvider.openRouter.rawValue, forKey: AppPreferenceKeys.sttProvider)
+        defaults.set("test-key", forKey: AppPreferenceKeys.sttOpenRouterAPIKey)
+        defaults.set("verbose_json", forKey: AppPreferenceKeys.sttOpenRouterResponseFormat)
+        defaults.set(#"["word"]"#, forKey: AppPreferenceKeys.sttOpenRouterTimestampGranularitiesJSON)
+        for id in ["qwen/qwen-audio-3.1-asr-flash", "qwen/qwen-audio-3.1-asr-flash-filetrans"] {
+            defaults.set(id, forKey: AppPreferenceKeys.sttOpenRouterModel)
+            let config = try SpeechPluginConfigFactory.speechToTextConfig(defaults: defaults)
+            guard case .openRouter(let transcription) = config else { return XCTFail("Expected OpenRouter") }
+            XCTAssertEqual(transcription.responseFormat, "json")
+            XCTAssertNil(transcription.timestampGranularities)
+        }
+    }
+
+    func testQwenAudio31NextOmitsStoredVoice() throws {
+        defaults.set(TextToSpeechProvider.openRouter.rawValue, forKey: AppPreferenceKeys.ttsProvider)
+        defaults.set("test-key", forKey: AppPreferenceKeys.ttsOpenRouterAPIKey)
+        defaults.set("qwen/qwen-audio-3.1-tts-next", forKey: AppPreferenceKeys.ttsOpenRouterModel)
+        defaults.set("Zephyr", forKey: AppPreferenceKeys.ttsOpenRouterVoice)
+        let config = try SpeechPluginConfigFactory.textToSpeechConfig(defaults: defaults)
+        guard case .openRouter(let synthesis) = config else { return XCTFail("Expected OpenRouter") }
+        XCTAssertTrue(synthesis.voice.isEmpty)
+    }
+
     /// Gemini TTS models on OpenRouter reject MP3; stored MP3 resolves to WAV.
     func testOpenRouterGeminiTTSClampsMP3ToWAV() throws {
         defaults.set(TextToSpeechProvider.openRouter.rawValue, forKey: AppPreferenceKeys.ttsProvider)

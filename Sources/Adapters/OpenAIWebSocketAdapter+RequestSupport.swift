@@ -6,18 +6,21 @@ extension OpenAIWebSocketAdapter {
         modelID: String,
         controls: GenerationControls,
         tools: [ToolDefinition],
-        previousResponseID: String?
-    ) throws -> [String: Any] {
+        previousResponseID: String?,
+        hasVideoHistory: Bool = false
+    ) async throws -> [String: Any] {
         let supportsNativeFileInput = supportsNativePDF(modelID)
+        let mediaCapabilities = OpenAIResponsesInputSupport.mediaCapabilities(providerConfig: providerConfig, modelID: modelID)
         let allowNativePDF = (controls.pdfProcessingMode ?? .native) == .native
 
         var body: [String: Any] = [
             "model": modelID,
-            "input": try translateInput(
+            "input": try await translateInput(
                 messages,
                 supportsNativeFileInput: supportsNativeFileInput,
                 allowNativePDF: allowNativePDF,
-                usesDeveloperRole: OpenAIModelSupport.isGPT62(modelID)
+                usesDeveloperRole: OpenAIModelSupport.usesModernResponsesFormat(modelID),
+                mediaCapabilities: mediaCapabilities
             ),
         ]
 
@@ -63,7 +66,8 @@ extension OpenAIWebSocketAdapter {
             controls: controls,
             functionTools: functionTools,
             supportsWebSearch: supportsWebSearch(modelID),
-            codeExecutionEnabled: codeExecutionEnabled
+            codeExecutionEnabled: codeExecutionEnabled,
+            videoReadEnabled: mediaCapabilities.contains(.videoInput) && (hasVideoHistory || OpenAIResponsesInputSupport.containsUserVideo(messages))
         )
 
         if !toolObjects.isEmpty {

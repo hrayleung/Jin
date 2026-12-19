@@ -1268,7 +1268,7 @@ final class GeminiAdapterTests: XCTestCase {
             filename: "projects.xlsx",
             data: nil,
             url: nil,
-            extractedText: "Sheet: Projects\n项目\t学校\nTokyo Exchange\t东京大学"
+            extractedText: "Sheet: Projects\n\u{9879}\u{76EE}\t\u{5B66}\u{6821}\nTokyo Exchange\t\u{4E1C}\u{4EAC}\u{5927}\u{5B66}"
         )
 
         let stream = try await adapter.sendMessage(

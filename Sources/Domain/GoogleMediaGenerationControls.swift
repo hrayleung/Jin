@@ -176,6 +176,7 @@ enum ImageOutputSize: String, Codable, CaseIterable {
     case size1K = "1K"
     case size2K = "2K"
     case size4K = "4K"
+    case size8K = "8K"
 
     static let defaultSupportedCases: [ImageOutputSize] = [
         .size1K, .size2K, .size4K
@@ -183,6 +184,10 @@ enum ImageOutputSize: String, Codable, CaseIterable {
 
     static let nanoBanana2SupportedCases: [ImageOutputSize] = [
         .size512px, .size1K, .size2K, .size4K
+    ]
+
+    static let nanoBanana3SupportedCases: [ImageOutputSize] = [
+        .size1K, .size2K, .size4K, .size8K
     ]
 
     var displayName: String { rawValue }

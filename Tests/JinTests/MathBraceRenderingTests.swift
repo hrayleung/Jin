@@ -6,15 +6,15 @@ import XCTest
 
 final class MathBraceRenderingTests: XCTestCase {
     private let examples = [
-        #"\underbrace{X_{M\times K}}_{\text{输入}}\times\underbrace{W_{K\times N}}_{\text{固定的模型权重}}=\underbrace{O_{M\times N}}_{\text{输出}}"#,
-        #"\underbrace{X_{1024\times4096}}_{\text{1024 个 token}}\times W_{4096\times16384}=O_{1024\times16384}"#,
-        #"\underbrace{X_{1\times4096}}_{\text{当前这个新 token}}\times W_{4096\times16384}=O_{1\times16384}"#
+        #"\underbrace{X_{M\times K}}_{\text{\#u{8F93}\#u{5165}}}\times\underbrace{W_{K\times N}}_{\text{\#u{56FA}\#u{5B9A}\#u{7684}\#u{6A21}\#u{578B}\#u{6743}\#u{91CD}}}=\underbrace{O_{M\times N}}_{\text{\#u{8F93}\#u{51FA}}}"#,
+        #"\underbrace{X_{1024\times4096}}_{\text{1024 \#u{4E2A} token}}\times W_{4096\times16384}=O_{1024\times16384}"#,
+        #"\underbrace{X_{1\times4096}}_{\text{\#u{5F53}\#u{524D}\#u{8FD9}\#u{4E2A}\#u{65B0} token}}\times W_{4096\times16384}=O_{1\times16384}"#
     ]
 
     func testReportedFormulasRenderThroughMarkdown() throws {
         let theme = MarkdownTheme.resolved(appFontFamily: "", codeFontFamily: "")
         for latex in examples {
-            let source = "说明：\n\n\\[\n\(latex)\n\\]\n\n后文。"
+            let source = "\u{8BF4}\u{660E}：\n\n\\[\n\(latex)\n\\]\n\n\u{540E}\u{6587}。"
             let prepared = MarkdownExtensionPreprocessor.preprocess(source)
             let blocks = MarkdownASTWalker(theme: theme).walk(document: Document(parsing: prepared))
             let formulas = blocks.compactMap { block -> String? in
@@ -41,11 +41,11 @@ final class MathBraceRenderingTests: XCTestCase {
         for isOver in [false, true] {
             let command = isOver ? "overbrace" : "underbrace"
             let script = isOver ? "^" : "_"
-            let latex = "\\\(command){X_{M\\times K}}\(script){\\text{固定的模型权重}}"
+            let latex = "\\\(command){X_{M\\times K}}\(script){\\text{\u{56FA}\u{5B9A}\u{7684}\u{6A21}\u{578B}\u{6743}\u{91CD}}}"
             let list = try XCTUnwrap(MTMathListBuilder.build(fromString: latex))
             let atom = try XCTUnwrap(list.atoms.first as? MTMathBrace)
             let annotation = try XCTUnwrap(isOver ? atom.superScript : atom.subScript)
-            XCTAssertEqual(annotation.atoms.map(\.nucleus).joined(), "固定的模型权重")
+            XCTAssertEqual(annotation.atoms.map(\.nucleus).joined(), "\u{56FA}\u{5B9A}\u{7684}\u{6A21}\u{578B}\u{6743}\u{91CD}")
             let copy = try XCTUnwrap(list.finalized.atoms.first as? MTMathBrace)
             XCTAssertEqual(copy.isOver, isOver)
             XCTAssertFalse(copy.innerList === atom.innerList)
@@ -87,7 +87,7 @@ final class MathBraceRenderingTests: XCTestCase {
             #"\frac{\underbrace{x+y}_{n}}{\overbrace{z}^{m}}"#,
             #"\underbrace{}_{0}"#,
             #"\overbrace{x}"#,
-            #"\underbrace{\frac{a}{b}}_{\text{输入}}"#
+            #"\underbrace{\frac{a}{b}}_{\text{\#u{8F93}\#u{5165}}}"#
         ]
         for source in sources {
             let list = try XCTUnwrap(MTMathListBuilder.build(fromString: source))
@@ -121,7 +121,7 @@ final class MathBraceRenderingTests: XCTestCase {
     }
 
     func testIncompleteAndUnsupportedMathKeepsOriginalSource() {
-        for source in [#"\underbrace"#, #"\overbrace{"#, #"\underbrace{X}_{\text{输入}"#, #"\unknowncommand{x}"#] {
+        for source in [#"\underbrace"#, #"\overbrace{"#, #"\underbrace{X}_{\text{\#u{8F93}\#u{5165}}"#, #"\unknowncommand{x}"#] {
             guard case .raw(let original) = MathRenderer.prepare(source) else {
                 XCTFail("Expected raw source for \(source)")
                 continue

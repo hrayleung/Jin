@@ -829,6 +829,17 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: false),
+        // DeepSeek-V4.1-Flash-1017-spot (docs.together.ai/docs/changelog, 2026-12-09):
+        // Serverless NVFP4 spot tier, 1,000,000 context, function calling, structured
+        // outputs, cached-input ($0.004/M) -> promptCaching, same low/high/max band.
+        Record(id: "deepseek-ai/DeepSeek-V4.1-Flash-1017-spot", displayName: "DeepSeek V4.1 Flash 1017 Spot",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         Record(id: "openai/gpt-oss-120b", displayName: "GPT-OSS 120B",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 128_000,
@@ -2693,7 +2704,7 @@ extension ModelCatalog {
         // `video` in this model's input modalities, but the upstream rejects every
         // video shape (live probe 2026-08-22: `video_url` object / bare string / raw
         // base64 / data URI / remote https all return `[1210] Invalid API parameter`,
-        // and a remote URL comes back as `图片输入格式/解析错误` — the video is being
+        // and a remote URL comes back as `image input format/parsing error` — the video is being
         // pushed through the image decoder). An `image_url` part in the same request
         // answers 200. So: vision yes, video no. Do not re-add .videoInput from a
         // modality table; only a live probe that returns frame content counts.
@@ -2821,6 +2832,34 @@ extension ModelCatalog {
                contextWindow: 1_050_000,
                maxOutputTokens: 128_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium),
+               isFullySupported: true, isSeeded: true),
+        // Muse Ember 1.1 Free (live /zen/go/v1/models + models.dev `opencode-go`,
+        // released 2026-12-09): Responses-routed via `@ai-sdk/openai`, 1M context /
+        // 270,000 output, always-on reasoning minimal..max (default max).
+        // `.nativePDF` and `.videoInput` stay off on Go.
+        Record(id: "muse-ember-1.1-free", displayName: "Muse Ember 1.1 Free",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 270_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   defaultEffort: .max,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]
+               ),
+               isFullySupported: true, isSeeded: true),
+        // SubQ Savant 1.4 Free (models.dev `opencode-go`, released 2026-12-06):
+        // Responses-routed via `@ai-sdk/openai` (`OpenCodeGoAdapter.openAIResponsesModelIDs`),
+        // 4M context / 4M output, always-on reasoning effort low/high/max, temperature: false.
+        // `.nativePDF` stays off on Go (hosted `/files` unverified, same as `gpt-5.6-luna`).
+        Record(id: "subq-savant-1.4-free", displayName: "SubQ Savant 1.4 Free",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 4_194_304,
+               maxOutputTokens: 4_194_304,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]
+               ),
                isFullySupported: true, isSeeded: true),
         // Muse Spark 1.2 on OpenCode Go. Live `/zen/go/v1/models` (2026-08-20) lists BOTH
         // `muse-spark-1.2` (Standard) and `muse-spark-1.2-contributor`. The marketing
@@ -3002,6 +3041,14 @@ extension ModelCatalog {
                isFullySupported: true, isSeeded: true),
         // DeepSeek V4.1 Flash on Go (opencode.ai/docs/go endpoint table + live
         // /zen/go/v1/models, hosted with the 2026-09-10 origin release). Exact ID
+        // The 1017 Fast route has a separate inference host and supports low effort.
+        Record(id: "deepseek-v4.1-flash-fast", displayName: "DeepSeek V4.1 Flash Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // `deepseek-v4.1-flash` on /zen/go/v1/chat/completions via
         // @ai-sdk/openai-compatible — NOT /messages, NOT /responses. Same multimodal
         // successor: image input, 1M context / 384K output per api-docs.deepseek.com
@@ -3100,7 +3147,7 @@ extension ModelCatalog {
         // a context table). Reasoning is the Anthropic thinking-budget shape of this
         // route (toggleable; not in opencodeGoAlwaysOnReasoningModelIDs).
         // .vision is deliberately not claimed: help.aliyun.com/zh/model-studio/models
-        // lists qwen3.8-flash under 文本生成 and omits it from 图像与视频理解 (qwen3.8-max is
+        // lists qwen3.8-flash under text generation and omits it from image and video understanding (qwen3.8-max is
         // on that vision list). .videoInput is not claimed either — /messages has no
         // video block, same as qwen3.8-max. Seeded after glm-5.3 so the first-launch
         // default is unchanged.
@@ -3469,6 +3516,14 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .medium,
                    supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: true),
+        // dev.meta.ai/docs/muse-ember (2026-12-08). Standard only; no Contributor alias.
+        // Video input is documented upstream, but `.videoInput` stays withheld until a live synthetic-clip probe.
+        Record(id: "muse-ember-1.1", displayName: "Muse Ember 1.1",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .audio, .nativePDF, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 524_288,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max, supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: true),
         // dev.meta.ai/docs/muse-ember (2026-11-09). Standard only; no Contributor alias.
         Record(id: "muse-ember-1.0", displayName: "Muse Ember",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .videoInput, .audio, .nativePDF, .promptCaching],
@@ -3567,6 +3622,20 @@ extension ModelCatalog {
                contextWindow: 1_000_000,
                maxOutputTokens: 131_072,
                reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "morph-qwen4-35b-a3b", displayName: "Qwen4 35B A3B (Fast)",
+               capabilities: [.streaming],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        // Morph general inference uses OpenAI chat messages, tools and effort controls.
+        Record(id: "morph-dsv41flash-1017-fast", displayName: "DeepSeek V4.1 Flash 1017 Ultrafast",
+               capabilities: [.streaming, .vision, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
         // Live on morphllm.com/api/models/json (verified 2026-09 / 2026-10-18):
         // `morph-dsv41flash` and `morph-dsv41flash-1017` are Morph's hosted copies of
@@ -3907,6 +3976,17 @@ extension ModelCatalog {
     // that workspace deployed (or Shared Endpoints the token is allowed to hit).
     // modal.com/docs/guide/endpoints — one token, many endpoint URLs.
     static let modalRecords: [Record] = [
+        // Qwen4 35B A3B (Modal Shared Endpoints, released Dec 2026):
+        // 1M context, text+image (`.videoInput` withheld until live-probed), tools,
+        // reasoning effort none/low/high/xhigh.
+        Record(id: "Qwen/Qwen4-35B-A3B", displayName: "Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         // Z.ai GLM-5.4 (modal.com/library/zai/glm-5-4.md, released Nov 2026):
         // 1M context, text + image (`.videoInput` withheld until live-probed), tools,
         // always-on reasoning_effort low/high/max. Max output unpublished -> nil.

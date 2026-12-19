@@ -3,7 +3,7 @@ import XCTest
 
 final class MarkdownHeadingBodySplitRegressionTests: XCTestCase {
     func testDoesNotSplitGitHubInsideHeading() {
-        let input = "## 2. 公开 GitHub 证据：有，但不算很硬"
+        let input = "## 2. \u{516C}\u{5F00} GitHub \u{8BC1}\u{636E}：\u{6709}，\u{4F46}\u{4E0D}\u{7B97}\u{5F88}\u{786C}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -12,7 +12,7 @@ final class MarkdownHeadingBodySplitRegressionTests: XCTestCase {
     }
 
     func testDoesNotSplitGitHubInsideCJKGluedHeading() {
-        let input = "## 2. 公开GitHub证据：有，但不算很硬"
+        let input = "## 2. \u{516C}\u{5F00}GitHub\u{8BC1}\u{636E}：\u{6709}，\u{4F46}\u{4E0D}\u{7B97}\u{5F88}\u{786C}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 
@@ -41,7 +41,7 @@ final class MarkdownHeadingBodySplitRegressionTests: XCTestCase {
     func testDoesNotSplitMultiHumpIdentifierInHeading() {
         // ≥2 lower→Upper transitions in the token = a code symbol, not a
         // glued heading+body. `MarkdownRenderPreparation` must stay intact.
-        let input = "## MarkdownRenderPreparation 模块详解"
+        let input = "## MarkdownRenderPreparation \u{6A21}\u{5757}\u{8BE6}\u{89E3}"
 
         let result = MarkdownRenderPreparation.prepareForRender(input, isStreaming: false)
 

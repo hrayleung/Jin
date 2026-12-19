@@ -5,6 +5,7 @@ struct OpenRouterVideoGenerationControls: Codable {
     var durationSeconds: Int?
     var aspectRatio: OpenRouterVideoAspectRatio?
     var resolution: OpenRouterVideoResolution?
+    var quality: OpenRouterVideoQuality?
     var imageInputMode: OpenRouterVideoImageInputMode?
     var generateAudio: Bool?
     var watermark: Bool?
@@ -14,6 +15,7 @@ struct OpenRouterVideoGenerationControls: Codable {
         durationSeconds: Int? = nil,
         aspectRatio: OpenRouterVideoAspectRatio? = nil,
         resolution: OpenRouterVideoResolution? = nil,
+        quality: OpenRouterVideoQuality? = nil,
         imageInputMode: OpenRouterVideoImageInputMode? = nil,
         generateAudio: Bool? = nil,
         watermark: Bool? = nil,
@@ -22,6 +24,7 @@ struct OpenRouterVideoGenerationControls: Codable {
         self.durationSeconds = durationSeconds
         self.aspectRatio = aspectRatio
         self.resolution = resolution
+        self.quality = quality
         self.imageInputMode = imageInputMode
         self.generateAudio = generateAudio
         self.watermark = watermark
@@ -32,6 +35,7 @@ struct OpenRouterVideoGenerationControls: Codable {
         durationSeconds == nil
             && aspectRatio == nil
             && resolution == nil
+            && quality == nil
             && imageInputMode == nil
             && generateAudio == nil
             && watermark == nil
@@ -41,6 +45,7 @@ struct OpenRouterVideoGenerationControls: Codable {
 
 enum OpenRouterVideoAspectRatio: String, Codable, CaseIterable {
     case ratio1x1 = "1:1"
+    case ratio2x1 = "2:1"
     case ratio2x3 = "2:3"
     case ratio3x2 = "3:2"
     case ratio3x4 = "3:4"
@@ -59,8 +64,13 @@ enum OpenRouterVideoResolution: String, Codable, CaseIterable {
     case res768p = "768p"
     case res1080p = "1080p"
     case res2K = "2K"
+    case res4K = "4K"
 
     var displayName: String { rawValue }
+}
+
+enum OpenRouterVideoQuality: String, Codable, CaseIterable {
+    case low, high
 }
 
 enum OpenRouterVideoImageInputMode: String, Codable, CaseIterable {
@@ -81,6 +91,12 @@ enum OpenRouterVideoImageInputMode: String, Codable, CaseIterable {
 }
 
 enum OpenRouterVideoModelSupport {
+    static func isFlux31Video(_ modelID: String) -> Bool {
+        modelID.lowercased() == "black-forest-labs/flux-3-1-video"
+    }
+
+    private static let happyWanModelIDs: Set<String> = ["alibaba/happywan", "alibaba/happywan-prime"]
+
     /// Exact OpenRouter video model IDs fully wired for Seedance controls.
     /// Source of truth: GET https://openrouter.ai/api/v1/videos/models
     private static let seedanceModelIDs: Set<String> = [
@@ -113,6 +129,8 @@ enum OpenRouterVideoModelSupport {
     ]
 
     static func supportedDurations(for modelID: String) -> [Int] {
+        if isFlux31Video(modelID) { return Array(5...20) }
+        if happyWanModelIDs.contains(modelID.lowercased()) { return Array(2...45) }
         switch modelID.lowercased() {
         case "bytedance/seedance-1-5-pro":
             return Array(4...12)
@@ -133,6 +151,8 @@ enum OpenRouterVideoModelSupport {
     }
 
     static func supportedAspectRatios(for modelID: String) -> [OpenRouterVideoAspectRatio] {
+        if isFlux31Video(modelID) { return genericAspectRatios + [.ratio2x1] }
+        if happyWanModelIDs.contains(modelID.lowercased()) { return seedance25AspectRatios }
         switch modelID.lowercased() {
         case "bytedance/seedance-2.5", "bytedance/seedance-2.5-flash":
             return seedance25AspectRatios
@@ -150,11 +170,12 @@ enum OpenRouterVideoModelSupport {
     }
 
     static func supportedResolutions(for modelID: String) -> [OpenRouterVideoResolution] {
+        if isFlux31Video(modelID) { return [.res720p, .res1080p, .res2K, .res4K] }
         switch modelID.lowercased() {
         case "bytedance/seedance-1-5-pro":
             return [.res480p, .res720p, .res1080p]
         case "bytedance/seedance-2.0":
-            // OpenRouter also lists 4K; keep the enum-backed subset until 4K is added.
+            // Keep Seedance's existing resolution menu.
             return [.res480p, .res720p, .res1080p]
         case "bytedance/seedance-2.0-fast", "bytedance/seedance-2.5", "bytedance/seedance-2.5-flash":
             return [.res480p, .res720p]
@@ -168,7 +189,8 @@ enum OpenRouterVideoModelSupport {
     }
 
     static func supportsAudio(for modelID: String) -> Bool {
-        seedanceModelIDs.contains(modelID.lowercased())
+        seedanceModelIDs.contains(modelID.lowercased()) || happyWanModelIDs.contains(modelID.lowercased())
+            || isFlux31Video(modelID)
     }
 
     static func supportsWatermark(for modelID: String) -> Bool {

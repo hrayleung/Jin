@@ -58,12 +58,13 @@ extension OpenRouterAdapter {
             }
         }
 
-        if let maxTokens = controls.maxTokens {
+        let supportsMaxTokens = GeminiModelConstants.supportsMaxOutputTokens(lowerModelID)
+        if supportsMaxTokens, let maxTokens = controls.maxTokens {
             body["max_tokens"] = maxTokens
         }
 
         if imageGenerationModel {
-            applyImageGeneration(to: &body, controls: controls)
+            applyImageGeneration(to: &body, controls: controls, modelID: modelID)
         }
 
         if controls.webSearch?.enabled == true, modelSupportsWebSearch(for: modelID) {
@@ -80,8 +81,13 @@ extension OpenRouterAdapter {
         }
 
         for (key, value) in controls.providerSpecific {
+            let lowerKey = key.lowercased()
             if omitsSamplingParameters,
-               unsupportedSamplingParameterKeys.contains(key.lowercased()) {
+               unsupportedSamplingParameterKeys.contains(lowerKey) {
+                continue
+            }
+            if !supportsMaxTokens,
+               (lowerKey == "max_tokens" || lowerKey == "max_output_tokens") {
                 continue
             }
             body[key] = value.value
@@ -190,12 +196,14 @@ extension OpenRouterAdapter {
 
     private func applyImageGeneration(
         to body: inout [String: Any],
-        controls: GenerationControls
+        controls: GenerationControls,
+        modelID: String
     ) {
         let responseMode = controls.imageGeneration?.responseMode ?? .textAndImage
         body["modalities"] = openRouterModalities(for: responseMode)
 
-        if let seed = controls.imageGeneration?.seed {
+        if let seed = controls.imageGeneration?.seed,
+           GeminiModelConstants.supportsImageSeed(modelID) {
             body["seed"] = seed
         }
     }

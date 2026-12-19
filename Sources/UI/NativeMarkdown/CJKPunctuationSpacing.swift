@@ -38,7 +38,7 @@ enum CJKPunctuationSpacing {
     /// Fullwidth CJK brackets — the glyphs whose open side carries the half-em
     /// blank. Sentence punctuation (。，、：；！？) is intentionally excluded:
     /// its blank is trailing and reads as normal spacing, and the reported
-    /// defect was specifically the brackets ("左边的括号").
+    /// defect affected opening brackets.
     private static let bracketUnits: Set<unichar> = [
         0xFF08, 0xFF09,  // （ ）  fullwidth parenthesis
         0xFF3B, 0xFF3D,  // ［ ］  fullwidth square bracket

@@ -7,7 +7,7 @@ import XCTest
 /// `JinMessageTextView`s is the sticky “shadow” bug after mouse-up / click-away.
 @MainActor
 final class JinMessageTextViewSelectionTests: XCTestCase {
-    private func makeView(text: String = "可选中的一段消息文本") -> JinMessageTextView {
+    private func makeView(text: String = "\u{53EF}\u{9009}\u{4E2D}\u{7684}\u{4E00}\u{6BB5}\u{6D88}\u{606F}\u{6587}\u{672C}") -> JinMessageTextView {
         let view = JinMessageTextView()
         view.setScrubbedAttributedString(
             NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 14)])

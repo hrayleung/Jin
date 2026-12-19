@@ -58,7 +58,7 @@ final class MarkdownRepairCharacterAuditTests: XCTestCase {
         // Inject a transform that destroys the placeholder's closing scalar —
         // restoration then can't find it. The fail-safe must return the
         // ORIGINAL line rather than leaking PUA junk / dropping the code.
-        let line = "前缀 `code span` 后缀"
+        let line = "\u{524D}\u{7F00} `code span` \u{540E}\u{7F00}"
         let mangled = MarkdownRenderPreparation.preserveInlineCode(in: line) { sanitized in
             sanitized.replacingOccurrences(of: "\u{F0001}", with: "")
         }
@@ -68,7 +68,7 @@ final class MarkdownRepairCharacterAuditTests: XCTestCase {
     func testInputContainingPlaceholderScalarsSkipsProtection() {
         // Adversarial input that already contains our PUA scalars must not
         // collide with minted placeholders (which would duplicate content).
-        let line = "异常\u{F0000}JIN_CODE_0\u{F0001}文本 `code` 结尾"
+        let line = "\u{5F02}\u{5E38}\u{F0000}JIN_CODE_0\u{F0001}\u{6587}\u{672C} `code` \u{7ED3}\u{5C3E}"
         let result = MarkdownRenderPreparation.preserveInlineCode(in: line) { $0 }
         XCTAssertEqual(result, line)
     }

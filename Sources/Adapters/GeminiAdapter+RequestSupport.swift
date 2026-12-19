@@ -67,6 +67,12 @@ extension GeminiAdapter {
         if !GeminiModelConstants.supportsExplicitContextCaching(modelID) {
             body.removeValue(forKey: "cachedContent")
         }
+        if !GeminiModelConstants.supportsMaxOutputTokens(modelID),
+           var generationConfig = body["generationConfig"] as? [String: Any] {
+            generationConfig.removeValue(forKey: "maxOutputTokens")
+            generationConfig.removeValue(forKey: "max_output_tokens")
+            body["generationConfig"] = generationConfig
+        }
 
         return try NetworkRequestFactory.makeJSONRequest(
             url: validatedURL(endpoint),

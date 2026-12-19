@@ -110,10 +110,9 @@ enum AppIconManager {
     static func applyDefaultIcon() {
         if let url = Bundle.main.url(forResource: bundleIconName, withExtension: "icns"),
            let icon = NSImage(contentsOf: url) {
+            // Finder uses CFBundleIconFile. Writing a custom icon to the signed app
+            // adds Finder metadata and a resource fork that fail strict verification.
             NSApplication.shared.applicationIconImage = icon
-            if let bundlePath = Bundle.main.bundlePath as String? {
-                NSWorkspace.shared.setIcon(icon, forFile: bundlePath)
-            }
         }
     }
 }

@@ -39,6 +39,7 @@ enum ModelCapabilityRegistry {
     ]
 
     private static let openAIStyleExtremeEffortModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -88,6 +89,7 @@ enum ModelCapabilityRegistry {
     /// GPT-6 Sol/Luna document the same none…max ladder (default medium).
     /// Older 5.x models reject "max", so it stays clamped to xhigh for them.
     private static let openAIStyleMaxEffortModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -135,6 +137,7 @@ enum ModelCapabilityRegistry {
 
     /// Models that accept Responses API `text.verbosity`.
     private static let openAIStyleVerbosityModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6.2-astra-healthcare",
@@ -190,9 +193,10 @@ enum ModelCapabilityRegistry {
         "gemini-3.1-flash-lite-image",
     ]
 
-    /// Gemini Nano Banana 2.1 supports MINIMAL/MEDIUM(default)/HIGH
-    /// (ai.google.dev model card, 2026-10-06).
+    /// Gemini Nano Banana 2.1 / 3 support MINIMAL/MEDIUM(default)/HIGH
+    /// (ai.google.dev model cards, 2026-10-06 & 2026-12-08).
     private static let geminiNanoBanana21EffortModelIDs: Set<String> = [
+        "gemini-nano-banana-3",
         "gemini-nano-banana-2.1",
     ]
 
@@ -228,6 +232,7 @@ enum ModelCapabilityRegistry {
         "gemini-3-flash-preview",
         "gemini-3-pro-image",
         "gemini-3-pro-image-preview",
+        "gemini-nano-banana-3",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
         "gemini-3.1-flash-lite-preview",
@@ -261,6 +266,7 @@ enum ModelCapabilityRegistry {
         "gemini-3-flash-preview",
         "gemini-3-pro-image",
         "gemini-3-pro-image-preview",
+        "gemini-nano-banana-3",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
         "gemini-3.1-flash-lite",
@@ -291,6 +297,7 @@ enum ModelCapabilityRegistry {
         "gemini-3-flash-preview",
         "gemini-3-pro-image",
         "gemini-3-pro-image-preview",
+        "gemini-nano-banana-3",
         "gemini-3.1-flash-image",
         "gemini-3.1-flash-image-preview",
         "gemini-3.1-flash-lite-preview",
@@ -435,6 +442,7 @@ enum ModelCapabilityRegistry {
     /// Exact model IDs that OpenAI currently documents as supporting the built-in Code interpreter tool.
     /// Keep this conservative: do not broaden to unlisted realtime/audio families.
     private static let openAICodeInterpreterSupportedModelIDs: Set<String> = [
+        "gpt-6.3-astra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6-astra",
@@ -1152,15 +1160,17 @@ enum ModelCapabilityRegistry {
         "imagine-video",
     ]
 
-    private static let vercelGPT62ModelIDs: Set<String> = [
+    private static let vercelResponsesModelIDs: Set<String> = [
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.3-astra-fast",
         "openai/gpt-6.2-astra",
         "openai/gpt-6.2-astra-fast",
         "openai/gpt-6.2-sol",
         "openai/gpt-6.2-sol-fast",
     ]
 
-    static func isVercelGPT62Model(_ modelID: String) -> Bool {
-        vercelGPT62ModelIDs.contains(modelID.lowercased())
+    static func usesVercelResponses(_ modelID: String) -> Bool {
+        vercelResponsesModelIDs.contains(modelID.lowercased())
     }
 
     static func requestShape(for providerType: ProviderType?, modelID: String) -> ModelRequestShape {
@@ -1168,7 +1178,7 @@ enum ModelCapabilityRegistry {
         case .openai, .openaiWebSocket, .router:
             // Router is Responses-only — `POST /v1/chat/completions` 404s there.
             return .openAIResponses
-        case .vercelAIGateway where isVercelGPT62Model(modelID):
+        case .vercelAIGateway where usesVercelResponses(modelID):
             return .openAIResponses
         case .anthropic, .claudeManagedAgents, .mimoTokenPlanAnthropic, .kimiForCoding:
             return .anthropic
@@ -1184,7 +1194,7 @@ enum ModelCapabilityRegistry {
             return .gemini
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .xai, .deepseek,
-             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .perplexity, .modal, .morphllm, .ompPass, .opencodeGo,
+             .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .subq, .databricks, .perplexity, .modal, .morphllm, .ompPass, .opencodeGo,
              .zyphra, .makora, .meta, .runinfra, .none:
             return .openAICompatible
         }
@@ -1195,15 +1205,19 @@ enum ModelCapabilityRegistry {
     static func supportsTopP(for providerType: ProviderType, modelID: String) -> Bool {
         let lower = modelID.lowercased()
         switch providerType {
+        case .cloudflareAIGateway:
+            return lower != "openai/gpt-6.3-astra"
         case .openrouter:
             return ![
+                "openai/gpt-6.3-astra",
+                "~openai/gpt-astra-latest",
                 "tencent/hy4",
                 "tencent/hy4-flash",
                 "anthropic/claude-fable-5.2",
                 "anthropic/claude-fable-5.2:batch",
             ].contains(lower)
         case .vercelAIGateway:
-            return !isVercelGPT62Model(lower) &&
+            return !usesVercelResponses(lower) &&
                 !["tencent/hy4", "tencent/hy4-flash", "alibaba/qwen4-max", "recursive/flint-v1.0",
                      "google/gemini-4-neon",
                      "thinkingmachines/inkling-2-mini",
@@ -1211,7 +1225,9 @@ enum ModelCapabilityRegistry {
                      "meituan/longcat-2.5", "zai/glm-5.3-flashx-legal",
                      "anthropic/claude-fable-5.2", "anthropic/claude-fable-5.2-fast",
                      "deepseek/deepseek-v4.1-flash-1017-ultrafast",
-                     "humansand/ampersand-v0.1", "meta/muse-ember"].contains(lower)
+                     "humansand/ampersand-v0.1", "meta/muse-ember", "meta/muse-ember-1.1",
+                     "alibaba/qwen4-35b-a3b", "stealth/tinsel-alpha",
+                     "subquadratic/subq-savant-1.4"].contains(lower)
         case .baseten:
             return lower != "moonshotai/kimi-k3.1-pro"
         default:
@@ -1277,6 +1293,7 @@ enum ModelCapabilityRegistry {
             if togetherKimiK3ReasoningEffortModelIDs.contains(lowerModelID)
                 || togetherDeepSeekV4GAReasoningEffortModelIDs.contains(lowerModelID)
                 || lowerModelID == "deepseek-ai/deepseek-v4.1-flash-1017-fast"
+                || lowerModelID == "deepseek-ai/deepseek-v4.1-flash-1017-spot"
                 || glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID)
                 || lowerModelID == "reflection/beam-1.0-501b-a23b"
                 || lowerModelID == "minimaxai/minimax-m3.1-flash" {
@@ -1331,6 +1348,7 @@ enum ModelCapabilityRegistry {
                 || lowerModelID == "deepseek/deepseek-v4.1-flash-1017"
                 || lowerModelID == "reflection/beam"
                 || lowerModelID == "reflection/beam-free"
+                || lowerModelID == "reflection/beam-contributor"
                 || lowerModelID == "minimax/minimax-m3.1-flash"
                 || lowerModelID == "minimax/minimax-m4"
                 || lowerModelID == "stealth/cat-jam"
@@ -1352,17 +1370,20 @@ enum ModelCapabilityRegistry {
                 || lowerModelID == "anthropic/claude-opus-5.5"
                 || lowerModelID == "anthropic/claude-sonnet-5.5"
                 || lowerModelID == "meta/muse-ember-1.0"
+                || lowerModelID == "meta/muse-ember-1.1"
                 || lowerModelID == "meta/muse-wonder-1.0"
                 || lowerModelID == "reflection-ai/beam-1.0-501b-a23b"
                 || lowerModelID == "minimax/m3.1-flash"
-                || lowerModelID == "minimax/minimax-m3.1-flash" {
+                || lowerModelID == "minimax/minimax-m3.1-flash"
+                || lowerModelID == "minimax/m4" {
                 return true
             }
         case .databricks:
             if lowerModelID == "databricks-gpt-6-1-terra"
                 || lowerModelID == "databricks-kimi-k3-1-pro"
                 || lowerModelID == "databricks-kimi-k3-1-pro-fast"
-                || lowerModelID == "system.ai.kimi-k3-1-pro-fast" {
+                || lowerModelID == "system.ai.kimi-k3-1-pro-fast"
+                || lowerModelID == "system.ai.amazon-ergo-1-0" {
                 return true
             }
         case .baseten:
@@ -1416,7 +1437,8 @@ enum ModelCapabilityRegistry {
                 || lowerModelID == "kimi-k3.1-pro"
                 || lowerModelID == "cat-jam-free"
                 || lowerModelID == "space-bunny"
-                || lowerModelID == "space-bunny-free" {
+                || lowerModelID == "space-bunny-free"
+                || lowerModelID == "muse-ember-1.1-free" {
                 return true
             }
         case .minimax, .minimaxCodingPlan:
@@ -1631,6 +1653,7 @@ enum ModelCapabilityRegistry {
             return [.low, .medium, .high, .xhigh]
         case .together where togetherDeepSeekV4GAReasoningEffortModelIDs.contains(lowerModelID)
             || lowerModelID == "deepseek-ai/deepseek-v4.1-flash-1017-fast"
+            || lowerModelID == "deepseek-ai/deepseek-v4.1-flash-1017-spot"
             || glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.low, .high, .max]
         case .together where togetherDeepSeekV4ReasoningEffortModelIDs.contains(lowerModelID):
@@ -1704,6 +1727,7 @@ enum ModelCapabilityRegistry {
             return [.none, .low, .medium, .high]
         case .vercelAIGateway where lowerModelID == "reflection/beam"
             || lowerModelID == "reflection/beam-free"
+            || lowerModelID == "reflection/beam-contributor"
             || lowerModelID == "minimax/minimax-m3.1-flash"
             || lowerModelID == "minimax/minimax-m4"
             || lowerModelID == "stealth/cat-jam":
@@ -1755,9 +1779,11 @@ enum ModelCapabilityRegistry {
             || lowerModelID == "anthropic/claude-sonnet-5.5"
             || lowerModelID == "reflection-ai/beam-1.0-501b-a23b"
             || lowerModelID == "minimax/m3.1-flash"
-            || lowerModelID == "minimax/minimax-m3.1-flash":
+            || lowerModelID == "minimax/minimax-m3.1-flash"
+            || lowerModelID == "minimax/m4":
             return [.low, .medium, .high, .xhigh, .max]
-        case .cloudflareAIGateway where lowerModelID == "meta/muse-ember-1.0":
+        case .cloudflareAIGateway where lowerModelID == "meta/muse-ember-1.0"
+            || lowerModelID == "meta/muse-ember-1.1":
             return [.minimal, .low, .medium, .high, .xhigh, .max]
         case .cloudflareAIGateway where lowerModelID == "meta/muse-spark-open":
             return [.low, .medium, .high, .xhigh]
@@ -1850,7 +1876,8 @@ enum ModelCapabilityRegistry {
         case .opencodeGo where glm53LowHighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.low, .high, .max]
         case .opencodeGo where opencodeGoOxAlphaReasoningEffortModelIDs.contains(lowerModelID)
-            || lowerModelID == "kimi-k3.1-pro":
+            || lowerModelID == "kimi-k3.1-pro"
+            || lowerModelID == "subq-savant-1.4-free":
             return [.low, .high, .max]
         case .opencodeGo where opencodeGoGLMHighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.high, .max]
@@ -1869,6 +1896,8 @@ enum ModelCapabilityRegistry {
             || lowerModelID == "space-bunny"
             || lowerModelID == "space-bunny-free":
             return [.low, .medium, .high, .xhigh, .max]
+        case .databricks where lowerModelID == "system.ai.amazon-ergo-1-0":
+            return [.low, .medium, .high, .xhigh, .max]
         case .databricks where lowerModelID == "databricks-gpt-6-1-terra":
             return [.none, .low, .medium, .high, .xhigh, .max]
         case .databricks where lowerModelID == "databricks-grok-4-7":
@@ -1882,6 +1911,8 @@ enum ModelCapabilityRegistry {
             return [.low, .medium, .high, .xhigh]
         case .opencodeGo where xAIAlwaysOnStandardEffortModelIDs.contains(lowerModelID):
             return [.low, .medium, .high]
+        case .opencodeGo where lowerModelID == "muse-ember-1.1-free":
+            return [.minimal, .low, .medium, .high, .xhigh, .max]
         case .opencodeGo where isOpenCodeGoMuseSparkModelID(lowerModelID):
             // Live Go `/models` serves muse-spark-1.2 and muse-spark-1.2-contributor.
             // Same Meta band (minimal..xhigh). "none" is HTTP 400; "max" is not accepted.
@@ -1890,9 +1921,15 @@ enum ModelCapabilityRegistry {
             return [.low, .high, .max]
         case .zhipuCodingPlan where zhipuGLM52HighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.high, .max]
-        case .meta where lowerModelID == "muse-wonder-1.0" || lowerModelID == "muse-spark-1.3":
-            // dev.meta.ai/docs/reasoning: `max` (parallel multi-agent heavy thinking)
-            // is supported by `muse-wonder-1.0` and `muse-spark-1.3` only.
+        case .subq:
+            // SubQ Savant accepts `low`, `high` (default), and `max`.
+            return [.low, .high, .max]
+        case .meta where lowerModelID == "muse-wonder-1.0"
+            || lowerModelID == "muse-spark-1.3"
+            || lowerModelID == "muse-ember-1.0"
+            || lowerModelID == "muse-ember-1.1":
+            // dev.meta.ai/docs/reasoning & dev.meta.ai/docs/muse-ember: `max`
+            // is supported by `muse-wonder-1.0`, `muse-spark-1.3`, and Muse Ember.
             return [.minimal, .low, .medium, .high, .xhigh, .max]
         case .meta:
             // Muse Spark 1.1/1.2 and Contributor tiers accept minimal..xhigh ("none"
@@ -2091,7 +2128,7 @@ enum ModelCapabilityRegistry {
         case .openrouter:
             return supportsOpenRouterWebSearch(lowerModelID: lowerModelID)
         case .vercelAIGateway:
-            return isVercelGPT62Model(lowerModelID)
+            return usesVercelResponses(lowerModelID)
         case .anthropic:
             // Server-side web search is available on current Claude models including Fable 5.1 /
             // Mythos 5.1 and Fable 5 / Mythos 5 (dynamic filtering docs list them as of 2026-07).
@@ -2120,7 +2157,7 @@ enum ModelCapabilityRegistry {
             return routerWebSearchModelIDs.contains(lowerModelID)
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .groq,
              .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .ompPass, .zyphra, .makora, .kimiForCoding, .none:
+             .mimoTokenPlanAnthropic, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .ompPass, .zyphra, .makora, .kimiForCoding, .none:
             return false
         }
     }
@@ -2138,7 +2175,7 @@ enum ModelCapabilityRegistry {
 
     /// Exact Muse family IDs on the Meta Model API (and bare IDs without gateway prefix).
     static func isMetaMuseSparkModelID(_ lowerModelID: String) -> Bool {
-        if lowerModelID == "muse-ember-1.0" { return true }
+        if lowerModelID == "muse-ember-1.0" || lowerModelID == "muse-ember-1.1" { return true }
         let bare = lowerModelID.hasPrefix("meta/")
             ? String(lowerModelID.dropFirst("meta/".count))
             : lowerModelID
@@ -2402,7 +2439,7 @@ enum ModelCapabilityRegistry {
             return supportsGoogleCodeExecution(lowerModelID: lowerModelID, providerType: .vertexai)
         case .githubCopilot, .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway,
              .openrouter, .perplexity, .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra,
-             .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm,
+             .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm,
              .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .ompPass, .opencodeGo, .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }
@@ -2435,7 +2472,7 @@ enum ModelCapabilityRegistry {
         case .openai, .openaiWebSocket, .anthropic, .claudeManagedAgents, .xai, .githubCopilot,
              .openaiCompatible, .cloudflareAIGateway, .vercelAIGateway, .openrouter, .perplexity,
              .groq, .cohere, .mistral, .deepinfra, .together, .baseten, .runinfra, .deepseek, .zhipuCodingPlan, .minimax, .minimaxCodingPlan,
-             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .databricks, .modal, .morphllm, .ompPass, .opencodeGo,
+             .mimoTokenPlanAnthropic, .mimoTokenPlanOpenAI, .fireworks, .cerebras, .sambanova, .subq, .databricks, .modal, .morphllm, .ompPass, .opencodeGo,
              .router, .zyphra, .makora, .meta, .kimiForCoding, .none:
             return false
         }

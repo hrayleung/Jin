@@ -105,7 +105,7 @@ extension GeminiAdapter {
         var reasoningConfig: ModelReasoningConfig?
         if supportsThinking(id) && isGeminiModel {
             caps.insert(.reasoning)
-            if lower == "gemini-nano-banana-2.1" {
+            if lower == "gemini-nano-banana-3" || lower == "gemini-nano-banana-2.1" {
                 reasoningConfig = ModelReasoningConfig(
                     type: .effort, defaultEffort: .medium,
                     supportedEfforts: [.minimal, .medium, .high])

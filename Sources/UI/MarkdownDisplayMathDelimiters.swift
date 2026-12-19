@@ -13,7 +13,7 @@ import Foundation
 /// *opener* and the entire rest of the document got buffered into one math
 /// block — the "whole paragraphs disappear" bug.
 ///
-/// `\[`-with-content is deliberately NOT an opener: `\[1\] 引用` style
+/// `\[`-with-content is deliberately NOT an opener: `\[1\] citation` style
 /// escaped-bracket prose is too common to risk. Brackets only open on a
 /// standalone `\[` line (unchanged), but DO support closer-with-content.
 enum MarkdownDisplayMathDelimiters {
@@ -44,7 +44,7 @@ enum MarkdownDisplayMathDelimiters {
         case notClosing
         /// Line closes the region. `content` is LaTeX preceding the closing
         /// token (`E=mc^2 $$`); `remainder` is prose following a leading
-        /// closing token (`$$后文`).
+        /// closing token (`$$prose`).
         case closes(content: String?, remainder: String?)
     }
 
@@ -79,7 +79,7 @@ enum MarkdownDisplayMathDelimiters {
         if trimmed == token { return .closes(content: nil, remainder: nil) }
 
         if trimmed.hasPrefix(token) {
-            // `$$后文` — close, remainder is prose.
+            // `$$prose` — close, remainder is prose.
             let remainder = String(trimmed.dropFirst(token.count))
             return .closes(content: nil, remainder: remainder.isEmpty ? nil : remainder)
         }

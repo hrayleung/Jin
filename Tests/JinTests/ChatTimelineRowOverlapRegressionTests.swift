@@ -36,7 +36,7 @@ final class ChatTimelineRowOverlapRegressionTests: XCTestCase {
                 let text: String
                 switch i % 6 {
                 case 0:
-                    text = TimelineRowFixtures.codeAndTableReply + "\n\n**要分别叙述，不能全部合成“serverless让训练更快”。**"
+                    text = TimelineRowFixtures.codeAndTableReply + "\n\n**\u{8981}\u{5206}\u{522B}\u{53D9}\u{8FF0}，\u{4E0D}\u{80FD}\u{5168}\u{90E8}\u{5408}\u{6210}“serverless\u{8BA9}\u{8BAD}\u{7EC3}\u{66F4}\u{5FEB}”。**"
                 case 2:
                     text = TimelineRowFixtures.assistantReply
                 default:
@@ -47,7 +47,7 @@ final class ChatTimelineRowOverlapRegressionTests: XCTestCase {
                 return TimelineRowFixtures.item(
                     role: "user",
                     text: (i % 4 == 1)
-                        ? "这些 serverless 系统的函数一般是自己建还是用 azure, aws 这些?"
+                        ? "\u{8FD9}\u{4E9B} serverless \u{7CFB}\u{7EDF}\u{7684}\u{51FD}\u{6570}\u{4E00}\u{822C}\u{662F}\u{81EA}\u{5DF1}\u{5EFA}\u{8FD8}\u{662F}\u{7528} azure, aws \u{8FD9}\u{4E9B}?"
                         : TimelineRowFixtures.cjkUserFollowUp
                 )
             }

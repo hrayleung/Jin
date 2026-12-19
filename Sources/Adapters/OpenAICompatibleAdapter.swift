@@ -25,7 +25,7 @@ actor OpenAICompatibleAdapter: LLMProviderAdapter {
         tools: [ToolDefinition],
         streaming: Bool
     ) async throws -> AsyncThrowingStream<StreamEvent, Error> {
-        if providerConfig.type == .vercelAIGateway, ModelCapabilityRegistry.isVercelGPT62Model(modelID) {
+        if providerConfig.type == .vercelAIGateway, ModelCapabilityRegistry.usesVercelResponses(modelID) {
             var config = providerConfig
             config.baseURL = baseURL
             let adapter = OpenAIAdapter(providerConfig: config, apiKey: apiKey, networkManager: networkManager)

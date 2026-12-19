@@ -540,35 +540,35 @@ class MTAtomTokenizer {
             return .closingPunctuation
         }
 
-        // CJK opening brackets (禁則: line-start prohibited)
+        // CJK opening brackets (line-start prohibited)
         // Japanese/Chinese full-width brackets and corner brackets
         if "「『（【〔〈《".contains(char) {
             return .openingPunctuation
         }
 
-        // CJK closing brackets (禁則: line-end prohibited)
+        // CJK closing brackets (line-end prohibited)
         if "」』）】〕〉》".contains(char) {
             return .closingPunctuation
         }
 
-        // CJK sentence-ending punctuation (禁則: line-end prohibited)
+        // CJK sentence-ending punctuation (line-end prohibited)
         // Japanese/Chinese full-width periods, commas, and other punctuation
         if "。、！？：；".contains(char) {
             return .sentenceEnding
         }
 
-        // CJK small kana (禁則: line-end prohibited)
+        // CJK small kana (line-end prohibited)
         // These are smaller versions of hiragana/katakana that must not start a line
         if "ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ".contains(char) {
             return .cjkSmallKana
         }
 
-        // CJK iteration marks (禁則: line-end prohibited)
-        if "ゝゞヽヾ々〻".contains(char) {
+        // CJK iteration marks (line-end prohibited)
+        if "ゝゞヽヾ\u{3005}\u{303B}".contains(char) {
             return .cjkSmallKana  // Same rules as small kana
         }
 
-        // CJK prolonged sound mark (禁則: line-end prohibited)
+        // CJK prolonged sound mark (line-end prohibited)
         if char == "ー" {
             return .cjkSmallKana  // Same rules as small kana
         }

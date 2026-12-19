@@ -46,6 +46,10 @@ enum OpenAICompatibleRequestSupport {
         providerType: ProviderType,
         modelID: String
     ) -> Int? {
+        if !GeminiModelConstants.supportsMaxOutputTokens(modelID) {
+            return nil
+        }
+
         guard providerType == .groq else {
             return requested
         }

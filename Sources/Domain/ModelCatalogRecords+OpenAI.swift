@@ -7,6 +7,14 @@ extension ModelCatalog {
     // MARK: OpenAI (also used for openaiWebSocket via the entry/seededModels redirects)
 
     static let openAIRecords: [Record] = [
+        // Hosted video stays opt-in until the live synthetic clip check passes.
+        Record(id: "gpt-6.3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .codeExecution, .audio],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: true),
         // OpenAI model cards and migration guide (2026-11-17). Function tools use Responses.
         Record(id: "gpt-6.2-astra", displayName: "GPT-6.2 Astra",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .codeExecution],
@@ -428,6 +436,14 @@ extension ModelCatalog {
     // MARK: Cloudflare AI Gateway
 
     static let cloudflareAIGatewayRecords: [Record] = [
+        // Cloudflare's /compat path uses Chat Completions.
+        Record(id: "openai/gpt-6.3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // OpenAI
         // GPT-6 Sol / Luna (Cloudflare model catalog JSON, added 2026-09-23): exact IDs
         // `openai/gpt-6-sol` and `openai/gpt-6-luna`; 1,050,000 / 128,000, text+image
@@ -1257,6 +1273,26 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
+        // Meta Muse Ember 1.1 (developers.cloudflare.com/ai/models/meta/muse-ember-1.1, 2026-12-08):
+        // 1,048,576 / 524,288, vision, tools, prompt caching, minimal..max (default max).
+        Record(id: "meta/muse-ember-1.1", displayName: "Muse Ember 1.1",
+               capabilities: [.streaming, .toolCalling, .reasoning, .vision, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 524_288,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // MiniMax M4 (developers.cloudflare.com/ai/models/minimax/m4, 2026-12-03):
+        // 1,000,000 / 524,288, vision, tools, prompt caching, always-on low..max (default high).
+        Record(id: "minimax/m4", displayName: "MiniMax M4",
+               capabilities: [.streaming, .toolCalling, .reasoning, .vision, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 524_288,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // Meta Muse Ember 1.0 (developers.cloudflare.com/ai/models/meta/muse-ember-1.0):
         // 1,048,576 / 524,288, vision, tools, prompt caching, minimal..max (default max).
         Record(id: "meta/muse-ember-1.0", displayName: "Muse Ember",
@@ -1402,6 +1438,21 @@ extension ModelCatalog {
                maxOutputTokens: 1_000_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, supportedEfforts: [.low, .medium, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
+        // Vercel /v1/models lists text, image and PDF on both routes.
+        Record(id: "openai/gpt-6.3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "openai/gpt-6.3-astra-fast", displayName: "GPT-6.3 Astra (Fast)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // AI Gateway /v1/models (2026-11-18). Limits and effort bands are gateway-specific.
         Record(id: "openai/gpt-6.2-astra", displayName: "GPT-6.2 Astra",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF],
@@ -1435,6 +1486,14 @@ extension ModelCatalog {
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
                contextWindow: 1_000_000,
                maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort,
+                                                     supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        // Live /v1/models (2026-12-08): 1M context / 262,144 max output, effort none/low/high/xhigh.
+        Record(id: "alibaba/qwen4-35b-a3b", displayName: "Qwen4 35B A3B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
                reasoningConfig: ModelReasoningConfig(type: .effort,
                                                      supportedEfforts: [.none, .low, .high, .xhigh]),
                isFullySupported: true, isSeeded: false),
@@ -1528,6 +1587,14 @@ extension ModelCatalog {
                contextWindow: 1_048_576,
                maxOutputTokens: 1_048_576,
                reasoningConfig: ModelReasoningConfig(type: .effort, supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Live /v1/models (2026-12-08): 1,048,576 / 1,048,576, reasoning + tool-use +
+        // implicit-caching + vision + structured-output + web-search (`.nativePDF` withheld on Chat Completions gateway).
+        Record(id: "meta/muse-ember-1.1", displayName: "Muse Ember 1.1",
+               capabilities: [.streaming, .toolCalling, .reasoning, .vision, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max, supportedEfforts: [.minimal, .low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
 
         // Official ai-gateway.vercel.sh/v1/models, released Oct 30–Nov 4, 2026.
@@ -2341,6 +2408,16 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
                                                      supportedEfforts: [.none, .low, .medium, .high]),
                isFullySupported: true, isSeeded: false),
+        // Gemini Nano Banana 3 (live /v1/models 2026-12-08): type "language" on the
+        // gateway, chat-servable with inline image output. 131,072 / 65,536, tags
+        // image-generation + reasoning + vision + web-search. Effort minimal/medium/high.
+        Record(id: "google/gemini-nano-banana-3", displayName: "Gemini Nano Banana 3",
+               capabilities: [.streaming, .vision, .reasoning, .promptCaching, .imageGeneration],
+               contextWindow: 131_072,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium,
+                                                     supportedEfforts: [.minimal, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
         // Gemini Nano Banana 2.1 (released 2026-10-06): type "language" on the
         // gateway, so it is chat-servable with inline image output — same shape
         // as the gemini-3.1-flash-image-preview row. 131,072 / 32,768, tags
@@ -2647,6 +2724,14 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: false),
+        Record(id: "reflection/beam-contributor", displayName: "Beam 1.0 Contributor",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // Elorian Glimpse (created 2026-10-16): 220,000 / 4,096 on Vercel,
         // text+image input (`.videoInput` withheld on this gateway), tags
         // implicit-caching + reasoning + vision (`tool_call: false` on Vercel).
@@ -2669,6 +2754,16 @@ extension ModelCatalog {
                reasoningConfig: ModelReasoningConfig(
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Stealth Tinsel Alpha (live /v1/models 2026-12-08): 1,048,576 / 1,048,576,
+        // text+image+pdf (`.nativePDF` withheld on Chat Completions gateway), effort `max` only.
+        Record(id: "stealth/tinsel-alpha", displayName: "Tinsel Alpha",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.max]),
                isFullySupported: true, isSeeded: false),
         // NVIDIA Nemotron 3.5 Super VL (created 2026-10-15): 1,048,576 / 1,048,576
         // on the live gateway, text+image input (`.videoInput` withheld on this

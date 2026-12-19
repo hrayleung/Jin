@@ -116,9 +116,9 @@ final class MarkdownOverflowAndInlineCodeTests: XCTestCase {
         let headIndent: CGFloat = 24
         let containerWidth: CGFloat = 260
         let (layout, storage, container, codeRange) = makeInlineCodeLayout(
-            prefix: "1. 改成 ",
+            prefix: "1. \u{6539}\u{6210} ",
             code: "interleave functions to fully utilize",
-            suffix: " 最准确。",
+            suffix: " \u{6700}\u{51C6}\u{786E}。",
             containerWidth: containerWidth,
             headIndent: headIndent
         )

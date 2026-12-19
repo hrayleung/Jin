@@ -63,7 +63,7 @@ extension OMPPassAdapter {
         }
 
         switch tier {
-        case .priority:
+        case .priority, .fast:
             return [OMPPassRequestSupport.speedHeaderField: "fast"]
         case .ultrafast:
             return [OMPPassRequestSupport.speedHeaderField: "ultrafast"]

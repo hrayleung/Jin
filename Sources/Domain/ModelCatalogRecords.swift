@@ -57,6 +57,7 @@ extension ModelCatalog {
         .gemini: geminiRecords,
         .vertexai: vertexAIRecords,
         .openrouter: openRouterRecords,
+        .subq: subqRecords,
         .zyphra: zyphraRecords,
         .meta: metaRecords,
     ]
