@@ -236,7 +236,7 @@ extension OpenRouterAdapter {
             // poolside/laguna-xs-2.1, nex-agi/nex-n2-mini) carry a nil effort by
             // normalization; that must not be misread as "none". They use
             // OpenRouter's documented boolean form instead.
-            if usesToggleOnlyReasoning(modelID: modelID) {
+            if modelUsesToggleOnlyReasoning(providerConfig: providerConfig, modelID: modelID) {
                 let enabled = reasoning.enabled || !ModelSettingsResolver.defaultReasoningCanDisable(
                     for: .openrouter, modelID: modelID
                 )
@@ -295,15 +295,6 @@ extension OpenRouterAdapter {
                 requestShape: requestShape
             )
         }
-    }
-
-    private func usesToggleOnlyReasoning(modelID: String) -> Bool {
-        if let model = findConfiguredModel(in: providerConfig, for: modelID) {
-            let resolved = ModelSettingsResolver.resolve(model: model, providerType: providerConfig.type)
-            return resolved.reasoningConfig?.type == .toggle
-        }
-
-        return ModelCatalog.entry(for: modelID, provider: .openrouter)?.reasoningConfig?.type == .toggle
     }
 
     private func modelSupportsWebSearch(for modelID: String) -> Bool {

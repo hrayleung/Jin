@@ -475,6 +475,7 @@ enum ModelCapabilityRegistry {
         "gpt-5.6-terra",
         "gpt-5.6-luna",
         "gpt-5.6-cyber",
+        "gpt-6-cyber",
         "gpt-daybreak-red-latest",
         "gpt-daybreak-blue-latest",
         "gpt-5.5",
@@ -502,6 +503,7 @@ enum ModelCapabilityRegistry {
     /// Mirrors the tool page's `supportedModels` front matter (re-read 2026-09-29), which also
     /// names Opus 5.5 and Sonnet 5.5. Haiku 5.5 (2026-10-07) is added from its migration
     /// guide, which accepts `code_execution_20250825` and later — exact ID only.
+    /// Opus 5.6 and Sonnet 5.6 are on the tool page (re-read 2026-12-22).
     private static let anthropicCodeExecutionSupportedModelIDs: Set<String> = [
         "claude-fable-5-2",
         "claude-mythos-5-2",
@@ -509,11 +511,13 @@ enum ModelCapabilityRegistry {
         "claude-mythos-5-1",
         "claude-fable-5",
         "claude-mythos-5",
+        "claude-opus-5-6",
         "claude-opus-5-5",
         "claude-opus-5",
         "claude-opus-4-8",
         "claude-opus-4-7",
         "claude-opus-4-6",
+        "claude-sonnet-5-6",
         "claude-sonnet-5-5",
         "claude-sonnet-5",
         "claude-sonnet-4-6",
@@ -1161,11 +1165,9 @@ enum ModelCapabilityRegistry {
         "mistral-small-4-0-26-03",
         "magistral-medium-1-2-25-09",
     ]
-    /// Mistral's reasoning guide documents `reasoning_effort` values `none` (minimal
-    /// thinking, thinking chunk omitted) and `high` (full thinking chunk) for Mistral
-    /// models; `mistral-large-4(-0)` is listed as supporting adjustable reasoning
-    /// (docs.mistral.ai capabilities/reasoning, 2026-10).
-    private static let mistralNoneHighReasoningEffortModelIDs: Set<String> = [
+    /// Mistral Large 4 always reasons and rejects `none`, `minimal`, `xhigh` and `max`
+    /// (docs.mistral.ai capabilities/reasoning, 2026-12-22).
+    private static let mistralLowMediumHighReasoningEffortModelIDs: Set<String> = [
         "mistral-large-4",
         "mistral-large-4-0",
     ]
@@ -1263,7 +1265,19 @@ enum ModelCapabilityRegistry {
                      "deepseek/deepseek-v4.1-flash-1017-ultrafast",
                      "humansand/ampersand-v0.1", "meta/muse-ember", "meta/muse-ember-1.1",
                      "alibaba/qwen4-35b-a3b", "stealth/tinsel-alpha",
-                     "subquadratic/subq-savant-1.4"].contains(lower)
+                     "subquadratic/subq-savant-1.4",
+                     "deepseek/deepseek-v4.1-flash-1214-ultrafast",
+                     "deepseek/deepseek-v4.1-flash-fast",
+                     "subquadratic/subq-savant-1.5",
+                     "meta/muse-glimmer-1.5",
+                     "particle/particle-1",
+                     "openai/gpt-6.1-sol-fast",
+                     "zai/glm-5.3-fast",
+                     "alibaba/qwen3.8-max-0902",
+                     "quiverai/arrow-2",
+                     "quiverai/arrow-2-telos",
+                     "inclusionai/ling-3.0-flash-vl",
+                     "inclusionai/ling-3.0-flash-sante"].contains(lower)
         case .baseten:
             return lower != "moonshotai/kimi-k3.1-pro"
         default:
@@ -1903,8 +1917,8 @@ enum ModelCapabilityRegistry {
             return [.none, .low, .medium, .high]
         case .mistral where mistralLowHighMaxReasoningEffortModelIDs.contains(lowerModelID):
             return [.low, .high, .max]
-        case .mistral where mistralNoneHighReasoningEffortModelIDs.contains(lowerModelID):
-            return [.none, .high]
+        case .mistral where mistralLowMediumHighReasoningEffortModelIDs.contains(lowerModelID):
+            return [.low, .medium, .high]
         case .mistral where mistralHighOnlyReasoningEffortModelIDs.contains(lowerModelID):
             return [.high]
         case .fireworks where fireworksDeepSeekV4ProModelIDs.contains(lowerModelID):
@@ -2243,10 +2257,10 @@ enum ModelCapabilityRegistry {
         }
 
         if providerType == .mistral,
-           mistralNoneHighReasoningEffortModelIDs.contains(lowerModelID) {
+           mistralLowMediumHighReasoningEffortModelIDs.contains(lowerModelID) {
             return ModelReasoningConfig(
                 type: .effort, defaultEffort: .high,
-                supportedEfforts: [.none, .high])
+                supportedEfforts: [.low, .medium, .high])
         }
 
         if providerType == .mistral,
@@ -2279,9 +2293,7 @@ enum ModelCapabilityRegistry {
     ) -> ModelReasoningConfig {
         if shape == .anthropic {
             if AnthropicModelLimits.supportsAdaptiveThinking(for: lowerModelID) {
-                // Opus 5.5 documents `medium` as its API default, unlike the rest
-                // of the adaptive-thinking lineup which defaults to `high`.
-                let defaultEffort: ReasoningEffort = AnthropicModelLimits.isOpus55(lowerModelID) ? .medium : .high
+                let defaultEffort: ReasoningEffort = AnthropicModelLimits.defaultsToMediumEffort(for: lowerModelID) ? .medium : .high
                 return ModelReasoningConfig(type: .effort, defaultEffort: defaultEffort)
             }
             return ModelReasoningConfig(type: .budget, defaultBudget: 2048)
@@ -2548,8 +2560,8 @@ enum ModelCapabilityRegistry {
     /// Documented list includes Fable 5.1 / Mythos 5.1, Fable 5, Mythos 5, Opus 5,
     /// Opus 4.8/4.7/4.6, Sonnet 5/4.6. Dynamic filtering is "Claude 4.6 and later"
     /// plus Mythos; Fable 5.1 is the Fable 5 successor (2026-09-01), Opus 5.5
-    /// (2026-09-22), Sonnet 5.5 (2026-09-28), and Haiku 5.5 (2026-10-07) are later
-    /// than 4.6. The tool page says dynamic filtering is available with Claude 4.6
+    /// (2026-09-22), Sonnet 5.5 (2026-09-28), Haiku 5.5 (2026-10-07), and Opus/Sonnet
+    /// 5.6 (2026-12-21) are later than 4.6. The tool page says dynamic filtering is available with Claude 4.6
     /// and later; the check stays an exact ID, not a prefix.
     static func supportsWebSearchDynamicFiltering(for providerType: ProviderType?, modelID: String) -> Bool {
         guard providerType == .anthropic || providerType == .claudeManagedAgents else { return false }
@@ -2560,11 +2572,13 @@ enum ModelCapabilityRegistry {
             || lower == "claude-mythos-5-1"
             || lower == "claude-fable-5"
             || lower == "claude-mythos-5"
+            || lower == "claude-opus-5-6"
             || lower == "claude-opus-5-5"
             || lower == "claude-opus-5"
             || lower == "claude-opus-4-8"
             || lower == "claude-opus-4-7"
             || lower == "claude-opus-4-6"
+            || lower == "claude-sonnet-5-6"
             || lower == "claude-sonnet-5-5"
             || lower == "claude-sonnet-5"
             || lower == "claude-sonnet-4-6"

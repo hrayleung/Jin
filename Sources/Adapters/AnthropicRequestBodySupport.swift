@@ -69,21 +69,26 @@ enum AnthropicRequestBodySupport {
         }
 
         if providerType == .kimiForCoding {
-            // Kimi Code is thinking-always-on ("Thinking: ON" in the Kimi Code
-            // docs); requests without thinking are silently routed to an older
-            // model, so force the thinking field regardless of the persisted toggle
-            // state. K3 / k3-256k list `reasoning_effort` low/high/max (default
-            // `high`) in the docs, but the wire shape for effort on this
-            // Anthropic-shaped endpoint is unverified — send nothing and let the
-            // endpoint apply its default rather than an unconfirmed field.
-            let lowerModelID = modelID.lowercased()
-            if lowerModelID == "kimi-for-coding" || lowerModelID == "kimi-for-coding-highspeed" {
-                body["thinking"] = [
-                    "type": "enabled",
-                    "budget_tokens": controls.reasoning?.budgetTokens ?? 2048
-                ]
+            // Kimi Code needs `thinking` on every request, whatever the saved toggle says: without
+            // it K3.2 Flash and K3.1 Pro return 400, and the others are quietly served by K2.8
+            // Preview without thinking. Kimi's own CLI sends this shape
+            // (@moonshot-ai/kimi-code 2.10.2). No sampling: Moonshot fixes temperature and top_p,
+            // and any other value is an error.
+            var thinking: [String: Any] = ["type": "enabled"]
+            if modelID.lowercased() == "kimi-for-coding-highspeed" {
+                thinking["budget_tokens"] = controls.reasoning?.budgetTokens ?? 2048
             }
-            applySamplingControls(to: &body, controls: controls, modelID: modelID)
+            body["thinking"] = thinking
+
+            if thinkingEnabled, let effort = controls.reasoning?.effort, effort != .none,
+               ModelCatalog.entry(for: modelID, provider: providerType)?.reasoningConfig?.type == .effort {
+                let supported = ModelCapabilityRegistry.normalizedReasoningEffort(
+                    effort,
+                    for: providerType,
+                    modelID: modelID
+                )
+                mergeOutputConfig(into: &body, additional: ["effort": supported.rawValue])
+            }
             return
         }
 
@@ -305,7 +310,7 @@ enum AnthropicRequestBodySupport {
         body["thinking"] = thinking
     }
 
-    /// Fable/Mythos 5.2 bind thinking blocks to the original request prefix. Jin can
+    /// Fable/Mythos 5.2 and Opus/Sonnet 5.6 bind thinking blocks to the original request prefix. Jin can
     /// edit history and change tools between turns, so let the API drop stale blocks
     /// instead of rejecting the request. Apply after overrides and budget cleanup.
     static func applyThinkingBindingControls(to body: inout [String: Any], modelID: String) {

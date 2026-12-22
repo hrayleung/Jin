@@ -85,7 +85,11 @@ extension FireworksAdapter {
 
         if lower.hasPrefix(prefix) {
             let suffix = String(lower.dropFirst(prefix.count))
-            if suffix == "deepseek-v4-pro"
+            // Shortening an ID that is cataloged only in full would lose its record.
+            let isCatalogedOnlyInFull = ModelCatalog.entry(for: lower, provider: .fireworks) != nil
+                && ModelCatalog.entry(for: "fireworks/\(suffix)", provider: .fireworks) == nil
+            if isCatalogedOnlyInFull
+                || suffix == "deepseek-v4-pro"
                 || suffix == "deepseek-v4-pro-0813"
                 || suffix == "deepseek-v4-flash-0731"
                 || suffix == "deepseek-v4p1-flash"

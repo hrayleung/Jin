@@ -16,7 +16,7 @@ enum DatabricksGateway {
 
     static func usesModelServiceResponses(_ modelID: String) -> Bool {
         switch modelID.lowercased() {
-        case "system.ai.gpt-6-2-astra", "system.ai.gpt-6-2-sol":
+        case "system.ai.gpt-6-3-astra", "system.ai.gpt-6-2-astra", "system.ai.gpt-6-2-sol":
             return true
         default:
             return false

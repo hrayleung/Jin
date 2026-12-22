@@ -18,7 +18,7 @@ enum AnthropicStopReasonSupport {
     /// or to append a notice first.
     static func defersMessageEnd(for stopReason: String?) -> Bool {
         switch stopReason {
-        case "pause_turn", "max_tokens", "model_context_window_exceeded":
+        case "pause_turn", "max_tokens", "model_context_window_exceeded", "schema_enforcement_failed":
             return true
         default:
             return false
@@ -77,6 +77,9 @@ enum AnthropicStopReasonSupport {
             message = "Response stopped early because the model hit the max output token limit. Increase Max Output Tokens or lower reasoning effort if you want a full answer."
         case "model_context_window_exceeded":
             message = "Response stopped early because the conversation filled the model's context window. Start a new chat or remove earlier messages to get a full answer."
+        // Models later than Claude 5.5, when the request sets an output schema (`output_format`).
+        case "schema_enforcement_failed":
+            message = "Claude couldn't produce output that matches the requested schema, so this response is incomplete. Try again, or simplify the schema."
         case "pause_turn":
             message = "Response stopped early because Claude was still running server tools after \(pauseTurnContinuations) automatic continuations. Reply “continue” to let it finish."
         default:

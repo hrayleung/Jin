@@ -59,6 +59,19 @@ func modelSupportsReasoning(
     )
 }
 
+/// Whether on/off is the model's only reasoning control. The UI leaves `effort` nil for
+/// these models, so a nil effort must not be read as "none".
+func modelUsesToggleOnlyReasoning(
+    providerConfig: ProviderConfig,
+    modelID: String
+) -> Bool {
+    if let resolved = resolvedConfiguredModelSettings(providerConfig: providerConfig, modelID: modelID) {
+        return resolved.reasoningConfig?.type == .toggle
+    }
+
+    return catalogReasoningConfig(providerConfig: providerConfig, modelID: modelID)?.type == .toggle
+}
+
 private func resolvedConfiguredModelSettings(
     providerConfig: ProviderConfig,
     modelID: String
@@ -419,6 +432,8 @@ private let openAIResponsesSamplingDeniedExactModelIDs: Set<String> = [
     "gpt-6-luna",
     "gpt-6-luna-healthcare",
     "gpt-6-luna-pro",
+    "gpt-6.2-cyber",
+    "gpt-6-cyber",
     "gpt-daybreak-red-latest",
     "gpt-daybreak-blue-latest",
     "subq-savant-1.4-free",
@@ -442,6 +457,11 @@ func supportsOpenAIResponsesSamplingParameters(
         modelID: modelID,
         reasoningEnabled: reasoningEnabled
     ) {
+        return false
+    }
+
+    // Router also forwards sampling to Gemini, whose current models return an error for it.
+    if providerType == .router, !GeminiModelConstants.supportsCustomSamplingParameters(modelID) {
         return false
     }
 
@@ -487,6 +507,23 @@ func openRouterOmitsSamplingParameters(modelID: String) -> Bool {
 }
 
 private let openRouterSamplingDeniedModelIDs: Set<String> = [
+    // Live /models, 2026-12-22: no `temperature` or `top_p`.
+    "anthropic/claude-opus-5.6",
+    "anthropic/claude-sonnet-5.6",
+    "~anthropic/claude-opus-latest",
+    "~anthropic/claude-haiku-latest",
+    "~anthropic/claude-fable-latest",
+    "anthropic/claude-mythos-5.2",
+    "anthropic/claude-mythos-5.1",
+    "anthropic/claude-mythos-5",
+    "openai/gpt-6.2-cyber",
+    "openai/gpt-5.6-cyber",
+    "moonshotai/kimi-k3.1-pro:tee",
+    "~moonshotai/kimi-pro-latest:tee",
+    "thinkingmachines/inkling-2-small:tee",
+    "deepseek/deepseek-v4.1-flash-1017:tee",
+    // Lists `top_p` only: SubQ fixes temperature at 1.
+    "subquadratic/subq-savant-1.5",
     "mistralai/mistral-5-flash",
     "mistralai/mistral-5-nano",
     "openai/gpt-6.3-astra",
@@ -563,6 +600,39 @@ private let openRouterSamplingDeniedModelIDs: Set<String> = [
     // MoonshotAI Kimi K3.1 Pro (live /models 2026-10-23): `supported_parameters`
     // omits `temperature` and `top_p`.
     "moonshotai/kimi-k3.1-pro",
+]
+
+// MARK: - Gateway Sampling Support
+
+/// Vercel and Cloudflare chat models that accept no sampling parameters. Vercel omits
+/// `temperature` from their `/v1/models` entry. On Cloudflare, Claude 5.6 returns 400 for a
+/// custom value and models.dev marks Kimi K3.1 Pro's temperature as fixed.
+func gatewayRejectsSampling(providerType: ProviderType, modelID: String) -> Bool {
+    switch providerType {
+    case .vercelAIGateway:
+        return vercelSamplingDeniedModelIDs.contains(modelID.lowercased())
+    case .cloudflareAIGateway:
+        return cloudflareSamplingDeniedModelIDs.contains(modelID.lowercased())
+    default:
+        return false
+    }
+}
+
+private let vercelSamplingDeniedModelIDs: Set<String> = [
+    "anthropic/claude-fable-5.2",
+    "anthropic/claude-fable-5.2-fast",
+    "anthropic/claude-opus-5.6",
+    "anthropic/claude-sonnet-5.6",
+    "openai/gpt-6-astra-fast",
+    // Gemini 4 Neon ignores custom sampling; GeminiModelConstants only knows the base ID.
+    "google/gemini-4-neon-fast",
+]
+
+private let cloudflareSamplingDeniedModelIDs: Set<String> = [
+    "anthropic/claude-opus-5.6",
+    "anthropic/claude-sonnet-5.6",
+    "moonshotai/kimi-k3.1-pro",
+    "moonshotai/kimi-k3.1-pro-highspeed",
 ]
 
 // MARK: - OpenAI Service Tier Support

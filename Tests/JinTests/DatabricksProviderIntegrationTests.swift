@@ -39,7 +39,7 @@ final class DatabricksProviderIntegrationTests: XCTestCase {
 
     // MARK: - Seeds
 
-    func testUnityGatewayGPT62ModelServicesUseResponses() async throws {
+    func testUnityGatewayGPTModelServicesUseResponses() async throws {
         let session = URLSessionConfiguration.ephemeral
         session.protocolClasses = [DatabricksModelServiceURLProtocol.self]
         let config = ProviderConfig(
@@ -49,7 +49,7 @@ final class DatabricksProviderIntegrationTests: XCTestCase {
         let adapter = DatabricksAdapter(
             providerConfig: config, apiKey: "test-token", networkManager: NetworkManager(configuration: session)
         )
-        for modelID in ["system.ai.gpt-6-2-astra", "system.ai.gpt-6-2-sol"] {
+        for modelID in ["system.ai.gpt-6-3-astra", "system.ai.gpt-6-2-astra", "system.ai.gpt-6-2-sol"] {
             let stream = try await adapter.sendMessage(
                 messages: [Message(role: .user, content: [.text("Hello")])],
                 modelID: modelID,

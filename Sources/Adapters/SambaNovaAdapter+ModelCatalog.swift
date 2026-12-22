@@ -19,6 +19,9 @@ extension SambaNovaAdapter {
     }
 
     func modelSupportsVision(_ modelID: String) -> Bool {
+        if let entry = ModelCatalog.entry(for: modelID, provider: .sambanova) {
+            return entry.capabilities.contains(.vision)
+        }
         let lower = modelID.lowercased()
         return lower.contains("minimax-m2.5")
             || lower.contains("maverick")

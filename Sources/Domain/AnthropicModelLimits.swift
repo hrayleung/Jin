@@ -25,23 +25,29 @@ enum AnthropicModelLimits {
     /// Claude Opus 5.5 is excluded too: its `isOpus5` family prefix matches
     /// (`claude-opus-5-5`), but the Opus 5.5 docs state thinking is adaptive-ONLY —
     /// `{type: "disabled"}` and `budget_tokens` both return 400, so nothing may be
-    /// emitted for it at all.
+    /// emitted for it at all. Opus 5.6 is excluded for the same reason.
     /// Opus 5 and Haiku 5.5 additionally cap the effort they accept alongside a
     /// disabled thinking block — see `disabledThinkingRequiresEffortAtMostHigh`.
     static func requiresExplicitThinkingDisabled(for modelID: String) -> Bool {
         let lower = modelID.lowercased()
-        return (isOpus5(lower) && !isOpus55(lower)) || isHaiku55(lower)
+        return (isOpus5(lower) && !isOpus55(lower) && !isOpus56(lower)) || isHaiku55(lower)
     }
 
     /// Opus 5 and Haiku 5.5 accept `thinking: {type: "disabled"}` only at effort
     /// `high` or below; pairing it with `xhigh`/`max` returns a 400. The API
     /// validates this per request, so every call site that can emit both fields
-    /// has to clamp, not just the first. Opus 5.5 is excluded: it never accepts
-    /// a disabled thinking block, so there is no effort pairing to clamp.
+    /// has to clamp, not just the first. Opus 5.5 and 5.6 are excluded: they never
+    /// accept a disabled thinking block, so there is no effort pairing to clamp.
     /// Haiku 5.5's effort page (2026-10-07) is the same pairing rule.
     static func disabledThinkingRequiresEffortAtMostHigh(for modelID: String) -> Bool {
+        requiresExplicitThinkingDisabled(for: modelID)
+    }
+
+    /// Opus 5.5 and the 5.6 generation document `medium` as the API's default effort.
+    /// The other adaptive-thinking models default to `high`.
+    static func defaultsToMediumEffort(for modelID: String) -> Bool {
         let lower = modelID.lowercased()
-        return (isOpus5(lower) && !isOpus55(lower)) || isHaiku55(lower)
+        return isOpus55(lower) || isOpus56(lower) || isSonnet56(lower)
     }
 
     static func supportsDeepSeekV4OutputConfigEffort(for modelID: String) -> Bool {
@@ -56,7 +62,8 @@ enum AnthropicModelLimits {
 
     /// Exact Messages API fast-mode IDs. Fable/Mythos 5.2 are GA (Nov 9, 2026).
     /// Older Opus routes retain their existing beta-header behavior; retired 4.7
-    /// and unverified date-suffixed variants remain excluded.
+    /// and unverified date-suffixed variants remain excluded. Opus 5.6 has fast mode
+    /// only on Google Cloud, not on the Claude API, so it is excluded too.
     static func supportsFastMode(for modelID: String) -> Bool {
         let lower = bareAnthropicModelID(modelID.lowercased())
         return lower == "claude-opus-5" || lower == "claude-opus-5-5" || lower == "claude-opus-4-8"
@@ -66,7 +73,7 @@ enum AnthropicModelLimits {
     /// These exact models enforce thinking-prefix binding on every account.
     static func requiresThinkingBindingControls(for modelID: String) -> Bool {
         let bare = bareAnthropicModelID(modelID.lowercased())
-        return ["claude-fable-5-2", "claude-mythos-5-2"].contains(bare)
+        return ["claude-fable-5-2", "claude-mythos-5-2", "claude-opus-5-6", "claude-sonnet-5-6"].contains(bare)
     }
 
     static func supportsMaxEffort(for modelID: String) -> Bool {
@@ -117,13 +124,14 @@ enum AnthropicModelLimits {
             return 65_536
         }
 
-        // Kimi for Coding: `kimi-for-coding` is now K2.8 Preview whose max output
-        // is unpublished — the 262,144 cap is carried over from K2.7 Code as a
-        // conservative bound. K2.7 Code HighSpeed and K3.1 Pro / HighSpeed
-        // document 262,144 (`models.dev` `kimi-code-plan-global`). K3's max output
-        // is undocumented, so it intentionally falls through to the resolver fallback.
+        // Kimi for Coding publishes no per-model output limit. Its own CLI asks for the whole
+        // context window, so 262,144 (the smallest window) is safe for every model. Thinking
+        // counts toward it, so the 4,096 fallback would cut answers short.
         if lower == "k3.1-pro"
             || lower == "k3.1-pro-highspeed"
+            || lower == "k3.2-flash"
+            || lower == "k3"
+            || lower == "k3-256k"
             || lower == "kimi-for-coding"
             || lower == "kimi-for-coding-highspeed" {
             return 262_144
@@ -166,11 +174,12 @@ enum AnthropicModelLimits {
     /// no sampling params, 1M context / 128k output, full `low`…`max` effort ladder), with
     /// two behavioural flips: thinking is ON when `thinking` is omitted, and an explicit
     /// `{type: "disabled"}` is only accepted at effort `high` or below.
-    /// NOTE: the `claude-opus-5-` prefix also matches Claude Opus 5.5 (`claude-opus-5-5`).
-    /// That is intentional for the shared surface (adaptive thinking, effort ladder, no
-    /// sampling, 128k output, thinking.display), but Opus 5.5 differs where it matters:
-    /// thinking can NEVER be disabled and default effort is `medium`. Any helper that
-    /// encodes Opus-5-only behaviour must exclude it via `isOpus55`.
+    /// NOTE: the `claude-opus-5-` prefix also matches Claude Opus 5.5 (`claude-opus-5-5`)
+    /// and Opus 5.6 (`claude-opus-5-6`). That is intentional for the shared surface
+    /// (adaptive thinking, effort ladder, no sampling, 128k output, thinking.display), but
+    /// both differ where it matters: thinking can NEVER be disabled and default effort is
+    /// `medium`. Any helper that encodes Opus-5-only behaviour must exclude them via
+    /// `isOpus55` and `isOpus56`.
     static func isOpus5(_ lowercasedModelID: String) -> Bool {
         isModelFamily(lowercasedModelID, prefix: "claude-opus-5")
     }
@@ -181,6 +190,12 @@ enum AnthropicModelLimits {
     /// different provider surface resolved through the OpenRouter effort sets.
     static func isOpus55(_ lowercasedModelID: String) -> Bool {
         isModelFamily(lowercasedModelID, prefix: "claude-opus-5-5")
+    }
+
+    /// Claude Opus 5.6 (`claude-opus-5-6`, released 2026-12-21). Shares Opus 5.5's
+    /// surface and adds the thinking-prefix check on every account.
+    private static func isOpus56(_ lowercasedModelID: String) -> Bool {
+        isModelFamily(lowercasedModelID, prefix: "claude-opus-5-6")
     }
 
     private static func isOpus48(_ lowercasedModelID: String) -> Bool {
@@ -195,15 +210,19 @@ enum AnthropicModelLimits {
         isModelFamily(lowercasedModelID, prefix: "claude-opus-4-6")
     }
 
-    /// Claude Sonnet 5 and Sonnet 5.5. The `claude-sonnet-5-` prefix also matches
-    /// `claude-sonnet-5-5` (released 2026-09-28), which shares the surface this
-    /// family flag encodes: adaptive thinking (never `disabled`, never `budget_tokens`),
-    /// the full low…max ladder, no sampling params, `display: "omitted"` by default,
-    /// 128k output. Its differences — default effort `high` on both, the new
-    /// `between_tools` thinking value, forced `tool_choice` 400s — need no gating
-    /// because Jin never emits those fields.
+    /// Claude Sonnet 5, 5.5 and 5.6. The `claude-sonnet-5-` prefix also matches
+    /// `claude-sonnet-5-5` (released 2026-09-28) and `claude-sonnet-5-6` (2026-12-21),
+    /// which share the surface this family flag encodes: adaptive thinking (never
+    /// `disabled`, never `budget_tokens`), the full low…max ladder, no sampling params,
+    /// `display: "omitted"` by default, 128k output. Forced `tool_choice` 400s need no
+    /// gating because Jin never emits that field. Sonnet 5.6's own differences are in
+    /// `defaultsToMediumEffort` and `requiresThinkingBindingControls`.
     static func isSonnet5(_ lowercasedModelID: String) -> Bool {
         isModelFamily(lowercasedModelID, prefix: "claude-sonnet-5")
+    }
+
+    private static func isSonnet56(_ lowercasedModelID: String) -> Bool {
+        isModelFamily(lowercasedModelID, prefix: "claude-sonnet-5-6")
     }
 
     /// Claude Haiku 5.5 (`claude-haiku-5-5`, released 2026-10-07). The hyphenated

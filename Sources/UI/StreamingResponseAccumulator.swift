@@ -75,10 +75,14 @@ struct StreamingResponseAccumulator {
     mutating func appendThinkingDelta(_ delta: ThinkingDelta) {
         switch delta {
         case .thinking(let textDelta, let signature):
+            // Anthropic opens every thinking block with an empty signature. After a signed
+            // block, that marks a second block in a row. Merging them would lose the first
+            // signature, and the API then rejects or drops the block that followed it.
             if textDelta.isEmpty,
                let signature,
                let last = assistantPartRefs.last,
-               case .thinking(let idx) = last {
+               case .thinking(let idx) = last,
+               !signature.isEmpty || (assistantThinkingSegments[idx].signature ?? "").isEmpty {
                 if assistantThinkingSegments[idx].signature != signature {
                     assistantThinkingSegments[idx].signature = signature
                 }

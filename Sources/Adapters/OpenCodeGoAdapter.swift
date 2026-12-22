@@ -112,10 +112,12 @@ actor OpenCodeGoAdapter: LLMProviderAdapter {
     /// set, because it never reaches `buildOpenAIRequest`.
     static let temperatureUnsupportedChatCompletionsModelIDs: Set<String> = [
         "kimi-k3.1-pro",
+        "kimi-k3.1-pro-fast",
         "kimi-k3",
         "kimi-k2.7-code",
         "kimi-k2.6",
         "kimi-k2.5",
+        "longcat-2.5",
         "longcat-2.5-free",
     ]
 

@@ -182,6 +182,30 @@ final class AnthropicPauseTurnContinuationTests: XCTestCase {
         XCTAssertLessThan(noticeIndex, endIndex)
     }
 
+    /// Models after Claude 5.5 stop this way when they can't satisfy an output schema.
+    func testSchemaEnforcementFailureAppendsNoticeInsteadOfEndingSilently() async throws {
+        MockURLProtocol.requestHandler = { request in
+            let lines = [
+                #"{"type":"message_start","message":{"id":"msg_1","type":"message","role":"assistant","model":"claude-opus-5-6","content":[],"usage":{"input_tokens":10,"output_tokens":1}}}"#,
+                #"{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}"#,
+                #"{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{\"name\":"}}"#,
+                #"{"type":"content_block_stop","index":0}"#,
+                #"{"type":"message_delta","delta":{"stop_reason":"schema_enforcement_failed","stop_sequence":null},"usage":{"output_tokens":9}}"#,
+                #"{"type":"message_stop"}"#
+            ]
+            return (okResponse(for: request), sse(lines))
+        }
+
+        let events = try await collectEvents(from: makeAdapter())
+
+        let replies = texts(in: events)
+        XCTAssertEqual(replies.first, "{\"name\":")
+        XCTAssertTrue(try XCTUnwrap(replies.last).contains("couldn't produce output that matches the requested schema"))
+        guard case .messageEnd = events.last else {
+            return XCTFail("Expected the reply to end after the notice, got \(String(describing: events.last))")
+        }
+    }
+
     func testMidStreamErrorEventSurfacesInsteadOfEndingSilently() async throws {
         MockURLProtocol.requestHandler = { request in
             let lines = [

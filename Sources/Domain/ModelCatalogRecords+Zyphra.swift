@@ -36,6 +36,15 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .max,
                    supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: true),
+        // Full-precision GLM-5.3-Flash (api.zyphracloud.com/api/v1/models, 2026-12-22).
+        Record(id: "zai-org/GLM-5.3-Flash", displayName: "GLM-5.3-Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
         Record(id: "zai-org/GLM-5.3", displayName: "GLM-5.3",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 139_264,
@@ -44,8 +53,7 @@ extension ModelCatalog {
                isFullySupported: true, isSeeded: true),
         // `zyphra/ZONOS3-Mini` (feed releaseDate 2026-11-09) is a TTS/voice-
         // cloning model — Zyphra's adapter has no audio-generation surface
-        // (blocked-adapter). `zai-org/GLM-5.3-Flash` (2026-08-26) predates this
-        // window and stays a follow-up, not a census addition.
+        // (blocked-adapter).
         Record(id: "zai-org/GLM-5.1-FP8", displayName: "GLM-5.1",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 200_000,

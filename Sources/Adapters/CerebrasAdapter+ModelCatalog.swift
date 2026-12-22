@@ -18,6 +18,14 @@ extension CerebrasAdapter {
         )
     }
 
+    func modelSupportsVision(_ modelID: String) -> Bool {
+        if let model = findConfiguredModel(in: providerConfig, for: modelID) {
+            return ModelSettingsResolver.resolve(model: model, providerType: .cerebras)
+                .capabilities.contains(.vision)
+        }
+        return ModelCatalog.entry(for: modelID, provider: .cerebras)?.capabilities.contains(.vision) == true
+    }
+
     private func makeModelInfo(id: String) -> ModelInfo {
         if ModelCatalog.entry(for: id, provider: .cerebras) != nil {
             return ModelCatalog.modelInfo(for: id, provider: .cerebras)

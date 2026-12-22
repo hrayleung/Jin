@@ -646,6 +646,7 @@ final class ChatCompletionsAdaptersTests: XCTestCase {
                         ["name": "accounts/fireworks/models/qwen3-235b-a22b"],
                         ["name": "accounts/fireworks/models/glm-preview"],
                         ["name": "accounts/fireworks/models/glm-5p3-flash"],
+                        ["name": "accounts/fireworks/models/qwen4-max"],
                         ["name": "accounts/fireworks/models/other"]
                     ]
                 ]
@@ -735,6 +736,11 @@ final class ChatCompletionsAdaptersTests: XCTestCase {
         XCTAssertTrue(glm53Flash.capabilities.contains(.promptCaching))
         XCTAssertEqual(glm53Flash.reasoningConfig?.defaultEffort, .max)
         XCTAssertNil(byID["fireworks/glm-5p3-flash"])
+
+        // Cataloged only under its full ID, so shortening it would lose the metadata.
+        let qwen4Max = try XCTUnwrap(byID["accounts/fireworks/models/qwen4-max"])
+        XCTAssertEqual(qwen4Max.name, "Qwen4 Max")
+        XCTAssertEqual(qwen4Max.contextWindow, 262_144)
 
         let other = try XCTUnwrap(byID["fireworks/other"])
         XCTAssertEqual(other.name, "fireworks/other")
@@ -1306,7 +1312,7 @@ final class ChatCompletionsAdaptersTests: XCTestCase {
             tools: [],
             streaming: false
         )
-        XCTAssertEqual(capturedBody?["disable_reasoning"] as? Bool, false)
+        XCTAssertNil(capturedBody?["disable_reasoning"])
         XCTAssertEqual(capturedBody?["reasoning_format"] as? String, "parsed")
         XCTAssertEqual(capturedBody?["reasoning_effort"] as? String, "high")
 
@@ -1318,8 +1324,8 @@ final class ChatCompletionsAdaptersTests: XCTestCase {
             tools: [],
             streaming: false
         )
-        XCTAssertEqual(capturedBody?["disable_reasoning"] as? Bool, true)
-        XCTAssertEqual(capturedBody?["reasoning_format"] as? String, "none")
+        XCTAssertNil(capturedBody?["disable_reasoning"])
+        XCTAssertNil(capturedBody?["reasoning_format"])
         XCTAssertEqual(capturedBody?["reasoning_effort"] as? String, "none")
 
         // Test disabled reasoning
@@ -1330,8 +1336,8 @@ final class ChatCompletionsAdaptersTests: XCTestCase {
             tools: [],
             streaming: false
         )
-        XCTAssertEqual(capturedBody?["disable_reasoning"] as? Bool, true)
-        XCTAssertEqual(capturedBody?["reasoning_format"] as? String, "none")
+        XCTAssertNil(capturedBody?["disable_reasoning"])
+        XCTAssertNil(capturedBody?["reasoning_format"])
         XCTAssertEqual(capturedBody?["reasoning_effort"] as? String, "none")
     }
 

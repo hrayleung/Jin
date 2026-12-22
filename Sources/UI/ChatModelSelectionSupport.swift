@@ -3,11 +3,13 @@ import SwiftData
 
 enum ChatModelSelectionSupport {
     static let preferredAnthropicModelOrder: [String] = [
+        "claude-opus-5-6",
         "claude-opus-5-5",
         "claude-opus-5",
         "claude-opus-4-8",
         "claude-opus-4-7",
         "claude-opus-4-6",
+        "claude-sonnet-5-6",
         "claude-sonnet-5-5",
         "claude-sonnet-5",
         "claude-sonnet-4-6",
@@ -220,7 +222,8 @@ enum ChatModelSelectionSupport {
                 ?? models.first(where: { $0.id == "mimo-v2-pro" })?.id
                 ?? models.first(where: { $0.id == "mimo-v2-omni" })?.id
         case .kimiForCoding:
-            return models.first(where: { $0.id == "k3" })?.id
+            return models.first(where: { $0.id == "k3.2-flash" })?.id
+                ?? models.first(where: { $0.id == "k3" })?.id
                 ?? models.first(where: { $0.id == "kimi-for-coding" })?.id
         case .deepinfra:
             return preferredDeepInfraModelID(in: models)

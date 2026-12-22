@@ -466,6 +466,7 @@ final class November15ModelSupportTests: XCTestCase {
         XCTAssertEqual((vertexCarbonMaxClamped["thinkingConfig"] as? [String: Any])?["thinkingLevel"] as? String, "HIGH")
 
         // Gateway proxies keep OpenAI-compatible effort mapping (xhigh for Hydrogen, high for Carbon) and omit sampling.
+        // Cloudflare documents a flat `reasoning_effort` for Gemini; Vercel takes the nested `reasoning` object.
         for (provider, id) in [
             (ProviderType.vercelAIGateway, "google/gemini-4-hydrogen"),
             (.cloudflareAIGateway, "google-vertex-ai/google/gemini-4-hydrogen"),
@@ -483,7 +484,9 @@ final class November15ModelSupportTests: XCTestCase {
             )
             XCTAssertNil(body["temperature"], id)
             XCTAssertNil(body["top_p"], id)
-            XCTAssertEqual((body["reasoning"] as? [String: Any])?["effort"] as? String, "xhigh", id)
+            let isCloudflare = provider == .cloudflareAIGateway
+            XCTAssertEqual(body["reasoning_effort"] as? String, isCloudflare ? "xhigh" : nil, id)
+            XCTAssertEqual((body["reasoning"] as? [String: Any])?["effort"] as? String, isCloudflare ? nil : "xhigh", id)
         }
     }
 
