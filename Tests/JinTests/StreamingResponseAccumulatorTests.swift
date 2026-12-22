@@ -36,6 +36,26 @@ final class StreamingResponseAccumulatorTests: XCTestCase {
         XCTAssertNil(redacted.id)
     }
 
+    /// Claude can send two thinking blocks in a row. Each needs its own signature on the next
+    /// request. These are the deltas the Anthropic stream parser emits for them.
+    func testSnapshotKeepsBackToBackSignedThinkingBlocksApart() {
+        var accumulator = StreamingResponseAccumulator(providerType: .anthropic)
+        for (text, signature) in [("First.", "sig_1"), ("Second.", "sig_2")] {
+            accumulator.appendThinkingDelta(.thinking(textDelta: "", signature: ""))
+            accumulator.appendThinkingDelta(.thinking(textDelta: text, signature: ""))
+            accumulator.appendThinkingDelta(.thinking(textDelta: "", signature: signature))
+        }
+        // A block with hidden thinking has a signature but no text.
+        accumulator.appendThinkingDelta(.thinking(textDelta: "", signature: ""))
+        accumulator.appendThinkingDelta(.thinking(textDelta: "", signature: "sig_3"))
+
+        let blocks = accumulator.snapshot().assistantParts.compactMap { part -> [String?]? in
+            guard case .thinking(let block) = part else { return nil }
+            return [block.text, block.signature]
+        }
+        XCTAssertEqual(blocks, [["First.", "sig_1"], ["Second.", "sig_2"], ["", "sig_3"]])
+    }
+
     func testSnapshotPreservesMetaEncryptedReasoningItemID() {
         var accumulator = StreamingResponseAccumulator(providerType: .meta)
         accumulator.appendThinkingDelta(.redacted(data: "enc_blob_abc", id: "rs_123"))

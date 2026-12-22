@@ -176,10 +176,9 @@ enum ModelSettingsResolver {
             return false
         }
         if providerType == .kimiForCoding {
-            // Kimi K2.7 Code is thinking-always-on (Kimi Code docs: "Thinking: ON";
-            // requests without thinking are silently routed to K2.6). K3 keeps its
-            // reasoningConfig nil so this default is moot for it.
-            return !kimiForCodingAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
+            // Turning thinking off gets a 400 (K3.2 Flash, K3.1 Pro) or K2.8 Preview without
+            // thinking (the rest), so the adapter always sends it.
+            return false
         }
         if providerType == .router {
             // Router publishes an exact effort band per model and rejects anything
@@ -220,7 +219,9 @@ enum ModelSettingsResolver {
             return !(lower == "mistral-5-flash"
                 || lower == "mistral-5-0-flash"
                 || lower == "mistral-5-nano"
-                || lower == "mistral-5-0-nano")
+                || lower == "mistral-5-0-nano"
+                || lower == "mistral-large-4"
+                || lower == "mistral-large-4-0")
         }
         if providerType == .anthropic || providerType == .claudeManagedAgents {
             return !anthropicAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
@@ -312,6 +313,8 @@ enum ModelSettingsResolver {
     /// Exact-ID allowlist for SambaNova models where reasoning cannot be disabled.
     /// Keep this strict to avoid misclassifying unknown models by substring.
     private static let sambaNovaAlwaysOnReasoningModelIDs: Set<String> = [
+        "glm-5.3",
+        "minimax-m3.1-flash",
         "gpt-oss-120b",
         "deepseek-r1-0528",
         "deepseek-r1-distill-llama-70b",
@@ -351,6 +354,7 @@ enum ModelSettingsResolver {
     /// DeepInfra IDs whose thinking cannot be turned off. Exact-ID only.
     /// Qwen3.8-2.4T-A95B: HF card — thinking is always enabled.
     private static let deepInfraAlwaysOnReasoningModelIDs: Set<String> = [
+        "meta-models/muse-glimmer-1.5-30b",
         "qwen/qwen3.8-2.4t-a95b",
         "zai-org/glm-5.3",
         "zai-org/glm-5.3-flash",
@@ -369,6 +373,9 @@ enum ModelSettingsResolver {
     private static let anthropicAlwaysOnReasoningModelIDs: Set<String> = [
         "claude-fable-5-2",
         "claude-mythos-5-2",
+        // Opus/Sonnet 5.6 (2026-12-21): `disabled`, `between_tools` and `budget_tokens` all 400.
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
         // Opus 5.5 (2026-09-22): adaptive thinking cannot be disabled — both
         // `{type:"disabled"}` and `budget_tokens` are rejected, unlike Opus 5.
         "claude-opus-5-5",
@@ -414,6 +421,7 @@ enum ModelSettingsResolver {
         "deepseek-v4.1-flash",
         "glm-5.4",
         "glm-5.3",
+        "glm-5.3-fast",
         "glm-5.3-flash",
         "ox-alpha-free",
         "muse-spark-1.2",
@@ -426,6 +434,7 @@ enum ModelSettingsResolver {
         "minimax-m3.1-flash",
         "minimax-m4",
         "kimi-k3.1-pro",
+        "kimi-k3.1-pro-fast",
         "muse-ember-1.1",
         "muse-ember-1.1-free",
         "subq-savant-1.4-free",
@@ -444,8 +453,25 @@ enum ModelSettingsResolver {
     /// OpenRouter models whose live /models metadata reports reasoning.mandatory=true
     /// (verified 2026-07-11). Kimi K3 is deliberately NOT listed: it is mandatory too,
     /// but its catalog record keeps reasoningConfig nil (no reasoning UI, no reasoning
-    /// shape sent), making this default moot — same precedent as `k3` on Kimi for Coding.
+    /// shape sent), making this default moot.
     private static let openRouterAlwaysOnReasoningModelIDs: Set<String> = [
+        // Live /models, 2026-12-22: `reasoning.mandatory: true`.
+        "anthropic/claude-opus-5.6",
+        "anthropic/claude-sonnet-5.6",
+        "~anthropic/claude-opus-latest",
+        "~anthropic/claude-sonnet-latest",
+        "~anthropic/claude-fable-latest",
+        "anthropic/claude-mythos-5.2",
+        "anthropic/claude-mythos-5.1",
+        "anthropic/claude-mythos-5",
+        "~openai/gpt-sol-latest",
+        "subquadratic/subq-savant-1.5",
+        "prime-intellect/intellect-4",
+        "prime-intellect/intellect-4:free",
+        "meta/muse-glimmer-1.5",
+        "meta/muse-ember-1.1",
+        "qwen/qwen3.8-max-0902",
+        "thinkingmachines/inkling-2-small:tee",
         "google/gemini-helium",
         "~google/gemini-helium-latest",
         "mistralai/mistral-5-flash",
@@ -555,8 +581,18 @@ enum ModelSettingsResolver {
     /// grok-4.5 and Muse Spark both reject disabled reasoning upstream). Kimi K3 is
     /// deliberately NOT listed: thinking is always-on upstream too, but its catalog
     /// record keeps reasoningConfig nil (no reasoning UI, no reasoning shape sent),
-    /// making this default moot — same precedent as `k3` on Kimi for Coding.
+    /// making this default moot.
     private static let vercelAIGatewayAlwaysOnReasoningModelIDs: Set<String> = [
+        // Live /v1/models, 2026-12-22: effort bands without `none` or a toggle.
+        "anthropic/claude-opus-5.6",
+        "anthropic/claude-sonnet-5.6",
+        "subquadratic/subq-savant-1.5",
+        "meta/muse-glimmer-1.5",
+        "google/gemini-4-neon-fast",
+        "openai/gpt-6.1-sol-fast",
+        "openai/gpt-6-astra-fast",
+        "quiverai/arrow-2",
+        "quiverai/arrow-2-telos",
         "google/gemini-helium",
         "quiverai/arrow-2.5",
         "quiverai/arrow-2.5-telos",
@@ -636,6 +672,23 @@ enum ModelSettingsResolver {
     /// upstream reasoning cannot be turned off (xAI docs). The older Claude / Grok
     /// rows on this gateway keep their previous toggleable default.
     private static let cloudflareAIGatewayAlwaysOnReasoningModelIDs: Set<String> = [
+        // Model pages fetched 2026-12-22: effort bands without `none`.
+        "anthropic/claude-opus-5.6",
+        "anthropic/claude-sonnet-5.6",
+        "google/gemini-helium",
+        "google-ai-studio/gemini-helium",
+        "google-vertex-ai/google/gemini-helium",
+        "google/gemini-4-neon",
+        "google-ai-studio/gemini-4-neon",
+        "google-vertex-ai/google/gemini-4-neon",
+        "google/gemini-4-hydrogen",
+        "google/gemini-4-argon",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6-astra",
+        "moonshotai/kimi-k3.1-pro",
+        "moonshotai/kimi-k3.1-pro-highspeed",
+        "z-ai/glm-5.3-flash",
         "openai/gpt-6.3-astra",
         "anthropic/claude-opus-5.5",
         "xai/grok-4.7",
@@ -689,15 +742,9 @@ enum ModelSettingsResolver {
         // Amazon Ergo 1.0 on Unity Gateway (query-reason-models.md, 2026-12-04):
         // always-on reasoning (low/medium/high/xhigh/max, default medium; none rejected).
         "system.ai.amazon-ergo-1-0",
-    ]
-
-    /// Kimi for Coding IDs whose thinking is always-on (Kimi Code docs list
-    /// "Thinking: ON" / "Always ON (closing returns 400 error)").
-    private static let kimiForCodingAlwaysOnReasoningModelIDs: Set<String> = [
-        "k3.1-pro",
-        "k3.1-pro-highspeed",
-        "kimi-for-coding",
-        "kimi-for-coding-highspeed",
+        "databricks-glm-5-4",
+        "system.ai.glm-5-4",
+        "system.ai.gemini-4-carbon",
     ]
 
     /// Modal Shared API IDs whose thinking cannot be disabled. Exact-ID only:
@@ -720,6 +767,7 @@ enum ModelSettingsResolver {
     /// (z.ai/blog/glm-5.3); GLM-5.3-Flash-FP4 is the same weights.
     private static let zyphraAlwaysOnReasoningModelIDs: Set<String> = [
         "zai-org/glm-5.3",
+        "zai-org/glm-5.3-flash",
         "zai-org/glm-5.3-flash-fp4",
     ]
 
@@ -804,6 +852,8 @@ enum ModelSettingsResolver {
             || lower == "accounts/fireworks/models/kimi-k3p1-pro"
             || lower == "fireworks/kimi-k3p1-pro"
             || lower == "accounts/fireworks/routers/kimi-k3p1-pro-ultrafast"
+            || lower == "accounts/fireworks/models/ultramarine-1-flash"
+            || lower == "accounts/fireworks/models/ultramarine-1-flash-us"
             || fireworksCanonicalModelID(lower) == "qwen3p8-2p4t-a95b"
             || fireworksCanonicalModelID(lower) == "qwen3p8-max"
             || fireworksCanonicalModelID(lower) == "minimax-m3p1-flash" {

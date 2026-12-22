@@ -33,7 +33,7 @@ extension SambaNovaAdapter {
             body["max_tokens"] = maxTokens
         }
 
-        applyReasoningControls(to: &body, controls: controls, lowerModelID: lower)
+        applyReasoningControls(to: &body, controls: controls, modelID: modelID)
 
         if !tools.isEmpty, let functionTools = translateTools(tools) as? [[String: Any]] {
             body["tools"] = functionTools
@@ -53,15 +53,33 @@ extension SambaNovaAdapter {
     private func applyReasoningControls(
         to body: inout [String: Any],
         controls: GenerationControls,
-        lowerModelID: String
+        modelID: String
     ) {
         guard let reasoning = controls.reasoning else { return }
+        let lowerModelID = modelID.lowercased()
 
         if lowerModelID == "gpt-oss-120b" {
             if reasoning.enabled == false {
                 body["reasoning_effort"] = "low"
             } else if let effort = reasoning.effort {
                 body["reasoning_effort"] = mapReasoningEffort(effort)
+            }
+            return
+        }
+
+        // Models with a published effort band (GLM-5.3, MiniMax M3.1 Flash) always reason,
+        // so Off sends the lowest level.
+        if let lowest = OpenAICompatibleReasoningSupport.declaredReasoningEfforts(
+            providerConfig: providerConfig,
+            modelID: modelID
+        )?.first {
+            let isOff = !reasoning.enabled || reasoning.effort == ReasoningEffort.none
+            if let effort = isOff ? lowest : reasoning.effort {
+                body["reasoning_effort"] = OpenAICompatibleReasoningSupport.mapReasoningEffort(
+                    effort,
+                    providerConfig: providerConfig,
+                    modelID: modelID
+                )
             }
             return
         }

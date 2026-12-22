@@ -20,6 +20,97 @@ extension ModelCatalog {
     /// Verified against the Databricks "Databricks-hosted foundation models" supported-models
     /// docs (AWS/Azure/GCP), 2026-07.
     static let databricksRecords: [Record] = [
+        // Databricks supported-models, limits and reasoning pages, 2026-12-22. New models are
+        // published as Unity Gateway model services (`system.ai.*`); some also keep a
+        // `databricks-*` serving endpoint.
+        Record(id: "databricks-deepseek-v4-1-flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.deepseek-v4-1-flash-1214", displayName: "DeepSeek V4.1 Flash 1214",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "databricks-deepseek-v4-1-flash-1214-fast", displayName: "DeepSeek V4.1 Flash 1214 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 393_216,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.deepseek-v4-1-flash-1214-fast", displayName: "DeepSeek V4.1 Flash 1214 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 393_216,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "databricks-deepseek-v4-1-flash-1017-fast", displayName: "DeepSeek V4.1 Flash 1017 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.deepseek-v4-1-flash-1017-fast", displayName: "DeepSeek V4.1 Flash 1017 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 384_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "databricks-glm-5-4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.glm-5-4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        // Responses API only, like the GPT-6.2 model services. The default effort is unpublished.
+        Record(id: "system.ai.gpt-6-3-astra", displayName: "GPT-6.3 Astra",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_050_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.gemini-4-carbon", displayName: "Gemini 4 Carbon",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.low, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
+        // Documented only on the Anthropic Messages API, which DatabricksAdapter doesn't speak.
+        Record(id: "system.ai.claude-fable-5-2", displayName: "Claude Fable 5.2",
+               capabilities: [.streaming, .toolCalling, .vision],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: nil,
+               isFullySupported: false, isSeeded: false),
         // Unity Gateway (supported-models.md + query-reason-models.md, 2026-12-04):
         // Amazon Ergo 1.0 is Unity Gateway only (`databricks-amazon-ergo-1-0` is unsupported).
         // Text-only input, Chat Completions, streaming, function calling, always-on

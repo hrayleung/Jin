@@ -2621,7 +2621,7 @@ final class ModelCatalogTests: XCTestCase {
             Case(id: "~openai/gpt-latest", contextWindow: 1_050_000, maxOutputTokens: 128_000,
                  required: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching], hasReasoning: true, effort: .medium),
             Case(id: "~anthropic/claude-opus-latest", contextWindow: 1_000_000, maxOutputTokens: 128_000,
-                 required: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching], hasReasoning: true, effort: .high),
+                 required: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching], hasReasoning: true, effort: .medium),
             Case(id: "~google/gemini-pro-latest", contextWindow: 1_048_576, maxOutputTokens: 65_536,
                  required: [.streaming, .toolCalling, .vision, .audio, .reasoning, .promptCaching], hasReasoning: true, effort: .high),
             Case(id: "google/gemma-4-31b-it:free", contextWindow: 262_144, maxOutputTokens: 32_768,
@@ -4200,18 +4200,18 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertTrue(ModelCatalog.seededModels(for: .vertexai).contains(where: { $0.id == "gemini-nano-banana-2.1" }))
 
         // Mistral — Large 4 seeded (public preview 2026-10-06), 1M context,
-        // reasoning_effort none|high.
+        // always-on reasoning_effort low|medium|high.
         let large4 = ModelCatalog.modelInfo(for: "mistral-large-4", provider: .mistral)
         XCTAssertEqual(large4.contextWindow, 1_000_000)
         XCTAssertEqual(large4.capabilities, [.streaming, .toolCalling, .vision, .reasoning])
-        XCTAssertEqual(large4.reasoningConfig?.supportedEfforts, [.none, .high])
+        XCTAssertEqual(large4.reasoningConfig?.supportedEfforts, [.low, .medium, .high])
         XCTAssertTrue(ModelCatalog.isFullySupported(modelID: "mistral-large-4", provider: .mistral))
         XCTAssertTrue(ModelCatalog.seededModels(for: .mistral).contains(where: { $0.id == "mistral-large-4" }))
         XCTAssertTrue(ModelCatalog.isFullySupported(modelID: "mistral-large-4-0", provider: .mistral))
         XCTAssertFalse(ModelCatalog.seededModels(for: .mistral).contains(where: { $0.id == "mistral-large-4-0" }))
         XCTAssertEqual(
             ModelCapabilityRegistry.supportedReasoningEfforts(for: .mistral, modelID: "mistral-large-4"),
-            [.none, .high]
+            [.low, .medium, .high]
         )
 
         // OpenRouter — seven in-window rows (created 2026-09-30…10-06).

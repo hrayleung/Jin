@@ -10,9 +10,8 @@ extension DatabricksAdapter {
     ) throws -> URLRequest {
         let lowerModelID = modelID.lowercased()
         let isUnityHydrogen = lowerModelID == "system.ai.gemini-4-hydrogen"
-        let usesModelServiceChatCompletions = isUnityHydrogen
-            || lowerModelID == "system.ai.gemini-4-neon"
-            || lowerModelID == "system.ai.kimi-k3-1-pro-fast"
+        // Unity Gateway model services (`system.ai.*`) have no serving endpoint.
+        let usesModelServiceChatCompletions = lowerModelID.hasPrefix("system.ai.")
         var body: [String: Any] = [
             "model": modelID,
             "messages": try translateMessages(messages, modelID: modelID),
@@ -83,6 +82,11 @@ extension DatabricksAdapter {
         "databricks-gpt-6-1-terra",
         "openai/gpt-6.1-terra",
         "gpt-6.1-terra",
+        // Google removed custom sampling from Gemini 4.
+        "databricks-gemini-4-argon",
+        "databricks-gemini-4-carbon",
+        "system.ai.gemini-4-carbon",
+        "system.ai.gemini-4-neon",
     ]
 
     private func modelRejectsCustomSampling(_ modelID: String) -> Bool {

@@ -5,10 +5,10 @@ import Foundation
 /// Docs:
 /// - Base URL: https://api.cerebras.ai
 /// - Endpoint: POST /v1/chat/completions
-/// - Models: `qwen-3-235b-a22b-instruct-2507`, `zai-glm-4.7`, `gpt-oss-120b`
+/// - Models: `qwen-3.8-27b`, `inkling-2-small`, `gpt-oss-120b`
 actor CerebrasAdapter: LLMProviderAdapter {
     let providerConfig: ProviderConfig
-    let capabilities: ModelCapability = [.streaming, .toolCalling, .reasoning]
+    let capabilities: ModelCapability = [.streaming, .toolCalling, .vision, .reasoning]
 
     let networkManager: NetworkManager
     let apiKey: String

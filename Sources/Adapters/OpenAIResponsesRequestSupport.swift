@@ -91,6 +91,13 @@ enum OpenAIResponsesRequestSupport {
             if !reasoningDict.isEmpty {
                 body["reasoning"] = reasoningDict
             }
+        } else if RouterRequestSupport.sendsExplicitReasoningOff(
+            providerType: providerType,
+            modelID: modelID,
+            reasoning: controls.reasoning,
+            declaredEfforts: declaredEfforts
+        ) {
+            body["reasoning"] = ["effort": "none"]
         }
 
         // Verbosity is independent of reasoning on/off.

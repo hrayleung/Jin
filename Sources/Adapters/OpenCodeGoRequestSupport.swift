@@ -50,7 +50,7 @@ extension OpenCodeGoAdapter {
         switch modelID.lowercased() {
         case "qwen4-max":
             return "https://opencode.ai/inference/go/anthropic/v1"
-        case "hy4-flash-free", "deepseek-v4.1-flash-fast":
+        case "hy4-flash-free", "deepseek-v4.1-flash-fast", "glm-5.3-fast", "kimi-k3.1-pro-fast", "longcat-2.5":
             return "https://opencode.ai/inference/go/openai/v1"
         default:
             return defaultBaseURL ?? hardcodedBaseURL
@@ -117,11 +117,12 @@ extension OpenCodeGoAdapter {
         // unsupported value — `reasoning_content` still streams back in the response.
         // GLM-5.3 and Ox Alpha Free cannot disable thinking, so a disabled/legacy Off
         // control is sent as `low` rather than omitted (default max).
-        // LongCat-2.0 and Iceman Contributor Free have no published effort band on Go
+        // LongCat and Iceman Contributor Free have no published effort band on Go
         // (`reasoning_options: []`) and their catalog entries keep `reasoningConfig` nil;
         // do not emit `reasoning_effort` for them.
         let lowerModelID = modelID.lowercased()
         let omitReasoningEffort = lowerModelID == "longcat-2.0"
+            || lowerModelID == "longcat-2.5"
             || lowerModelID == "longcat-2.5-free"
             || lowerModelID == "iceman-contributor-free"
 
@@ -187,7 +188,8 @@ extension OpenCodeGoAdapter {
     /// band is low/high/max (default max). Off maps to `low`.
     static func usesAlwaysOnLowHighMaxReasoningEffort(_ modelID: String) -> Bool {
         switch modelID.lowercased() {
-        case "glm-5.4", "glm-5.3", "glm-5.3-flash", "ox-alpha-free", "kimi-k3.1-pro":
+        case "glm-5.4", "glm-5.3", "glm-5.3-fast", "glm-5.3-flash", "ox-alpha-free",
+             "kimi-k3.1-pro", "kimi-k3.1-pro-fast":
             return true
         default:
             return false

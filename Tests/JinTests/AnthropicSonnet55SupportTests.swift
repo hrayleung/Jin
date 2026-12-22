@@ -46,7 +46,7 @@ final class AnthropicSonnet55SupportTests: XCTestCase {
                 modelID: "claude-sonnet-5-5"
             )
         )
-        for id in ["claude-sonnet-5-6", "claude-sonnet-5-5-custom", "claude-sonnet-55", "claude-sonnet-5.5"] {
+        for id in ["claude-sonnet-5-7", "claude-sonnet-5-5-custom", "claude-sonnet-55", "claude-sonnet-5.5"] {
             XCTAssertFalse(ModelCatalog.isFullySupported(modelID: id, provider: .anthropic), id)
         }
     }

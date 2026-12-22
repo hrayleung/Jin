@@ -223,58 +223,49 @@ final class AnthropicRequestBodySupportTests: XCTestCase {
         XCTAssertEqual(body["top_p"] as? Double, 0.8)
     }
 
-    func testApplyThinkingConfigForKimiK27ForcesThinkingEvenWhenDisabled() throws {
-        var body: [String: Any] = [:]
+    /// Kimi Code rejects requests without `thinking`, or serves them with another model.
+    func testApplyThinkingConfigForKimiAlwaysSendsThinkingAndNeverSampling() throws {
+        func body(_ modelID: String, _ reasoning: ReasoningControls?) -> [String: Any] {
+            var body: [String: Any] = [:]
+            AnthropicRequestBodySupport.applyThinkingConfig(
+                to: &body,
+                controls: GenerationControls(temperature: 0.4, topP: 0.8, reasoning: reasoning),
+                providerType: .kimiForCoding,
+                modelID: modelID
+            )
+            return body
+        }
 
-        AnthropicRequestBodySupport.applyThinkingConfig(
-            to: &body,
-            controls: GenerationControls(
-                temperature: 0.4,
-                reasoning: ReasoningControls(enabled: false)
-            ),
-            providerType: .kimiForCoding,
-            modelID: "kimi-for-coding"
-        )
+        let effortModels = ["k3.2-flash", "k3.1-pro", "k3.1-pro-highspeed", "k3", "k3-256k", "kimi-for-coding"]
+        for id in effortModels + ["kimi-for-coding-highspeed", "k9-unreleased"] {
+            for reasoning in [nil, ReasoningControls(enabled: false, effort: .max), ReasoningControls(enabled: true)] {
+                let body = body(id, reasoning)
+                XCTAssertEqual((body["thinking"] as? [String: Any])?["type"] as? String, "enabled", id)
+                XCTAssertEqual(
+                    (body["thinking"] as? [String: Any])?["budget_tokens"] as? Int,
+                    id == "kimi-for-coding-highspeed" ? 2_048 : nil,
+                    id
+                )
+                XCTAssertNil(body["output_config"], id)
+                XCTAssertNil(body["temperature"], id)
+                XCTAssertNil(body["top_p"], id)
+            }
+        }
 
-        // K2.7 Code is thinking-always-on; omitting `thinking` silently routes to K2.6.
-        let thinking = try XCTUnwrap(body["thinking"] as? [String: Any])
-        XCTAssertEqual(thinking["type"] as? String, "enabled")
-        XCTAssertEqual(thinking["budget_tokens"] as? Int, 2048)
-        XCTAssertEqual(body["temperature"] as? Double, 0.4)
-    }
-
-    func testApplyThinkingConfigForKimiK27HighspeedForcesThinkingWhenReasoningUnset() throws {
-        var body: [String: Any] = [:]
-
-        AnthropicRequestBodySupport.applyThinkingConfig(
-            to: &body,
-            controls: GenerationControls(),
-            providerType: .kimiForCoding,
-            modelID: "kimi-for-coding-highspeed"
-        )
-
-        let thinking = try XCTUnwrap(body["thinking"] as? [String: Any])
-        XCTAssertEqual(thinking["type"] as? String, "enabled")
-        XCTAssertEqual(thinking["budget_tokens"] as? Int, 2048)
-    }
-
-    func testApplyThinkingConfigForKimiK3OmitsThinkingEvenWhenReasoningEnabled() throws {
-        var body: [String: Any] = [:]
-
-        AnthropicRequestBodySupport.applyThinkingConfig(
-            to: &body,
-            controls: GenerationControls(
-                temperature: 0.4,
-                reasoning: ReasoningControls(enabled: true)
-            ),
-            providerType: .kimiForCoding,
-            modelID: "k3"
-        )
-
-        // K3 supports only effort "max", applied server-side when `thinking` is
-        // omitted — Jin must not send an undocumented budget shape for it.
-        XCTAssertNil(body["thinking"])
-        XCTAssertEqual(body["temperature"] as? Double, 0.4)
+        // Kimi's own mapping for levels outside low/high/max.
+        for (effort, sent) in [
+            (ReasoningEffort.minimal, "low"), (.low, "low"), (.medium, "high"),
+            (.high, "high"), (.xhigh, "max"), (.max, "max")
+        ] {
+            for id in effortModels {
+                let body = body(id, ReasoningControls(enabled: true, effort: effort))
+                XCTAssertEqual(body["output_config"] as? [String: String], ["effort": sent], "\(id) \(effort)")
+            }
+            // K2.7 Code HighSpeed has no effort levels, and an unknown model's are unknown.
+            for id in ["kimi-for-coding-highspeed", "k9-unreleased"] {
+                XCTAssertNil(body(id, ReasoningControls(enabled: true, effort: effort))["output_config"], id)
+            }
+        }
     }
 
     func testApplyProviderSpecificOverridesFiltersSamplingWhenUnsupportedAndMergesOutputConfig() throws {

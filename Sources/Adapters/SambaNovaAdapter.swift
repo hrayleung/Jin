@@ -10,7 +10,8 @@ import Foundation
 /// SambaNova-specific parameters:
 /// - `chat_template_kwargs: {"enable_thinking": true/false}` — toggles reasoning for
 ///    DeepSeek-V3.1 and Qwen3 models.
-/// - `reasoning_effort: "low"/"medium"/"high"` — controls reasoning depth for gpt-oss-120b.
+/// - `reasoning_effort` — controls reasoning depth for gpt-oss-120b (low/medium/high),
+///    GLM-5.3 (low/high/max), and MiniMax-M3.1-Flash (low through max).
 /// - Reasoning content is returned in `<think>` tags within content deltas.
 actor SambaNovaAdapter: LLMProviderAdapter {
     let providerConfig: ProviderConfig

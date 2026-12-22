@@ -88,9 +88,9 @@ enum OpenAICompatibleReasoningSupport {
             return false
         }
 
-        // DeepInfra publishes a boolean toggle in these exact models' Chat Completions schemas.
-        if providerConfig.type == .deepinfra,
-           ["moonshotai/kimi-k3.1-pro", "qwen/qwen4-max"].contains(modelID.lowercased()) {
+        // Vercel and DeepInfra document `reasoning.enabled` for models that only have an on/off control.
+        if [.vercelAIGateway, .deepinfra].contains(providerConfig.type),
+           modelUsesToggleOnlyReasoning(providerConfig: providerConfig, modelID: modelID) {
             body["reasoning"] = ["enabled": reasoning.enabled && reasoning.effort != .some(.none)]
             return false
         }
@@ -128,8 +128,8 @@ enum OpenAICompatibleReasoningSupport {
             return false
         }
 
-        if isCloudflareDeepSeekV41Flash1017Model(providerConfig: providerConfig, modelID: modelID) {
-            applyCloudflareDeepSeekV41Flash1017Reasoning(
+        if usesCloudflareFlatReasoningEffort(providerConfig: providerConfig, modelID: modelID) {
+            applyCloudflareFlatReasoningEffort(
                 to: &body,
                 reasoning: reasoning,
                 providerConfig: providerConfig,
@@ -187,7 +187,8 @@ enum OpenAICompatibleReasoningSupport {
         providerConfig: ProviderConfig,
         modelID: String
     ) {
-        if providerConfig.type == .cloudflareAIGateway, modelID.lowercased() == "openai/gpt-6.3-astra" {
+        if providerConfig.type == .cloudflareAIGateway,
+           cloudflareOpenAIChatModelIDs.contains(modelID.lowercased()) {
             // /compat forwards OpenAI Chat Completions fields, including a flat effort.
             for key in ["temperature", "top_p", "reasoning", "reasoning_effort"] {
                 body.removeValue(forKey: key)
@@ -196,8 +197,12 @@ enum OpenAICompatibleReasoningSupport {
                 body["max_completion_tokens"] = limit
             }
             if let reasoning = controls.reasoning {
-                let effort = reasoning.enabled && reasoning.effort != .some(.none) ? reasoning.effort ?? .medium : .low
-                body["reasoning_effort"] = mapReasoningEffort(effort, providerConfig: providerConfig, modelID: modelID)
+                applyCloudflareFlatReasoningEffort(
+                    to: &body,
+                    reasoning: reasoning,
+                    providerConfig: providerConfig,
+                    modelID: modelID
+                )
             }
             return
         }
@@ -255,13 +260,13 @@ enum OpenAICompatibleReasoningSupport {
             return
         }
 
-        if isCloudflareDeepSeekV41Flash1017Model(providerConfig: providerConfig, modelID: modelID) {
+        if usesCloudflareFlatReasoningEffort(providerConfig: providerConfig, modelID: modelID) {
             body.removeValue(forKey: "reasoning")
             guard let reasoning = controls.reasoning else {
                 body.removeValue(forKey: "reasoning_effort")
                 return
             }
-            applyCloudflareDeepSeekV41Flash1017Reasoning(
+            applyCloudflareFlatReasoningEffort(
                 to: &body,
                 reasoning: reasoning,
                 providerConfig: providerConfig,
@@ -279,7 +284,7 @@ enum OpenAICompatibleReasoningSupport {
         "mistral-medium-3.5",
         "mistral-small-4-0-26-03",
         "magistral-medium-1-2-25-09",
-        // mistral-large-4/-4-0 (Oct 2026 preview): reasoning_effort "none"/"high".
+        // mistral-large-4/-4-0 (Oct 2026 preview): always-on low/medium/high (default high).
         "mistral-large-4",
         "mistral-large-4-0",
         // mistral-5-flash / mistral-5-nano (Dec 2026 preview): always-on low/high/max (default high).
@@ -317,7 +322,9 @@ enum OpenAICompatibleReasoningSupport {
         if lower == "mistral-5-flash"
             || lower == "mistral-5-0-flash"
             || lower == "mistral-5-nano"
-            || lower == "mistral-5-0-nano" {
+            || lower == "mistral-5-0-nano"
+            || lower == "mistral-large-4"
+            || lower == "mistral-large-4-0" {
             let requested: ReasoningEffort = (reasoning.enabled && reasoning.effort != .some(.none))
                 ? (reasoning.effort ?? .high)
                 : .low
@@ -733,28 +740,71 @@ enum OpenAICompatibleReasoningSupport {
             && modelID.lowercased() == "@cf/moonshotai/kimi-k2.6"
     }
 
-    static func isCloudflareDeepSeekV41Flash1017Model(providerConfig: ProviderConfig, modelID: String) -> Bool {
+    /// Cloudflare models whose Chat Completions schema takes a top-level `reasoning_effort`
+    /// rather than `reasoning: {effort: ...}` (developers.cloudflare.com/ai/models and
+    /// /workers-ai/models, 2026-12-22). Google's own compatible endpoint, which serves the
+    /// `google-ai-studio/` and `google-vertex-ai/` paths, documents the same field.
+    private static let cloudflareFlatReasoningEffortModelIDs: Set<String> = [
+        "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+        "deepseek-ai/deepseek-v4.1-flash-1017",
+        "fireworks/ember-1",
+        "particle/particle-1",
+        "google/gemini-helium",
+        "google-ai-studio/gemini-helium",
+        "google-vertex-ai/google/gemini-helium",
+        "google/gemini-4-neon",
+        "google-ai-studio/gemini-4-neon",
+        "google-vertex-ai/google/gemini-4-neon",
+        "google/gemini-4-hydrogen",
+        "google-ai-studio/gemini-4-hydrogen",
+        "google-vertex-ai/google/gemini-4-hydrogen",
+        "google/gemini-4-argon",
+        "google-ai-studio/gemini-4-argon",
+        "google-vertex-ai/google/gemini-4-argon",
+        "google/gemini-4-carbon",
+        "google-ai-studio/gemini-4-carbon",
+        "google-vertex-ai/google/gemini-4-carbon",
+        "moonshotai/kimi-k3.1-pro",
+        "moonshotai/kimi-k3.1-pro-highspeed",
+        "z-ai/glm-5.3-flash",
+    ]
+
+    /// Cloudflare forwards these to OpenAI's Chat Completions endpoint, which also rejects
+    /// sampling parameters and expects `max_completion_tokens`.
+    private static let cloudflareOpenAIChatModelIDs: Set<String> = [
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.1-terra",
+        "openai/gpt-6-astra",
+    ]
+
+    private static func usesCloudflareFlatReasoningEffort(providerConfig: ProviderConfig, modelID: String) -> Bool {
         providerConfig.type == .cloudflareAIGateway
-            && modelID.lowercased() == "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+            && cloudflareFlatReasoningEffortModelIDs.contains(modelID.lowercased())
     }
 
-    /// Cloudflare Workers AI Chat Completions schema for `@cf/deepseek-ai/deepseek-v4.1-flash-1017`
-    /// (`developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1017`) defines top-level
-    /// `reasoning_effort` (`none|low|high|max`, default `high`) rather than `reasoning: {effort: ...}`.
-    private static func applyCloudflareDeepSeekV41Flash1017Reasoning(
+    /// Off sends the lowest level in the model's band, which is `none` where the model has it.
+    private static func applyCloudflareFlatReasoningEffort(
         to body: inout [String: Any],
         reasoning: ReasoningControls,
         providerConfig: ProviderConfig,
         modelID: String
     ) {
         body.removeValue(forKey: "reasoning")
-        let isDisabled = reasoning.enabled == false || (reasoning.effort ?? ReasoningEffort.none) == .none
-        if isDisabled {
-            body["reasoning_effort"] = "none"
-            return
+        let effort: ReasoningEffort
+        if reasoning.enabled, reasoning.effort != .some(.none) {
+            let defaultEffort = ModelCatalog.entry(for: modelID, provider: providerConfig.type)?
+                .reasoningConfig?.defaultEffort
+            effort = reasoning.effort ?? defaultEffort ?? .medium
+        } else {
+            effort = ModelCapabilityRegistry.supportedReasoningEfforts(
+                for: providerConfig.type,
+                modelID: modelID,
+                declaredEfforts: declaredReasoningEfforts(providerConfig: providerConfig, modelID: modelID)
+            ).first ?? .low
         }
-
-        let effort = reasoning.effort ?? .high
         body["reasoning_effort"] = mapReasoningEffort(
             effort,
             providerConfig: providerConfig,

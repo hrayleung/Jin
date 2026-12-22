@@ -8,13 +8,20 @@ extension CerebrasAdapter {
         tools: [ToolDefinition],
         streaming: Bool
     ) throws -> URLRequest {
-        // Cerebras `clear_thinking` defaults to true. Only replay prior thinking
-        // in assistant content when the user explicitly preserves it.
-        let includeThinkingInHistory = (controls.providerSpecific["clear_thinking"]?.value as? Bool) == false
+        let isInkling = modelID.lowercased() == "inkling-2-small"
+        let thinkingHistory: ThinkingHistory
+        if isInkling {
+            thinkingHistory = .reasoningField
+        } else {
+            // Cerebras `clear_thinking` defaults to true. Only replay prior thinking
+            // in assistant content when the user explicitly preserves it.
+            let preservesThinking = (controls.providerSpecific["clear_thinking"]?.value as? Bool) == false
+            thinkingHistory = preservesThinking ? .thinkTags : .omitted
+        }
 
         var body: [String: Any] = [
             "model": modelID,
-            "messages": translateMessages(messages, includeThinkingInHistory: includeThinkingInHistory),
+            "messages": try translateMessages(messages, modelID: modelID, thinkingHistory: thinkingHistory),
             "stream": streaming
         ]
 
@@ -30,12 +37,13 @@ extension CerebrasAdapter {
 
         if let reasoning = controls.reasoning {
             let isThinkingDisabled = (reasoning.enabled == false) || (reasoning.effort == ReasoningEffort.none)
-            body["disable_reasoning"] = isThinkingDisabled
-            body["reasoning_format"] = isThinkingDisabled ? "none" : "parsed"
-            if let effort = reasoning.effort {
-                body["reasoning_effort"] = (reasoning.enabled == false) ? "none" : effort.rawValue
-            } else if isThinkingDisabled {
+            if isThinkingDisabled {
                 body["reasoning_effort"] = "none"
+            } else {
+                body["reasoning_format"] = "parsed"
+                if let effort = reasoning.effort {
+                    body["reasoning_effort"] = effort.rawValue
+                }
             }
         }
 
@@ -44,6 +52,8 @@ extension CerebrasAdapter {
         }
 
         for (key, value) in controls.providerSpecific {
+            // GLM's "Preserve thinking" setting outlives a model switch; Inkling rejects it.
+            if isInkling, key == "clear_thinking" { continue }
             body[key] = value.value
         }
 
@@ -54,16 +64,48 @@ extension CerebrasAdapter {
         )
     }
 
-    private func translateMessages(_ messages: [Message], includeThinkingInHistory: Bool) -> [[String: Any]] {
-        translateMessagesToOpenAIFormat(messages) { message in
-            translateNonToolMessage(message, includeThinkingInHistory: includeThinkingInHistory)
+    /// How earlier thinking goes back to the model.
+    private enum ThinkingHistory {
+        case omitted
+        case thinkTags
+        case reasoningField
+    }
+
+    private func translateMessages(
+        _ messages: [Message],
+        modelID: String,
+        thinkingHistory: ThinkingHistory
+    ) throws -> [[String: Any]] {
+        let supportsVision = modelSupportsVision(modelID)
+        return try translateMessagesToOpenAIFormat(messages) { message in
+            try translateNonToolMessage(message, supportsVision: supportsVision, thinkingHistory: thinkingHistory)
         }
     }
 
-    private func translateNonToolMessage(_ message: Message, includeThinkingInHistory: Bool) -> [String: Any] {
+    /// Cerebras accepts images only as base64 PNG or JPEG data.
+    private func replacingUnsupportedImages(in parts: [ContentPart]) -> [ContentPart] {
+        parts.map { part in
+            guard case .image(let image) = part else { return part }
+            let isInline = image.data != nil || image.url?.isFileURL == true
+            if isInline, ["image/png", "image/jpeg"].contains(image.mimeType.lowercased()) {
+                return part
+            }
+            return .text("[Image attachment omitted: Cerebras accepts only PNG and JPEG images]")
+        }
+    }
+
+    private func translateNonToolMessage(
+        _ message: Message,
+        supportsVision: Bool,
+        thinkingHistory: ThinkingHistory
+    ) throws -> [String: Any] {
+        let parts = supportsVision ? replacingUnsupportedImages(in: message.content) : message.content
         let split = splitContentParts(
-            message.content,
-            imageUnsupportedMessage: "[Image attachment omitted: this provider does not support vision in Jin yet]"
+            parts,
+            includeImages: supportsVision,
+            imageUnsupportedMessage: supportsVision
+                ? nil
+                : "[Image attachment omitted: this model does not support vision]"
         )
 
         var dict: [String: Any] = [
@@ -71,17 +113,27 @@ extension CerebrasAdapter {
         ]
 
         switch message.role {
-        case .system, .user:
+        case .system:
             dict["content"] = split.visible
+
+        case .user:
+            if split.hasRichUserContent {
+                dict["content"] = try translateUserContentPartsToOpenAIFormat(parts, audioPartBuilder: nil)
+            } else {
+                dict["content"] = split.visible
+            }
 
         case .assistant:
             let hasToolCalls = (message.toolCalls?.isEmpty == false)
-            let thinking = includeThinkingInHistory ? split.thinking : ""
+            let thinking = thinkingHistory == .thinkTags ? split.thinking : ""
             let content = assistantContent(visible: split.visible, thinking: thinking)
             if content.isEmpty, hasToolCalls {
                 dict["content"] = NSNull()
             } else {
                 dict["content"] = content
+            }
+            if thinkingHistory == .reasoningField, let thinking = split.thinkingOrNil {
+                dict["reasoning"] = thinking
             }
 
             if let toolCalls = message.toolCalls, !toolCalls.isEmpty {

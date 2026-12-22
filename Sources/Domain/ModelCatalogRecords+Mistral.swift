@@ -51,12 +51,13 @@ extension ModelCatalog {
                isFullySupported: true, isSeeded: false),
         // Mistral Large 4 (public preview 2026-10-06, docs.mistral.ai changelog
         // + model card): 1M context, multimodal, function calling, structured
-        // outputs, reasoning_effort none|high (default high).
+        // outputs. It always reasons: reasoning_effort low|medium|high (default high),
+        // and `none` is rejected (docs.mistral.ai, 2026-12-22).
         Record(id: "mistral-large-4", displayName: "Mistral Large 4",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_000_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
-                                                     supportedEfforts: [.none, .high]),
+                                                     supportedEfforts: [.low, .medium, .high]),
                isFullySupported: true, isSeeded: true),
         Record(id: "mistral-small-4-0-26-03", displayName: "Mistral Small 4",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
@@ -153,7 +154,7 @@ extension ModelCatalog {
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_000_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high,
-                                                     supportedEfforts: [.none, .high]),
+                                                     supportedEfforts: [.low, .medium, .high]),
                isFullySupported: true, isSeeded: false),
         // Back-compat alias for the old short ID Jin previously seeded — keeps reasoning toggle
         // available for chats already pinned to this ID.

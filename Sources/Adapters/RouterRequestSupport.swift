@@ -25,6 +25,13 @@ enum RouterRequestSupport {
     /// `xhigh` / `max` need no more than `low` does — Router sizes the budget to fit.
     static let minimumMaxOutputTokensWithReasoning = 1025
 
+    /// Claude models that think on every request, even when Jin's reasoning control is off.
+    private static let alwaysThinkingModelIDs: Set<String> = [
+        "claude-fable-5-2",
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
+    ]
+
     /// Whether this request needs the Anthropic thinking-budget headroom.
     static func requiresAnthropicThinkingHeadroom(
         providerType: ProviderType?,
@@ -32,8 +39,25 @@ enum RouterRequestSupport {
         reasoningEnabled: Bool
     ) -> Bool {
         providerType == .router
-            && (reasoningEnabled || modelID.lowercased() == "claude-fable-5-2")
+            && (reasoningEnabled || alwaysThinkingModelIDs.contains(modelID.lowercased()))
             && isAnthropicRoutedModelID(modelID)
+    }
+
+    /// Router documents `none` as the way to skip reasoning. Leaving `reasoning` out keeps
+    /// the model's own default, so Off has to be sent wherever the band includes `none`.
+    static func sendsExplicitReasoningOff(
+        providerType: ProviderType?,
+        modelID: String,
+        reasoning: ReasoningControls?,
+        declaredEfforts: [ReasoningEffort]?
+    ) -> Bool {
+        guard providerType == .router, let reasoning,
+              !reasoning.enabled || reasoning.effort == ReasoningEffort.none else { return false }
+        return ModelCapabilityRegistry.supportedReasoningEfforts(
+            for: .router,
+            modelID: modelID,
+            declaredEfforts: declaredEfforts
+        ).contains(.none)
     }
 
     /// Anthropic rejects any explicit temperature other than 1 while thinking is on:

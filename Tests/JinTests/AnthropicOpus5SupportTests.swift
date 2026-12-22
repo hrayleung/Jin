@@ -33,14 +33,12 @@ final class AnthropicOpus5SupportTests: XCTestCase {
         XCTAssertTrue(opus5.capabilities.contains(.vision))
     }
 
-    func testOpus55LeadsTheAnthropicPreferenceLadder() {
+    func testNewestOpusLeadsTheAnthropicPreferenceLadder() {
         // The ladder drives both the picker default and the fallback a fresh conversation
-        // lands on, so it has to move with the flagship — Opus 5.5 (2026-09-22).
-        XCTAssertEqual(ChatModelSelectionSupport.preferredAnthropicModelOrder.first, "claude-opus-5-5")
+        // lands on, so it has to move with the flagship — Opus 5.6 (2026-12-21).
         XCTAssertEqual(
-            ChatModelSelectionSupport.preferredAnthropicModelOrder.dropFirst().first,
-            "claude-opus-5",
-            "Opus 5 stays next in line behind Opus 5.5"
+            Array(ChatModelSelectionSupport.preferredAnthropicModelOrder.prefix(3)),
+            ["claude-opus-5-6", "claude-opus-5-5", "claude-opus-5"]
         )
     }
 

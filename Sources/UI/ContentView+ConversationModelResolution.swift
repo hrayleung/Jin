@@ -116,6 +116,9 @@ extension ContentView {
            let m25 = models.first(where: { $0.id == "MiniMax-M2.5" }) {
             return m25.id
         }
+        if providerID == "kimi-for-coding", let k32Flash = models.first(where: { $0.id == "k3.2-flash" }) {
+            return k32Flash.id
+        }
         if providerID == "kimi-for-coding", let k3 = models.first(where: { $0.id == "k3" }) {
             return k3.id
         }
@@ -212,7 +215,7 @@ extension ContentView {
         "xai": "grok-4.7",
         "deepseek": "deepseek-flash",
         "zhipu-coding-plan": "glm-5.3[1m]",
-        "kimi-for-coding": "k3",
+        "kimi-for-coding": "k3.2-flash",
         "minimax": "MiniMax-M2.7",
         "minimax-coding-plan": "MiniMax-M2.7",
         "deepinfra": "moonshotai/Kimi-K3",

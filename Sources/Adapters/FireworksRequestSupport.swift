@@ -75,11 +75,12 @@ extension FireworksAdapter {
                         modelID: modelID
                     )
                 }
-            } else if reasoning.enabled == false || (reasoning.effort ?? ReasoningEffort.none) == .none {
+            } else if reasoning.enabled == false || reasoning.effort == .some(.none) {
                 if !isMiniMaxM2FamilyModel {
-                    body["reasoning_effort"] = "none"
+                    body["reasoning_effort"] = reasoningEffortWhenOff(modelID: modelID)
                 }
             } else if let effort = reasoning.effort {
+                // On/off-only models leave effort nil, and reasoning is on by default.
                 body["reasoning_effort"] = mapReasoningEffort(effort, modelID: modelID)
             }
         }
@@ -203,6 +204,26 @@ extension FireworksAdapter {
             return lower
         }
         return "audio/wav"
+    }
+
+    /// `none`, or the lowest level for a model that always reasons.
+    private func reasoningEffortWhenOff(modelID: String) -> String {
+        let declaredEfforts = OpenAICompatibleReasoningSupport.declaredReasoningEfforts(
+            providerConfig: providerConfig,
+            modelID: modelID
+        )
+        if ModelSettingsResolver.defaultReasoningCanDisable(
+            for: .fireworks,
+            modelID: modelID,
+            declaredEfforts: declaredEfforts
+        ) {
+            return "none"
+        }
+        return ModelCapabilityRegistry.supportedReasoningEfforts(
+            for: .fireworks,
+            modelID: modelID,
+            declaredEfforts: declaredEfforts
+        ).first?.rawValue ?? "low"
     }
 
     private func mapReasoningEffort(_ effort: ReasoningEffort, modelID: String) -> String {

@@ -62,7 +62,7 @@ final class AnthropicHaiku55SupportTests: XCTestCase {
 
     func testHaiku55IsTheHaikuHeadWithoutReorderingOpusOrSonnet() throws {
         let order = ChatModelSelectionSupport.preferredAnthropicModelOrder
-        XCTAssertEqual(order.first, "claude-opus-5-5")
+        XCTAssertEqual(order.first, "claude-opus-5-6")
         let sonnet55 = try XCTUnwrap(order.firstIndex(of: "claude-sonnet-5-5"))
         let sonnet5 = try XCTUnwrap(order.firstIndex(of: "claude-sonnet-5"))
         let sonnet45 = try XCTUnwrap(order.firstIndex(of: "claude-sonnet-4-5-20250929"))

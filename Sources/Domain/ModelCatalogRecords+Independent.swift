@@ -65,6 +65,19 @@ extension ModelCatalog {
                maxOutputTokens: 128_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high),
                isFullySupported: true, isSeeded: true),
+        // Opus 5.6 (platform.claude.com opus-5-6 overview, what's-new and migration guide,
+        // released 2026-12-21): 1M context / 128k output, low…max effort with `medium` as the
+        // default. Thinking is always on: `disabled`, `between_tools` and `budget_tokens`
+        // all 400. Thinking blocks are checked against the request prefix, so replay sends
+        // the documented drop policy (AnthropicModelLimits.requiresThinkingBindingControls).
+        // Fast mode is not offered on the Claude API, only on Google Cloud. Needs 30-day
+        // data retention.
+        Record(id: "claude-opus-5-6", displayName: "Claude Opus 5.6",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .codeExecution],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium, supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: true),
         // Opus 5.5 (platform.claude.com opus-5-5 overview + what's-new, released
         // 2026-09-22): 1M context / 128k output, full low…max effort ladder, but the
         // default effort flips to `medium` and thinking is adaptive-ONLY — both
@@ -99,6 +112,15 @@ extension ModelCatalog {
                contextWindow: 1_000_000,
                maxOutputTokens: 128_000,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .high),
+               isFullySupported: true, isSeeded: true),
+        // Sonnet 5.6 (platform.claude.com sonnet-5-6 overview, what's-new and migration
+        // guide, released 2026-12-21): same limits and always-on thinking surface as
+        // Opus 5.6. The default effort is `medium`, not Sonnet 5.5's `high`. No fast mode.
+        Record(id: "claude-sonnet-5-6", displayName: "Claude Sonnet 5.6",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching, .nativePDF, .codeExecution],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .medium, supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
                isFullySupported: true, isSeeded: true),
         // Sonnet 5.5 (platform.claude.com models/sonnet-5-5 overview + what's-new, released
         // 2026-09-28): 1M context / 128k output, text+image input, adaptive thinking on by
@@ -249,6 +271,20 @@ extension ModelCatalog {
     // MARK: DeepInfra
 
     static let deepInfraRecords: [Record] = [
+        // DeepInfra model metadata and per-model chat schemas, 2026-12-22. It publishes no
+        // output limit for either model.
+        Record(id: "meta-models/Muse-Glimmer-1.5-30B", displayName: "Muse Glimmer 1.5 30B",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .xhigh,
+                   supportedEfforts: [.low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "inclusionAI/Ling-3.2-flash", displayName: "Ling 3.2 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 262_144,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
         // DeepInfra live /models/list + model pages (2026-11-20 through 2026-11-26).
         // Toggle reasoning kept conservative where model-specific effort bands are
         // unpublished on DeepInfra. Video is omitted without a live video probe.
@@ -676,6 +712,20 @@ extension ModelCatalog {
     // MARK: Together AI
 
     static let togetherRecords: [Record] = [
+        // docs.together.ai serverless models and reasoning pages, 2026-12-22.
+        Record(id: "tencent/Hy4", displayName: "Hy4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
+        // Together doesn't say how to control Ripple's reasoning.
+        Record(id: "ricursive-ai/Ripple-65B-Preview", displayName: "Ripple 65B Preview",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 131_072,
+               maxOutputTokens: 131_072,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
         // StepFun Step 5 (docs.together.ai/docs/serverless/models + changelog, 2026-12-02):
         // 1,048,576 context, NVFP4, text + image input, function calling, reasoning.
         // Max output and effort ladder are unpublished on Together's table -> conservative nil / toggle.
@@ -1611,6 +1661,42 @@ extension ModelCatalog {
     // MARK: Fireworks
 
     static let fireworksRecords: [Record] = [
+        // Fireworks model library and serverless modes, 2026-12-22. Neither model's default
+        // effort is published.
+        Record(id: "accounts/fireworks/models/qwen4-max", displayName: "Qwen4 Max",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 262_144,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/qwen4-max-spot", displayName: "Qwen4 Max (Spot)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 262_144,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   supportedEfforts: [.none, .low, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
+        // Built on GLM-5.3 Flash; its page lists function calling as not supported.
+        // The `-us` ID is the older name for the same model.
+        Record(id: "accounts/fireworks/models/ultramarine-1-flash", displayName: "Ultramarine 1 Flash",
+               capabilities: [.streaming, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/models/ultramarine-1-flash-us", displayName: "Ultramarine 1 Flash (US)",
+               capabilities: [.streaming, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // Fireworks serverless additions (2026-11-20 through 2026-11-25):
         // Hy4 Flash (fireworks.ai/models/fireworks/hy4-flash, 524K context, image, tools).
         Record(id: "accounts/fireworks/models/hy4-flash", displayName: "Hy4 Flash",
@@ -2436,11 +2522,11 @@ extension ModelCatalog {
 
     static let cerebrasRecords: [Record] = [
         // Cerebras public model catalog (inference-docs.cerebras.ai): 128,000 context (paid) / 64,000 (free),
-        // 40,000 max output tokens (max_completion_tokens). Streaming, tool calling, reasoning.
-        // Vision is withheld because CerebrasAdapter in Jin does not encode images yet.
+        // 40,000 max output tokens (max_completion_tokens). Streaming, tool calling, reasoning,
+        // and image input as base64 PNG or JPEG.
         // Reasoning configurable via reasoning_effort (.none, .low, .medium, .high, default high).
         Record(id: "qwen-3.8-27b", displayName: "Qwen 3.8 27B",
-               capabilities: [.streaming, .toolCalling, .reasoning],
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 128_000,
                maxOutputTokens: 40_000,
                reasoningConfig: ModelReasoningConfig(
@@ -2449,6 +2535,16 @@ extension ModelCatalog {
                    supportedEfforts: [.none, .low, .medium, .high]
                ),
                isFullySupported: true, isSeeded: true),
+        // Limited preview since 2026-12-09. Limits are for paid accounts; the free tier gets
+        // 64K context and 32K output.
+        Record(id: "inkling-2-small", displayName: "Inkling 2 Small",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 262_144,
+               maxOutputTokens: 40_960,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // Retires from Cerebras 2026-05-27 — keep record for in-flight chats but drop "fully supported" badge.
         Record(id: "qwen-3-235b-a22b-instruct-2507", displayName: "Qwen 3 235B A22B Instruct 2507 (Deprecated)",
                capabilities: [.streaming, .toolCalling],
@@ -2472,6 +2568,24 @@ extension ModelCatalog {
     // MARK: SambaNova
 
     static let sambaNovaRecords: [Record] = [
+        // Limits from SambaNova's live /v1/models, 2026-12-22. Both models always reason.
+        Record(id: "GLM-5.3", displayName: "GLM-5.3",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        // SambaNova doesn't list its effort levels; these are MiniMax's own.
+        Record(id: "MiniMax-M3.1-Flash", displayName: "MiniMax M3.1 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // Seeded — appear in the model picker on first launch
         Record(id: "MiniMax-M3", displayName: "MiniMax M3",
                capabilities: [.streaming, .toolCalling, .reasoning],
@@ -2680,12 +2794,10 @@ extension ModelCatalog {
 
     // MARK: Kimi for Coding
 
-    // Model IDs verified against the official Kimi Code docs (kimi.com/code/docs,
-    // 2026-09): exactly four IDs exist — `k3`, `k3-256k` (fixed-256K context twin of
-    // K3), `kimi-for-coding`, `kimi-for-coding-highspeed`. The 1M
+    // The seven model IDs in the Kimi Code docs (kimi.com/code/docs, 2026-12-22). The 1M
     // context is an entitlement of `k3` (Allegretto+/Pro+), not a separate model ID,
     // so no `k3[1m]` record is seeded; `k3` context stays at the Moderato-tier
-    // 262,144.
+    // 262,144. Kimi marks `k3` and `k3-256k` as retiring soon.
     //
     // `kimi-for-coding` is upgraded in place to K2.8 Preview: 1,048,576 context,
     // `reasoning_effort` low/high/max defaulting to max. Docs describe image+video
@@ -2695,49 +2807,62 @@ extension ModelCatalog {
     // in AnthropicModelLimits is carried over from K2.7 and still applies).
     // `kimi-for-coding-highspeed` remains K2.7 Code HighSpeed at 262,144.
     //
-    // Thinking is always on for the whole lineup: requests without thinking are
-    // silently routed away, so the toggle records are locked on by the resolver
-    // (kimiForCodingAlwaysOnReasoningModelIDs). K3-family docs now list
-    // `reasoning_effort` low/high/max defaulting to `high`, but the endpoint's wire
-    // shape for it is unverified (the plan is Anthropic-shaped /v1/messages and the
-    // adapter deliberately sends no thinking field for `k3`), so `k3`/`k3-256k`
-    // keep reasoningConfig nil. K3 vision is undocumented on this endpoint and
-    // stays off.
+    // Thinking is always on for the whole lineup, so the resolver locks it on. Every model
+    // except K2.7 Code HighSpeed takes low/high/max, sent as `output_config.effort`
+    // (platform.kimi.ai/docs/api/messages and Kimi's own CLI).
     static let kimiForCodingRecords: [Record] = [
         // Kimi K3.1 Pro & K3.1 Pro HighSpeed (kimi.com/code/docs/kimi-code/models.html +
         // whats-new.html 2026-10-23 + models.dev `kimi-code-plan-global`):
         // 1,048,576 context / 262,144 max output, multimodal text+image(+video upstream,
-        // `.vision` claimed)→text, always-on thinking (`reasoning_effort` low/high/max
-        // default max; closing thinking returns 400). Like `k3`, the effort wire shape on
-        // the Anthropic-shaped `/v1/messages` endpoint is unverified, so `reasoningConfig`
-        // stays nil and the adapter omits `thinking` so the server applies its default `max`.
+        // `.vision` claimed)→text, always-on thinking (closing it returns 400).
         Record(id: "k3.1-pro", displayName: "Kimi K3.1 Pro",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_048_576,
                maxOutputTokens: 262_144,
-               reasoningConfig: nil,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: true),
         Record(id: "k3.1-pro-highspeed", displayName: "Kimi K3.1 Pro HighSpeed",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_048_576,
                maxOutputTokens: 262_144,
-               reasoningConfig: nil,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: true),
+        // Released 2026-12-21 and included in every coding plan.
+        Record(id: "k3.2-flash", displayName: "Kimi K3.2 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: true),
         Record(id: "k3", displayName: "Kimi K3",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 262_144,
-               reasoningConfig: nil,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: true),
         Record(id: "k3-256k", displayName: "Kimi K3 (256K)",
                capabilities: [.streaming, .toolCalling, .reasoning],
                contextWindow: 262_144,
-               reasoningConfig: nil,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: true),
         Record(id: "kimi-for-coding", displayName: "Kimi K2.8 Preview",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
                contextWindow: 1_048_576,
                maxOutputTokens: 262_144,
-               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
                isFullySupported: true, isSeeded: true),
         Record(id: "kimi-for-coding-highspeed", displayName: "Kimi K2.7 Code HighSpeed",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning],
@@ -2761,6 +2886,30 @@ extension ModelCatalog {
                maxOutputTokens: 131_072,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max),
                isFullySupported: true, isSeeded: true),
+        // OpenCode Go docs and /inference/go/openai/v1/models, 2026-12-22. LongCat 2.5 publishes
+        // no reasoning control.
+        Record(id: "glm-5.3-fast", displayName: "GLM-5.3 Fast",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "kimi-k3.1-pro-fast", displayName: "Kimi K3.1 Pro Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "longcat-2.5", displayName: "LongCat-2.5",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 262_144,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
         // OpenCode Go /inference/go/v1/models, December 2026 census additions.
         // `video` input modalities omitted without a live video probe.
         Record(id: "minimax-m4", displayName: "MiniMax M4",
@@ -3062,8 +3211,8 @@ extension ModelCatalog {
         // 131,072 output, text+image input. Thinking is always-on and
         // reasoning_effort accepts only "max" (models.dev reasoning_options;
         // Moonshot docs) — the endpoint applies max when the field is omitted, so
-        // reasoningConfig stays nil and Jin sends no reasoning shape (same pattern
-        // as the `k3` Kimi for Coding record). .videoInput IS claimed: a live probe
+        // reasoningConfig stays nil and Jin sends no reasoning shape.
+        // .videoInput IS claimed: a live probe
         // (2026-08-22) of a four-segment colour clip sent as
         // `{"type":"video_url","video_url":{"url":"data:video/mp4;base64,…"}}` — the
         // exact part `openAIInputVideoPart` builds — answered "red, yellow, blue,

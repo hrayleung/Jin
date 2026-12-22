@@ -249,6 +249,8 @@ final class SpeechProviderModelCatalogTests: XCTestCase {
             SpeechProviderModelCatalog.defaultSpeechToTextChoices(for: .mistral).map(\.id),
             [
                 "voxtral-mini-2602",
+                "voxtral-mini-transcribe-3-1",
+                "voxtral-small-transcribe-3-1",
                 "voxtral-mini-transcribe-3-0",
                 "voxtral-small-transcribe-3-0",
                 "voxtral-mini-latest"
@@ -335,7 +337,7 @@ final class SpeechProviderModelCatalogTests: XCTestCase {
         )
         XCTAssertEqual(
             SpeechProviderModelCatalog.defaultTextToSpeechChoices(for: .mistral).map(\.id),
-            ["voxtral-mini-tts-2603", "voxtral-mini-tts-3-0"]
+            ["voxtral-mini-tts-2603", "voxtral-mini-tts-3-1", "voxtral-mini-tts-3-0"]
         )
         XCTAssertEqual(
             SpeechProviderModelCatalog.defaultTextToSpeechChoices(for: .xiaomiMiMo).map(\.id),

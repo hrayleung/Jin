@@ -37,12 +37,12 @@ final class KimiForCodingProviderIntegrationTests: XCTestCase {
         XCTAssertEqual(provider.baseURL, ProviderType.kimiForCoding.defaultBaseURL)
         XCTAssertEqual(
             provider.models.map(\.id),
-            ["k3.1-pro", "k3.1-pro-highspeed", "k3", "k3-256k", "kimi-for-coding", "kimi-for-coding-highspeed"]
+            ["k3.1-pro", "k3.1-pro-highspeed", "k3.2-flash", "k3", "k3-256k", "kimi-for-coding", "kimi-for-coding-highspeed"]
         )
     }
 
     func testKimiForCodingCatalogMetadata() {
-        // Exactly the six documented model IDs are seeded; the 1M context is an
+        // Exactly the seven documented model IDs are seeded; the 1M context is an
         // entitlement of `k3` / `k3.1-pro`, not a separate `[1m]` model ID.
         XCTAssertNil(ModelCatalog.entry(for: "k3[1m]", provider: .kimiForCoding))
         XCTAssertNil(ModelCatalog.entry(for: "k3.1-pro[1m]", provider: .kimiForCoding))
@@ -53,7 +53,6 @@ final class KimiForCodingProviderIntegrationTests: XCTestCase {
         XCTAssertEqual(k31Pro.maxOutputTokens, 262_144)
         XCTAssertTrue(k31Pro.capabilities.contains(.vision))
         XCTAssertTrue(k31Pro.capabilities.contains(.reasoning))
-        XCTAssertNil(k31Pro.reasoningConfig)
 
         let k31ProHighspeed = ModelCatalog.modelInfo(for: "k3.1-pro-highspeed", provider: .kimiForCoding)
         XCTAssertEqual(k31ProHighspeed.name, "Kimi K3.1 Pro HighSpeed")
@@ -61,20 +60,15 @@ final class KimiForCodingProviderIntegrationTests: XCTestCase {
         XCTAssertEqual(k31ProHighspeed.maxOutputTokens, 262_144)
         XCTAssertTrue(k31ProHighspeed.capabilities.contains(.vision))
         XCTAssertTrue(k31ProHighspeed.capabilities.contains(.reasoning))
-        XCTAssertNil(k31ProHighspeed.reasoningConfig)
 
-        // K3's effort wire shape is unverified on this Anthropic-shaped endpoint —
-        // the record exposes no reasoning control shape and the adapter sends no
-        // thinking field. `k3-256k` is the fixed-256K twin with the same surface.
+        // `k3-256k` is the fixed-256K twin with the same surface.
         let k3 = ModelCatalog.modelInfo(for: "k3", provider: .kimiForCoding)
         XCTAssertEqual(k3.contextWindow, 262_144)
         XCTAssertTrue(k3.capabilities.contains(.reasoning))
-        XCTAssertNil(k3.reasoningConfig)
 
         let k3_256k = ModelCatalog.modelInfo(for: "k3-256k", provider: .kimiForCoding)
         XCTAssertEqual(k3_256k.contextWindow, 262_144)
         XCTAssertTrue(k3_256k.capabilities.contains(.reasoning))
-        XCTAssertNil(k3_256k.reasoningConfig)
 
         // `kimi-for-coding` upgraded in place to K2.8 Preview (1M context). Max
         // output is unpublished — the 262,144 K2.7 bound is carried over.
@@ -84,7 +78,17 @@ final class KimiForCodingProviderIntegrationTests: XCTestCase {
         XCTAssertEqual(kimiForCoding.maxOutputTokens, 262_144)
         XCTAssertTrue(kimiForCoding.capabilities.contains(.vision))
         XCTAssertTrue(kimiForCoding.capabilities.contains(.reasoning))
-        XCTAssertEqual(kimiForCoding.reasoningConfig?.type, .toggle)
+
+        // Kimi's effort table: low/high/max everywhere except K2.7 Code HighSpeed.
+        for (id, defaultEffort) in [
+            ("k3.2-flash", ReasoningEffort.high), ("k3.1-pro", .high), ("k3.1-pro-highspeed", .high),
+            ("k3", .high), ("k3-256k", .high), ("kimi-for-coding", .max)
+        ] {
+            let config = ModelCatalog.modelInfo(for: id, provider: .kimiForCoding).reasoningConfig
+            XCTAssertEqual(config?.type, .effort, id)
+            XCTAssertEqual(config?.defaultEffort, defaultEffort, id)
+            XCTAssertEqual(config?.supportedEfforts, [.low, .high, .max], id)
+        }
 
         let highspeed = ModelCatalog.modelInfo(for: "kimi-for-coding-highspeed", provider: .kimiForCoding)
         XCTAssertEqual(highspeed.contextWindow, 262_144)
@@ -94,28 +98,29 @@ final class KimiForCodingProviderIntegrationTests: XCTestCase {
     }
 
     func testKimiForCodingReasoningDisableLockAndMaxOutput() {
-        let kimiForCoding = ModelCatalog.modelInfo(for: "kimi-for-coding", provider: .kimiForCoding)
-        let resolvedK27 = ModelSettingsResolver.resolve(model: kimiForCoding, providerType: .kimiForCoding)
-        XCTAssertFalse(resolvedK27.reasoningCanDisable)
+        for id in ModelCatalog.seededModels(for: .kimiForCoding).map(\.id) {
+            let model = ModelCatalog.modelInfo(for: id, provider: .kimiForCoding)
+            XCTAssertFalse(ModelSettingsResolver.resolve(model: model, providerType: .kimiForCoding).reasoningCanDisable, id)
+            XCTAssertEqual(AnthropicModelLimits.resolvedMaxTokens(requested: nil, for: id), 262_144, id)
+        }
+    }
 
-        let highspeed = ModelCatalog.modelInfo(for: "kimi-for-coding-highspeed", provider: .kimiForCoding)
-        let resolvedHighspeed = ModelSettingsResolver.resolve(model: highspeed, providerType: .kimiForCoding)
-        XCTAssertFalse(resolvedHighspeed.reasoningCanDisable)
-
-        let k3 = ModelCatalog.modelInfo(for: "k3", provider: .kimiForCoding)
-        let resolvedK3 = ModelSettingsResolver.resolve(model: k3, providerType: .kimiForCoding)
-        XCTAssertTrue(resolvedK3.reasoningCanDisable)
-
-        let k3_256k = ModelCatalog.modelInfo(for: "k3-256k", provider: .kimiForCoding)
-        let resolvedK3256k = ModelSettingsResolver.resolve(model: k3_256k, providerType: .kimiForCoding)
-        XCTAssertTrue(resolvedK3256k.reasoningCanDisable)
-
-        XCTAssertEqual(AnthropicModelLimits.maxOutputTokens(for: "k3.1-pro"), 262_144)
-        XCTAssertEqual(AnthropicModelLimits.maxOutputTokens(for: "k3.1-pro-highspeed"), 262_144)
-        XCTAssertEqual(AnthropicModelLimits.maxOutputTokens(for: "kimi-for-coding"), 262_144)
-        XCTAssertEqual(AnthropicModelLimits.maxOutputTokens(for: "kimi-for-coding-highspeed"), 262_144)
-        XCTAssertEqual(AnthropicModelLimits.resolvedMaxTokens(requested: nil, for: "kimi-for-coding"), 262_144)
-        XCTAssertEqual(AnthropicModelLimits.resolvedMaxTokens(requested: nil, for: "k3.1-pro"), 262_144)
+    func testNewChatsPreferK32FlashOverTheRetiringK3() {
+        func preferred(_ ids: [String]) -> String? {
+            ChatModelSelectionSupport.preferredModelID(
+                in: ids.map { ModelCatalog.modelInfo(for: $0, provider: .kimiForCoding) },
+                providerID: "kimi-for-coding",
+                providers: [ProviderConfigEntity(
+                    id: "kimi-for-coding", name: "Kimi for Coding",
+                    typeRaw: ProviderType.kimiForCoding.rawValue, modelsData: Data()
+                )],
+                geminiPreferredModelOrder: []
+            )
+        }
+        XCTAssertEqual(preferred(["k3.1-pro", "k3", "k3.2-flash", "kimi-for-coding"]), "k3.2-flash")
+        XCTAssertEqual(preferred(["k3.1-pro", "k3", "kimi-for-coding"]), "k3")
+        XCTAssertEqual(preferred(["k3.1-pro", "kimi-for-coding"]), "kimi-for-coding")
+        XCTAssertEqual(ContentView.absoluteFallbackModelIDs["kimi-for-coding"], "k3.2-flash")
     }
 
     func testKimiForCodingBaseURLNormalizationAppendsV1() async {
