@@ -3,6 +3,16 @@
     <channel>
         <title>Jin</title>
         <item>
+            <title>1.5.4</title>
+            <pubDate>Tue, 22 Dec 2026 14:24:48 +0800</pubDate>
+            <link>https://github.com/hrayleung/Jin/releases</link>
+            <sparkle:version>841</sparkle:version>
+            <sparkle:shortVersionString>1.5.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.5.4/Jin-1.5.4.zip" length="30312141" type="application/octet-stream" sparkle:edSignature="7H374fstyW06O+ry2DvMRk8ok9AR+Zz7nE3j8wYBiI4yrTB+zHSPP3G0cIGRfLu6PJ4hBMfN63ghZ3Db8fwCDw=="/>
+        </item>
+        <item>
             <title>1.5.3</title>
             <pubDate>Sat, 19 Dec 2026 16:31:46 +0800</pubDate>
             <link>https://github.com/hrayleung/Jin/releases</link>
@@ -91,16 +101,6 @@
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
             <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.5/Jin-1.4.5.zip" length="29988998" type="application/octet-stream" sparkle:edSignature="6n5UPixAQzSIbKsojAUK+FUu467AQSiLHq0snohxiST30HWUU2dHB8yxUqWqL7i6SpeG8qaOG/9f8lSTPvb2CQ=="/>
-        </item>
-        <item>
-            <title>1.4.4</title>
-            <pubDate>Thu, 26 Nov 2026 03:01:12 -0800</pubDate>
-            <link>https://github.com/hrayleung/Jin/releases</link>
-            <sparkle:version>814</sparkle:version>
-            <sparkle:shortVersionString>1.4.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/hrayleung/Jin/releases/download/v1.4.4/Jin-1.4.4.zip" length="29988118" type="application/octet-stream" sparkle:edSignature="SNf/RDFJcoMcZBi+IVnxQaY1182giyp40PyMPUPwr2qNQicdSzszbuymFcDKx/b0Dl65Pezj/WHhbtbK82sVCg=="/>
         </item>
         <item>
             <title>0.70</title>
