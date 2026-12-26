@@ -87,6 +87,10 @@ extension DatabricksAdapter {
         "databricks-gemini-4-carbon",
         "system.ai.gemini-4-carbon",
         "system.ai.gemini-4-neon",
+        "system.ai.gemini-helium",
+        // Claude 5.6 returns 400 for any custom value.
+        "system.ai.claude-opus-5-6",
+        "system.ai.claude-sonnet-5-6",
     ]
 
     private func modelRejectsCustomSampling(_ modelID: String) -> Bool {
@@ -126,7 +130,9 @@ extension DatabricksAdapter {
         switch effort {
         case .none:
             body["reasoning_effort"] = declaredEfforts?.contains(.none) == true ? "none" : "low"
-        case .minimal, .low:
+        case .minimal:
+            body["reasoning_effort"] = declaredEfforts?.contains(.minimal) == true ? "minimal" : "low"
+        case .low:
             body["reasoning_effort"] = "low"
         case .medium:
             body["reasoning_effort"] = "medium"

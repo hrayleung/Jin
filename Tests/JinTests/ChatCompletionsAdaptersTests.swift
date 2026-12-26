@@ -4168,8 +4168,8 @@ final class ChatCompletionsAdaptersTests: XCTestCase {
                 let root = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: Any])
                 XCTAssertEqual(root["model"] as? String, modelID)
                 XCTAssertNil(root["temperature"], "\(modelID) must omit temperature (gateway rejects non-default)")
-                // top_p is not locked by Moonshot's fixed-temp rule; still allowed.
-                XCTAssertEqual(root["top_p"] as? Double, 0.95)
+                // Go's live model list says `top_p: false` for K3; the older models still take it.
+                XCTAssertEqual(root["top_p"] as? Double, modelID == "kimi-k3" ? nil : 0.95)
                 XCTAssertEqual(root["max_tokens"] as? Int, 256)
 
                 let response: [String: Any] = [

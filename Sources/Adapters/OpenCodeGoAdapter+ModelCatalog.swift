@@ -32,7 +32,7 @@ extension OpenCodeGoAdapter {
                 // `input` accepts a bare string, and `max_output_tokens` has a documented
                 // minimum of 16.
                 request = try makeAuthorizedJSONRequest(
-                    url: validatedURL("\(Self.hardcodedBaseURL)/responses"),
+                    url: validatedURL("\(Self.inferenceBaseURL(for: modelID))/responses"),
                     apiKey: key,
                     body: [
                         "model": modelID,

@@ -272,6 +272,7 @@ enum ModelCapabilityRegistry {
         "gemini-4-carbon-cyber-permissive",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
+        "gemini-helium-cyber-permissive",
         "gemini-3.1-pro-preview",
         "gemini-3-pro-preview",
         "gemini-3-flash-preview",
@@ -427,6 +428,7 @@ enum ModelCapabilityRegistry {
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
+        "gemini-helium-cyber-permissive",
         "gemini-4-carbon",
         "gemini-4-carbon-cyber-permissive",
         "gemini-4-hydrogen",
@@ -1277,7 +1279,10 @@ enum ModelCapabilityRegistry {
                      "quiverai/arrow-2",
                      "quiverai/arrow-2-telos",
                      "inclusionai/ling-3.0-flash-vl",
-                     "inclusionai/ling-3.0-flash-sante"].contains(lower)
+                     "inclusionai/ling-3.0-flash-sante",
+                     "moonshotai/kimi-k3.2-flash",
+                     "tencent/hy4.1-flash",
+                     "upstage/solar-mini-4.5"].contains(lower)
         case .baseten:
             return lower != "moonshotai/kimi-k3.1-pro"
         default:
@@ -2112,7 +2117,7 @@ enum ModelCapabilityRegistry {
         if gemini37FlashEffortModelIDs.contains(id) {
             return defaultReasoningEfforts
         }
-        if id == "gemini-helium" {
+        if id == "gemini-helium" || id == "gemini-helium-cyber-permissive" {
             return [.minimal, .low, .medium, .high, .xhigh]
         }
         if GeminiModelConstants.geminiXHighThinkingModelIDs.contains(id) {
@@ -2308,6 +2313,7 @@ enum ModelCapabilityRegistry {
     private static func defaultGeminiReasoningConfig(lowerModelID: String) -> ModelReasoningConfig {
         let canonical = canonicalGoogleModelID(lowerModelID: lowerModelID)
         if canonical == "gemini-helium"
+            || canonical == "gemini-helium-cyber-permissive"
             || canonical == "gemini-4-hydrogen"
             || canonical == "gemini-4-carbon-cyber-permissive"
             || lowerModelID.contains("gemini-3-pro") {

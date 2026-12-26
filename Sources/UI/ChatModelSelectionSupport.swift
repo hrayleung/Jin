@@ -58,10 +58,12 @@ enum ChatModelSelectionSupport {
     ]
     static let preferredOMPPassModelOrder: [String] = [
         "deepseek/deepseek-v4.1-flash",
+        "anthropic/claude-opus-5-6",
         "anthropic/claude-opus-5-5",
         "openai/gpt-6.3-astra",
         "google/gemini-4-neon",
         "anthropic/claude-fable-5-2",
+        "anthropic/claude-sonnet-5-6",
         "anthropic/claude-sonnet-5-5",
         "anthropic/claude-haiku-5-5",
     ]

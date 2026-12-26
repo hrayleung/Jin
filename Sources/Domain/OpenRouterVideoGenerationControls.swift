@@ -106,6 +106,7 @@ enum OpenRouterVideoModelSupport {
         "bytedance/seedance-2.5",
         "bytedance/seedance-2.5-flash",
         "bytedance/seedance-2.6",
+        "bytedance/seedance-2.6-flash",
     ]
 
     static let genericAspectRatios: [OpenRouterVideoAspectRatio] = [
@@ -140,8 +141,10 @@ enum OpenRouterVideoModelSupport {
         case "bytedance/seedance-2.5":
             // API accepts every integer 4...30; curate the menu for scanability.
             return [4, 6, 8, 10, 12, 15, 20, 25, 30]
-        case "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6":
+        case "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6", "bytedance/seedance-2.6-flash":
             return [-1] + Array(4...30)
+        case "tbc/mischief-2":
+            return [5, 10, 15]
         case "meta/muse-video-2":
             return Array(4...30)
         case "x-ai/grok-imagine-video-1.5-lite":
@@ -157,8 +160,11 @@ enum OpenRouterVideoModelSupport {
         if isFlux31Video(modelID) { return genericAspectRatios + [.ratio2x1] }
         if happyWanModelIDs.contains(modelID.lowercased()) { return seedance25AspectRatios }
         switch modelID.lowercased() {
-        case "bytedance/seedance-2.5", "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6", "meta/muse-video-2":
+        case "bytedance/seedance-2.5", "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6",
+             "bytedance/seedance-2.6-flash", "meta/muse-video-2":
             return seedance25AspectRatios
+        case "tbc/mischief-2":
+            return [.ratio16x9, .ratio9x16]
         case "bytedance/seedance-1-5-pro",
              "bytedance/seedance-2.0",
              "bytedance/seedance-2.0-fast":
@@ -184,6 +190,10 @@ enum OpenRouterVideoModelSupport {
             return [.res480p, .res720p]
         case "bytedance/seedance-2.6":
             return [.res720p, .res1080p, .res4K]
+        case "bytedance/seedance-2.6-flash":
+            return [.res720p, .res1080p]
+        case "tbc/mischief-2":
+            return [.res768p]
         case "meta/muse-video-2":
             return [.res720p]
         case "x-ai/grok-imagine-video-1.5-lite":
@@ -197,7 +207,7 @@ enum OpenRouterVideoModelSupport {
 
     static func supportsAudio(for modelID: String) -> Bool {
         seedanceModelIDs.contains(modelID.lowercased()) || happyWanModelIDs.contains(modelID.lowercased())
-            || isFlux31Video(modelID)
+            || isFlux31Video(modelID) || modelID.lowercased() == "tbc/mischief-2"
     }
 
     static func supportsWatermark(for modelID: String) -> Bool {

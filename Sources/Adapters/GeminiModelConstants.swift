@@ -8,6 +8,7 @@ enum GeminiModelConstants {
     /// All known Gemini model IDs (lowercased) used for capability inference.
     static let knownModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -49,6 +50,7 @@ enum GeminiModelConstants {
     /// `thinkingBudget` returns HTTP 400 (ai.google.dev thinking docs, 2026-10-13).
     static let gemini4ModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -59,6 +61,7 @@ enum GeminiModelConstants {
 
     static let geminiXHighThinkingModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-hydrogen",
         "gemini-4-neon",
     ]
@@ -66,6 +69,7 @@ enum GeminiModelConstants {
     /// Gemini 3 & 4 thinkingLevel-capable models (lowercased).
     static let gemini3ModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -103,6 +107,7 @@ enum GeminiModelConstants {
     /// return an API error if set).
     static let customSamplingUnsupportedModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -199,6 +204,7 @@ enum GeminiModelConstants {
     /// Gemini 3 & 4 family models, plus Gemini 2.5 text models for Vertex.
     static let nativePDFModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",
@@ -295,6 +301,7 @@ enum GeminiModelConstants {
     static func supportsExplicitContextCaching(_ modelID: String) -> Bool {
         let canonical = canonicalTerminalModelID(modelID)
         return canonical != "gemini-helium"
+            && canonical != "gemini-helium-cyber-permissive"
             && canonical != "gemini-4-neon"
             && canonical != "gemini-nano-banana-3"
             && canonical != "gemini-nano-banana-2.1"

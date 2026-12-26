@@ -91,7 +91,6 @@ final class November2026ModelSupportTests: XCTestCase {
             (.vercelAIGateway, ["openai/gpt-image-2.6-flare", "openai/gpt-image-2.6-sunburst", "baseten/joey-1"]),
             (.openrouter, ["cohere/embed-5-pro", "cohere/embed-5-fast", "cohere/rerank-5-pro", "cohere/rerank-5-fast"]),
             (.together, ["moonshotai/Kimi-K3.1-Pro"]),
-            (.morphllm, ["morph-kimik31"]),
             (.baseten, ["decision-models/baseten-joey-2b-latest"]),
         ]
         for (provider, ids) in blocked {

@@ -11,7 +11,7 @@ extension ModelCatalog {
     //
     // Source of truth: `packages/catalog/src/compat/rules/providers/stencil.kdl`,
     // `runtime/behavior.kdl`, and `provider-models/stencil.ts` in can1357/oh-my-pi
-    // (verified 2026-12-18). Non-chat `/v1/systemone` judges (`jev-*`) and
+    // (verified 2026-12-26). Non-chat `/v1/systemone` judges (`jev-*`) and
     // non-streaming rankers (`stencil/whiskers-*`) are excluded from chat records.
 
     private static let ompPassVisionReasoning: ModelCapability = [
@@ -33,6 +33,20 @@ extension ModelCatalog {
                 type: .effort,
                 defaultEffort: .high,
                 supportedEfforts: [.low, .high, .max]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        Record(
+            id: "anthropic/claude-opus-5-6",
+            displayName: "Claude Opus 5.6",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_000_000,
+            maxOutputTokens: 128_000,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .medium,
+                supportedEfforts: [.low, .medium, .high, .xhigh, .max]
             ),
             isFullySupported: true,
             isSeeded: true
@@ -90,6 +104,20 @@ extension ModelCatalog {
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .high,
+                supportedEfforts: [.low, .medium, .high, .xhigh, .max]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        Record(
+            id: "anthropic/claude-sonnet-5-6",
+            displayName: "Claude Sonnet 5.6",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_000_000,
+            maxOutputTokens: 128_000,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .medium,
                 supportedEfforts: [.low, .medium, .high, .xhigh, .max]
             ),
             isFullySupported: true,
@@ -217,6 +245,20 @@ extension ModelCatalog {
                 type: .effort,
                 defaultEffort: .medium,
                 supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        // Free on Stencil Cloud, which publishes no output limit for it.
+        Record(
+            id: "meta/muse-glimmer-1.5",
+            displayName: "Muse Glimmer 1.5",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_048_576,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .xhigh,
+                supportedEfforts: [.low, .medium, .high, .xhigh]
             ),
             isFullySupported: true,
             isSeeded: true

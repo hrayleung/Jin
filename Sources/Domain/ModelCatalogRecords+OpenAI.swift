@@ -1645,6 +1645,32 @@ extension ModelCatalog {
     // MARK: Vercel AI Gateway
 
     static let vercelAIGatewayRecords: [Record] = [
+        // Vercel AI Gateway live /v1/models, fetched 2026-12-26. Vercel publishes no default effort,
+        // so these use the model makers' own. None of them publish `top_p`.
+        Record(id: "moonshotai/kimi-k3.2-flash", displayName: "Kimi K3.2 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "tencent/hy4.1-flash", displayName: "Hy4.1 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_024_000,
+               maxOutputTokens: 64_000,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .high]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "upstage/solar-mini-4.5", displayName: "Solar Mini 4.5",
+               capabilities: [.streaming, .toolCalling, .reasoning, .promptCaching],
+               contextWindow: 524_288,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .medium,
+                   supportedEfforts: [.none, .minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // Vercel AI Gateway live /v1/models, fetched 2026-12-22. None of these publish `top_p`.
         Record(id: "anthropic/claude-opus-5.6", displayName: "Claude Opus 5.6",
                capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
