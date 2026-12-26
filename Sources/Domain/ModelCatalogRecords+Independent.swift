@@ -271,6 +271,27 @@ extension ModelCatalog {
     // MARK: DeepInfra
 
     static let deepInfraRecords: [Record] = [
+        // DeepInfra model metadata and per-model chat schemas, 2026-12-26. GLM-5.4 and Ling 3.3 Flash
+        // also list video input; `.videoInput` stays unclaimed until a live probe.
+        Record(id: "zai-org/GLM-5.4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "tencent/Hy4.1-flash", displayName: "Hy4.1 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "inclusionAI/Ling-3.3-flash", displayName: "Ling 3.3 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 262_144,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
         // DeepInfra model metadata and per-model chat schemas, 2026-12-22. It publishes no
         // output limit for either model.
         Record(id: "meta-models/Muse-Glimmer-1.5-30B", displayName: "Muse Glimmer 1.5 30B",
@@ -1661,6 +1682,30 @@ extension ModelCatalog {
     // MARK: Fireworks
 
     static let fireworksRecords: [Record] = [
+        // Fireworks model pages and serverless modes, 2026-12-26. GLM always reasons; Hy4.1 Flash is
+        // on/off only.
+        Record(id: "accounts/fireworks/models/glm-5p4", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_040_000,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/routers/glm-5p3-flash-ultrafast", displayName: "GLM-5.3-Flash Ultra-fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_040_000,
+               maxOutputTokens: 131_072,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "accounts/fireworks/models/hy4p1-flash", displayName: "Hy4.1 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 524_288,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(type: .toggle),
+               isFullySupported: true, isSeeded: false),
         // Fireworks model library and serverless modes, 2026-12-22. Neither model's default
         // effort is published.
         Record(id: "accounts/fireworks/models/qwen4-max", displayName: "Qwen4 Max",
@@ -2886,6 +2931,32 @@ extension ModelCatalog {
                maxOutputTokens: 131_072,
                reasoningConfig: ModelReasoningConfig(type: .effort, defaultEffort: .max),
                isFullySupported: true, isSeeded: true),
+        // OpenCode Go live model list, 2026-12-26. SubQ Savant is Responses-routed, in beta there,
+        // and keeps `.nativePDF` off like `subq-savant-1.4-free`.
+        Record(id: "kimi-k3.2-flash", displayName: "Kimi K3.2 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "subq-savant-1.5", displayName: "SubQ Savant 1.5",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 4_194_304,
+               maxOutputTokens: 4_194_304,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "subq-savant-1.4", displayName: "SubQ Savant 1.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 4_194_304,
+               maxOutputTokens: 4_194_304,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
         // OpenCode Go docs and /inference/go/openai/v1/models, 2026-12-22. LongCat 2.5 publishes
         // no reasoning control.
         Record(id: "glm-5.3-fast", displayName: "GLM-5.3 Fast",
@@ -3875,14 +3946,40 @@ extension ModelCatalog {
     // MARK: MorphLLM
 
     static let morphLLMRecords: [Record] = [
-        // Official Morph model feed, 2026-11-05. Catalog-only: image, tool and
-        // reasoning serialization are not implemented by the current adapter.
-        Record(id: "morph-kimik31", displayName: "Kimi K3.1 Pro (Fast)",
-               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+        // Morph model feed and chat docs, 2026-12-26: each model takes images, tools and its own
+        // effort band, and rejects other effort values. K3.1 Fast has a 256K window.
+        Record(id: "morph-glm54", displayName: "GLM-5.4",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
                contextWindow: 1_048_576,
                maxOutputTokens: 1_048_576,
-               reasoningConfig: nil,
-               isFullySupported: false, isSeeded: false),
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "morph-glm54-fast", displayName: "GLM-5.4 Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .high, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "morph-kimik31", displayName: "Kimi K3.1 Pro",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 1_048_576,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "morph-kimik31-fast", displayName: "Kimi K3.1 Pro Fast",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 262_144,
+               maxOutputTokens: 262_144,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .low, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
         // Seeded — appear in the model picker on first launch
         Record(id: "morph-kimik3", displayName: "Kimi K3 (Fast)",
                capabilities: [.streaming],

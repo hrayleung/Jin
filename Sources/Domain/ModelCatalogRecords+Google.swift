@@ -412,6 +412,16 @@ extension ModelCatalog {
                    type: .effort, defaultEffort: .high,
                    supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
                isFullySupported: true, isSeeded: true),
+        // Gemini Helium for cyber (Vertex GA 2026-12-23, allowlist only): the Helium page gives it
+        // the same thinking levels as `gemini-helium`. Vertex-only ID.
+        Record(id: "gemini-helium-cyber-permissive", displayName: "Gemini Helium Cyber Permissive",
+               capabilities: [.streaming, .toolCalling, .vision, .videoInput, .audio, .reasoning, .promptCaching, .nativePDF, .codeExecution],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high, .xhigh]),
+               isFullySupported: true, isSeeded: false),
         // Vertex GA, November 18. The verified-enterprise model uses the same
         // single-segment output limit on GenerateContent.
         Record(id: "gemini-4-neon", displayName: "Gemini 4 Neon",
@@ -654,6 +664,41 @@ extension ModelCatalog {
     // red/yellow/blue/black clip. Models that are colour-approximate but clearly reading
     // frames (they report the crossfade colours — orange/olive) count as reading.
     static let openRouterRecords: [Record] = [
+        // OpenRouter live /api/v1/models, fetched 2026-12-26. Kimi K3.2 Flash also lists `video`
+        // input; `.videoInput` stays unclaimed until it passes the live probe.
+        Record(id: "moonshotai/kimi-k3.2-flash", displayName: "MoonshotAI: Kimi K3.2 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .max,
+                   supportedEfforts: [.low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "tencent/hy4.1-flash", displayName: "Tencent: Hy4.1 Flash",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .high]),
+               isFullySupported: true, isSeeded: false),
+        Record(id: "tencent/hy4.1-flash:tee", displayName: "Tencent: Hy4.1 Flash (TEE)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning, .promptCaching],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .high]),
+               isFullySupported: true, isSeeded: false),
+        // The free tier publishes no cached-input price.
+        Record(id: "particle-ai/particle-1:free", displayName: "Particle AI: Particle-1 (free)",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 943_718,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.none, .minimal, .low, .medium, .high, .xhigh, .max]),
+               isFullySupported: true, isSeeded: false),
         // OpenRouter live /api/v1/models, fetched 2026-12-22. Several of these also list
         // `video` input; `.videoInput` stays unclaimed until each one passes the live probe.
         Record(id: "anthropic/claude-opus-5.6", displayName: "Anthropic: Claude Opus 5.6",
@@ -996,6 +1041,12 @@ extension ModelCatalog {
                isFullySupported: false, isSeeded: false),
         // OpenRouter's dedicated /videos/models inventory (2026-12-19):
         Record(id: "meta/muse-video-2", displayName: "Meta: Muse Video 2",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "bytedance/seedance-2.6-flash", displayName: "ByteDance: Seedance 2.6 Flash",
+               capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "tbc/mischief-2", displayName: "TBC: Mischief 2",
                capabilities: [.videoGeneration], contextWindow: 0, reasoningConfig: nil,
                isFullySupported: true, isSeeded: false),
         Record(id: "bytedance/seedance-2.6", displayName: "ByteDance: Seedance 2.6",

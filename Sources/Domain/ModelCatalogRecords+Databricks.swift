@@ -20,6 +20,29 @@ extension ModelCatalog {
     /// Verified against the Databricks "Databricks-hosted foundation models" supported-models
     /// docs (AWS/Azure/GCP), 2026-07.
     static let databricksRecords: [Record] = [
+        // Unity Gateway only (supported-models and query-reasoning pages, 2026-12-26). Claude 5.6 is
+        // documented for Chat Completions, but its effort setting only for the Messages API, so no
+        // effort is sent and the model uses its `medium` default.
+        Record(id: "system.ai.claude-opus-5-6", displayName: "Claude Opus 5.6",
+               capabilities: [.streaming, .toolCalling, .vision],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.claude-sonnet-5-6", displayName: "Claude Sonnet 5.6",
+               capabilities: [.streaming, .toolCalling, .vision],
+               contextWindow: 1_000_000,
+               maxOutputTokens: 128_000,
+               reasoningConfig: nil,
+               isFullySupported: true, isSeeded: false),
+        Record(id: "system.ai.gemini-helium", displayName: "Gemini Helium",
+               capabilities: [.streaming, .toolCalling, .vision, .reasoning],
+               contextWindow: 1_048_576,
+               maxOutputTokens: 65_536,
+               reasoningConfig: ModelReasoningConfig(
+                   type: .effort, defaultEffort: .high,
+                   supportedEfforts: [.minimal, .low, .medium, .high]),
+               isFullySupported: true, isSeeded: false),
         // Databricks supported-models, limits and reasoning pages, 2026-12-22. New models are
         // published as Unity Gateway model services (`system.ai.*`); some also keep a
         // `databricks-*` serving endpoint.

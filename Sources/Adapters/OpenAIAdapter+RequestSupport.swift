@@ -108,9 +108,11 @@ extension OpenAIAdapter {
             codeExecutionEnabled: codeExecutionEnabled
         )
 
+        var endpointBaseURL = baseURL
         let additionalHeaders: [String: String]
         switch providerConfig.type {
         case .opencodeGo:
+            endpointBaseURL = OpenCodeGoAdapter.inferenceBaseURL(for: modelID, defaultBaseURL: baseURL)
             additionalHeaders = OpenCodeGoAdapter.outboundHeaders()
         case .ompPass:
             additionalHeaders = OMPPassAdapter.outboundHeaders(
@@ -123,7 +125,7 @@ extension OpenAIAdapter {
         }
 
         return try makeAuthorizedJSONRequest(
-            url: validatedURL("\(baseURL)/responses"),
+            url: validatedURL("\(endpointBaseURL)/responses"),
             apiKey: apiKey,
             body: body,
             accept: nil,

@@ -12,7 +12,7 @@ final class RepositoryConventionsTests: XCTestCase {
 
     func testTestCasesAreFinalAndOneIsNamedAfterItsFile() throws {
         // Shared base classes that other test cases subclass.
-        let baseClasses: Set<String> = ["XCTestCase", "PreferencesSandboxedTestCase"]
+        let baseClasses: Set<String> = ["XCTestCase", "PreferencesSandboxedTestCase", "ModelRequestTestCase"]
         let declaration = #"^\s*(?:@\w+\s+)*(final\s+)?class\s+(\w+)\s*:\s*(\w+)"#
         var problems: [String] = []
 

@@ -437,6 +437,8 @@ private let openAIResponsesSamplingDeniedExactModelIDs: Set<String> = [
     "gpt-daybreak-red-latest",
     "gpt-daybreak-blue-latest",
     "subq-savant-1.4-free",
+    "subq-savant-1.4",
+    "subq-savant-1.5",
 ]
 
 func supportsOpenAIResponsesSamplingParameters(
@@ -604,15 +606,17 @@ private let openRouterSamplingDeniedModelIDs: Set<String> = [
 
 // MARK: - Gateway Sampling Support
 
-/// Vercel and Cloudflare chat models that accept no sampling parameters. Vercel omits
-/// `temperature` from their `/v1/models` entry. On Cloudflare, Claude 5.6 returns 400 for a
-/// custom value and models.dev marks Kimi K3.1 Pro's temperature as fixed.
+/// Hosted chat models that accept no sampling parameters. Vercel omits `temperature` from their
+/// `/v1/models` entry. On Cloudflare, Claude 5.6 returns 400 for a custom value. models.dev marks
+/// Kimi K3.1 Pro's temperature as fixed on Cloudflare and Morph.
 func gatewayRejectsSampling(providerType: ProviderType, modelID: String) -> Bool {
     switch providerType {
     case .vercelAIGateway:
         return vercelSamplingDeniedModelIDs.contains(modelID.lowercased())
     case .cloudflareAIGateway:
         return cloudflareSamplingDeniedModelIDs.contains(modelID.lowercased())
+    case .morphllm:
+        return ["morph-kimik31", "morph-kimik31-fast"].contains(modelID.lowercased())
     default:
         return false
     }

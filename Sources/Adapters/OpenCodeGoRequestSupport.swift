@@ -50,7 +50,8 @@ extension OpenCodeGoAdapter {
         switch modelID.lowercased() {
         case "qwen4-max":
             return "https://opencode.ai/inference/go/anthropic/v1"
-        case "hy4-flash-free", "deepseek-v4.1-flash-fast", "glm-5.3-fast", "kimi-k3.1-pro-fast", "longcat-2.5":
+        case "hy4-flash-free", "deepseek-v4.1-flash-fast", "glm-5.3-fast", "kimi-k3.1-pro-fast", "longcat-2.5",
+             "kimi-k3.2-flash", "subq-savant-1.4", "subq-savant-1.5":
             return "https://opencode.ai/inference/go/openai/v1"
         default:
             return defaultBaseURL ?? hardcodedBaseURL
@@ -104,7 +105,8 @@ extension OpenCodeGoAdapter {
         if let maxTokens = controls.maxTokens {
             body["max_tokens"] = maxTokens
         }
-        if let topP = controls.topP {
+        let supportsTopP = !Self.topPUnsupportedChatCompletionsModelIDs.contains(modelID.lowercased())
+        if supportsTopP, let topP = controls.topP {
             body["top_p"] = topP
         }
 
@@ -141,7 +143,7 @@ extension OpenCodeGoAdapter {
             } else if let reasoning = controls.reasoning, !reasoning.enabled || reasoning.effort == ReasoningEffort.none {
                 effort = .low
             } else {
-                effort = .max
+                effort = ModelCatalog.entry(for: modelID, provider: .opencodeGo)?.reasoningConfig?.defaultEffort ?? .max
             }
             body["reasoning_effort"] = mapReasoningEffort(effort, modelID: modelID)
         } else if let reasoning = controls.reasoning,
@@ -173,6 +175,7 @@ extension OpenCodeGoAdapter {
             // Same for temperature on fixed-temp models — a stale providerSpecific value
             // would re-trigger the gateway's "only 1 is allowed" 400.
             if !supportsTemperature, key == "temperature" { continue }
+            if !supportsTopP, key == "top_p" { continue }
             body[key] = value.value
         }
 
@@ -185,11 +188,11 @@ extension OpenCodeGoAdapter {
     }
 
     /// Exact IDs whose thinking cannot be turned off and whose `reasoning_effort`
-    /// band is low/high/max (default max). Off maps to `low`.
+    /// band is low/high/max. Off maps to `low`.
     static func usesAlwaysOnLowHighMaxReasoningEffort(_ modelID: String) -> Bool {
         switch modelID.lowercased() {
         case "glm-5.4", "glm-5.3", "glm-5.3-fast", "glm-5.3-flash", "ox-alpha-free",
-             "kimi-k3.1-pro", "kimi-k3.1-pro-fast":
+             "kimi-k3.1-pro", "kimi-k3.1-pro-fast", "kimi-k3.2-flash":
             return true
         default:
             return false

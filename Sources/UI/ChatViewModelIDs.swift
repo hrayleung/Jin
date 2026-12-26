@@ -62,6 +62,7 @@ extension ChatView {
 
     static let geminiAudioInputModelIDs: Set<String> = [
         "gemini-helium",
+        "gemini-helium-cyber-permissive",
         "gemini-4-neon",
         "gemini-4-argon",
         "gemini-4-argon-cyber-permissive",

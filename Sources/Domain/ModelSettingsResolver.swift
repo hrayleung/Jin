@@ -128,7 +128,7 @@ enum ModelSettingsResolver {
             return !cloudflareAIGatewayAlwaysOnReasoningModelIDs.contains(modelID.lowercased())
         }
         if providerType.isGoogleFamily,
-           modelID.lowercased() == "gemini-4-neon" || modelID.lowercased() == "gemini-helium" {
+           ["gemini-4-neon", "gemini-helium", "gemini-helium-cyber-permissive"].contains(modelID.lowercased()) {
             return false
         }
         if providerType == .minimax || providerType == .minimaxCodingPlan {
@@ -354,6 +354,7 @@ enum ModelSettingsResolver {
     /// DeepInfra IDs whose thinking cannot be turned off. Exact-ID only.
     /// Qwen3.8-2.4T-A95B: HF card — thinking is always enabled.
     private static let deepInfraAlwaysOnReasoningModelIDs: Set<String> = [
+        "zai-org/glm-5.4",
         "meta-models/muse-glimmer-1.5-30b",
         "qwen/qwen3.8-2.4t-a95b",
         "zai-org/glm-5.3",
@@ -438,6 +439,9 @@ enum ModelSettingsResolver {
         "muse-ember-1.1",
         "muse-ember-1.1-free",
         "subq-savant-1.4-free",
+        "subq-savant-1.4",
+        "subq-savant-1.5",
+        "kimi-k3.2-flash",
     ]
 
     /// Zhipu / Z.AI Coding Plan IDs whose thinking cannot be turned off. GLM-5.3
@@ -455,6 +459,7 @@ enum ModelSettingsResolver {
     /// but its catalog record keeps reasoningConfig nil (no reasoning UI, no reasoning
     /// shape sent), making this default moot.
     private static let openRouterAlwaysOnReasoningModelIDs: Set<String> = [
+        "moonshotai/kimi-k3.2-flash",
         // Live /models, 2026-12-22: `reasoning.mandatory: true`.
         "anthropic/claude-opus-5.6",
         "anthropic/claude-sonnet-5.6",
@@ -583,6 +588,7 @@ enum ModelSettingsResolver {
     /// record keeps reasoningConfig nil (no reasoning UI, no reasoning shape sent),
     /// making this default moot.
     private static let vercelAIGatewayAlwaysOnReasoningModelIDs: Set<String> = [
+        "moonshotai/kimi-k3.2-flash",
         // Live /v1/models, 2026-12-22: effort bands without `none` or a toggle.
         "anthropic/claude-opus-5.6",
         "anthropic/claude-sonnet-5.6",
@@ -745,6 +751,7 @@ enum ModelSettingsResolver {
         "databricks-glm-5-4",
         "system.ai.glm-5-4",
         "system.ai.gemini-4-carbon",
+        "system.ai.gemini-helium",
     ]
 
     /// Modal Shared API IDs whose thinking cannot be disabled. Exact-ID only:
@@ -810,6 +817,7 @@ enum ModelSettingsResolver {
     /// Claude Haiku 5.5 (`{type: "disabled"}` accepted on `/v1/messages`) and GPT-6.1
     /// Terra / GPT-6 Luna (`none` in effort band on `/v1/responses`) stay toggleable.
     private static let ompPassAlwaysOnReasoningModelIDs: Set<String> = [
+        "meta/muse-glimmer-1.5",
         "deepseek/deepseek-v4.1-flash",
         "google/gemini-4-neon",
         "google/gemini-4-carbon",
@@ -852,6 +860,8 @@ enum ModelSettingsResolver {
             || lower == "accounts/fireworks/models/kimi-k3p1-pro"
             || lower == "fireworks/kimi-k3p1-pro"
             || lower == "accounts/fireworks/routers/kimi-k3p1-pro-ultrafast"
+            || lower == "accounts/fireworks/models/glm-5p4"
+            || lower == "accounts/fireworks/routers/glm-5p3-flash-ultrafast"
             || lower == "accounts/fireworks/models/ultramarine-1-flash"
             || lower == "accounts/fireworks/models/ultramarine-1-flash-us"
             || fireworksCanonicalModelID(lower) == "qwen3p8-2p4t-a95b"

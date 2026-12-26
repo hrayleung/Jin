@@ -26,7 +26,7 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
         XCTAssertEqual(seed.name, "omp pass")
         XCTAssertEqual(seed.baseURL, "https://cloud.stencil.so/v1")
         XCTAssertEqual(seed.iconID, "OMP")
-        XCTAssertEqual(seed.models.count, 14)
+        XCTAssertEqual(seed.models.count, 17)
 
         XCTAssertEqual(ProviderFormSupport.credentialKind(for: .ompPass), .apiKey)
         let details = try XCTUnwrap(ProviderFormSupport.providerDetailsText(for: .ompPass))
@@ -39,14 +39,16 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
         XCTAssertTrue(adapter is OMPPassAdapter)
     }
 
-    func testAllFourteenSeededModelsAndProtocolShapes() {
+    func testSeededModelsAndProtocolShapes() {
         let seeded = ModelCatalog.seededModels(for: .ompPass)
         XCTAssertEqual(seeded.map(\.id), [
             "deepseek/deepseek-v4.1-flash",
+            "anthropic/claude-opus-5-6",
             "anthropic/claude-opus-5-5",
             "openai/gpt-6.3-astra",
             "google/gemini-4-neon",
             "anthropic/claude-fable-5-2",
+            "anthropic/claude-sonnet-5-6",
             "anthropic/claude-sonnet-5-5",
             "anthropic/claude-haiku-5-5",
             "google/gemini-4-carbon",
@@ -56,6 +58,7 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
             "openai/gpt-6.2-sol",
             "openai/gpt-6.1-terra",
             "openai/gpt-6-luna",
+            "meta/muse-glimmer-1.5",
         ])
 
         for model in seeded {
@@ -69,6 +72,8 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
 
         // Request shapes follow Stencil Cloud's per-vendor native wires.
         for anthropicID in [
+            "anthropic/claude-opus-5-6",
+            "anthropic/claude-sonnet-5-6",
             "anthropic/claude-opus-5-5",
             "anthropic/claude-fable-5-2",
             "anthropic/claude-sonnet-5-5",
@@ -132,6 +137,9 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
             "google/gemini-4-neon": [.low, .medium, .high, .xhigh],
             "google/gemini-4-hydrogen": [.low, .medium, .high, .xhigh],
             "google/gemini-4-carbon": [.low, .medium, .high],
+            "meta/muse-glimmer-1.5": [.low, .medium, .high, .xhigh],
+            "anthropic/claude-opus-5-6": [.low, .medium, .high, .xhigh, .max],
+            "anthropic/claude-sonnet-5-6": [.low, .medium, .high, .xhigh, .max],
             "anthropic/claude-opus-5-5": [.low, .medium, .high, .xhigh, .max],
             "anthropic/claude-fable-5-2": [.low, .medium, .high, .xhigh, .max],
             "anthropic/claude-sonnet-5-5": [.low, .medium, .high, .xhigh, .max],

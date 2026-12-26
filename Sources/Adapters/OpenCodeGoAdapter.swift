@@ -96,6 +96,8 @@ actor OpenCodeGoAdapter: LLMProviderAdapter {
         "muse-ember-1.1",
         "muse-ember-1.1-free",
         "subq-savant-1.4-free",
+        "subq-savant-1.4",
+        "subq-savant-1.5",
     ]
 
     /// Exact model IDs on the OpenAI-compatible `/chat/completions` path whose upstream
@@ -106,6 +108,7 @@ actor OpenCodeGoAdapter: LLMProviderAdapter {
     /// - models.dev `opencode-go` marks `kimi-k3` and `kimi-k2.7-code` as `temperature: false`
     /// - Moonshot docs: K3 / K2.7 Code are fixed at 1.0; K2.5 / K2.6 are fixed at 1.0
     ///   (thinking) or 0.6 (instant) — "Do not pass temperature explicitly"
+    /// - Go's live model list says `temperature: false` for K3.2 Flash and MiniMax M4 (2026-12-26)
     ///
     /// `gpt-5.6-luna` is also `temperature: false` on models.dev, but it is handled by the
     /// Responses sampling gate (`supportsOpenAIResponsesSamplingParameters`) rather than this
@@ -119,6 +122,17 @@ actor OpenCodeGoAdapter: LLMProviderAdapter {
         "kimi-k2.5",
         "longcat-2.5",
         "longcat-2.5-free",
+        "kimi-k3.2-flash",
+        "minimax-m4",
+    ]
+
+    /// Chat Completions models whose live Go model entry says `top_p: false` (2026-12-26).
+    static let topPUnsupportedChatCompletionsModelIDs: Set<String> = [
+        "kimi-k3.2-flash",
+        "kimi-k3.1-pro",
+        "kimi-k3.1-pro-fast",
+        "kimi-k3",
+        "minimax-m4",
     ]
 
     init(providerConfig: ProviderConfig, apiKey: String, networkManager: NetworkManager = NetworkManager()) {
