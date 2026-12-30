@@ -261,7 +261,9 @@ extension OMPPassMediaSchema {
         reader: SchemaReader,
         category: String
     ) -> Field.Format {
-        let choices = branches.flatMap(SchemaReader.choices)
+        // HeyGen lists its voices beside `anyOf` instead of in it.
+        let ownChoices = SchemaReader.choices(in: object)
+        let choices = ownChoices.isEmpty ? branches.flatMap(SchemaReader.choices) : ownChoices
         if !choices.isEmpty {
             return .choice(choices)
         }

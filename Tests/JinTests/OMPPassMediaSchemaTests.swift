@@ -66,6 +66,13 @@ final class OMPPassMediaSchemaTests: XCTestCase {
         XCTAssertTrue(try OMPPassMediaFixtures.schema("fal/sync-lipsync/v2").options.contains { $0.name == "sync_mode" })
     }
 
+    /// How HeyGen's forms list their voices.
+    func testChoicesMayStandBesideTheAlternatives() throws {
+        let form = #"{"properties": {"voice": {"enum": ["Ivy", "Chill Brian"], "anyOf": [{"type": "string"}, {"type": "null"}]}}}"#
+        let schema = OMPPassMediaSchema(jsonSchema: try JSONDecoder().decode(JSONValue.self, from: Data(form.utf8)), category: "image-to-video")
+        XCTAssertEqual(schema.field(named: "voice")?.format, .choice([.string("Ivy"), .string("Chill Brian")]))
+    }
+
     func testRequiredFieldsWithADefaultAreOptional() throws {
         let motion = try OMPPassMediaFixtures.schema("fal/kling-video/v3/pro/motion-control")
         XCTAssertEqual(motion.fields.filter(\.isRequired).map(\.name).sorted(), ["character_orientation", "image_url", "video_url"])

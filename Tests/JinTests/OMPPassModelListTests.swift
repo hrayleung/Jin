@@ -65,6 +65,13 @@ final class OMPPassModelListTests: XCTestCase {
         XCTAssertEqual(media["fal/clarity-upscaler"]?.name, "Clarity Upscaler")
     }
 
+    func testModelsThatShareANameAndAnEndingStayApart() {
+        let rows = ["fal/flux/schnell", "fal/flux-1/schnell", "fal/flux-lora"].map {
+            OMPPassMediaModel(id: $0, name: "FLUX", kind: .image, category: "text-to-image")
+        }
+        XCTAssertEqual(OMPPassAdapter.mediaModelInfos(rows).map(\.name), ["FLUX (flux schnell)", "FLUX (flux-1 schnell)", "FLUX"])
+    }
+
     func testChatModelsStillComeWhenMediaIsOff() async throws {
         let models = try await adapter(cloud(media: .json(#"{"error": {"type": "product_unavailable"}}"#, status: 503))).fetchAvailableModels()
         XCTAssertEqual(models.map(\.id), ["xai/grok-4.7", "xai/grok-imagine-image-2.0", "xai/grok-imagine-image"])

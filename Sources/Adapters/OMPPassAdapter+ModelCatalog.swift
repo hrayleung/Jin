@@ -195,20 +195,30 @@ extension OMPPassAdapter {
     }
 
     static func mediaModelInfos(_ rows: [OMPPassMediaModel]) -> [ModelInfo] {
-        let uses = Dictionary(rows.map { ($0.name, 1) }, uniquingKeysWith: +)
         var seen = Set<String>()
-        return rows.filter { OMPPassModelSupport.runsAsMediaJob($0.id) && seen.insert($0.id).inserted }.map { row in
-            // fal calls seven models "Vidu". The rest of the ID tells them apart.
-            let variant = row.id.split(separator: "/").dropFirst(2).joined(separator: " ")
-            let isShared = uses[row.name, default: 0] > 1 && !variant.isEmpty
-            return ModelInfo(
+        let rows = rows.filter { OMPPassModelSupport.runsAsMediaJob($0.id) && seen.insert($0.id).inserted }
+        return zip(rows, distinctNames(of: rows)).map { row, name in
+            ModelInfo(
                 id: row.id,
-                name: isShared ? "\(row.name) (\(variant))" : row.name,
+                name: name,
                 capabilities: mediaCapabilities(of: row),
                 contextWindow: ModelCatalog.ompPassMediaContextWindow,
                 reasoningConfig: nil
             )
         }
+    }
+
+    /// fal calls seven models "Vidu". The end of the ID tells them apart, or all of it where they share that as well.
+    private static func distinctNames(of rows: [OMPPassMediaModel]) -> [String] {
+        var names = rows.map(\.name)
+        for skippedParts in [2, 1] {
+            let uses = Dictionary(names.map { ($0, 1) }, uniquingKeysWith: +)
+            names = zip(rows, names).map { row, name in
+                let variant = row.id.split(separator: "/").dropFirst(skippedParts).joined(separator: " ")
+                return uses[name, default: 0] > 1 && !variant.isEmpty ? "\(row.name) (\(variant))" : name
+            }
+        }
+        return names
     }
 
     private static func mediaCapabilities(of row: OMPPassMediaModel) -> ModelCapability {
