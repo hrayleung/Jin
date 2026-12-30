@@ -106,7 +106,7 @@ extension ChatMessagePreparationSupport {
             || supportsImageGenerationModel(providerType: providerTypeSnapshot, lowerModelID: lowerModelID)
         let supportsVideoGen = (resolvedModelSettings?.capabilities.contains(.videoGeneration) == true)
             || supportsVideoGenerationModel(providerType: providerTypeSnapshot, lowerModelID: lowerModelID)
-        let supportsMediaGen = supportsImageGen || supportsVideoGen
+        let supportsMediaGen = supportsImageGen || supportsVideoGen || resolvedModelSettings?.capabilities.generatesMedia == true
         // Must agree with `ChatView.supportsVideoInput`, which decides whether the composer
         // shows the remote-video-URL field at all. When these two diverge the field appears
         // and then the send throws "only supported by video-capable models".
@@ -122,9 +122,13 @@ extension ChatMessagePreparationSupport {
             supportsMediaGenerationControl: supportsMediaGen,
             resolvedModelSettings: resolvedModelSettings
         )
-        let supportsVision = (resolvedModelSettings?.capabilities.contains(.vision) == true)
-            || supportsImageGen
-            || supportsVideoGen
+        let supportsVision = ChatModelCapabilitySupport.supportsVision(
+            resolvedModelSettings: resolvedModelSettings,
+            supportsImageGenerationControl: supportsImageGen,
+            supportsVideoGenerationControl: supportsVideoGen,
+            providerType: providerTypeSnapshot,
+            lowerModelID: lowerModelID
+        )
         let pdfMode = ChatModelCapabilitySupport.resolvedPDFProcessingMode(
             controls: resolvedManagedControls,
             supportsNativePDF: nativePDFSupported,
@@ -156,7 +160,9 @@ extension ChatMessagePreparationSupport {
             supportsVision: supportsVision,
             pdfProcessingMode: pdfMode,
             firecrawlPDFParserMode: firecrawlPDFParserMode,
-            maxVisionImagesPerRequest: maxVisionImagesPerRequest
+            maxVisionImagesPerRequest: maxVisionImagesPerRequest,
+            requiresTextPrompt: supportsMediaGen
+                && !(providerTypeSnapshot == .ompPass && OMPPassModelSupport.runsAsMediaJob(resolvedModelID))
         )
     }
 }

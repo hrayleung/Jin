@@ -13,6 +13,8 @@ extension ChatMessagePreparationSupport {
         /// Hard cap on page-as-image (and similar) vision parts for this send.
         /// `nil` means no provider-specific cap.
         let maxVisionImagesPerRequest: Int?
+        /// Off for media models that can work from a file alone, such as a background remover. They check their own input.
+        let requiresTextPrompt: Bool
 
         init(
             modelName: String,
@@ -23,7 +25,8 @@ extension ChatMessagePreparationSupport {
             supportsVision: Bool,
             pdfProcessingMode: PDFProcessingMode,
             firecrawlPDFParserMode: FirecrawlPDFParserMode,
-            maxVisionImagesPerRequest: Int? = nil
+            maxVisionImagesPerRequest: Int? = nil,
+            requiresTextPrompt: Bool? = nil
         ) {
             self.modelName = modelName
             self.supportsVideoGenerationControl = supportsVideoGenerationControl
@@ -34,6 +37,7 @@ extension ChatMessagePreparationSupport {
             self.pdfProcessingMode = pdfProcessingMode
             self.firecrawlPDFParserMode = firecrawlPDFParserMode
             self.maxVisionImagesPerRequest = maxVisionImagesPerRequest
+            self.requiresTextPrompt = requiresTextPrompt ?? supportsMediaGenerationControl
         }
     }
 

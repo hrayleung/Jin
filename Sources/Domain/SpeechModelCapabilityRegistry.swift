@@ -173,6 +173,17 @@ enum SpeechModelCapabilityRegistry {
             return openAISynthesisCapabilities(model: model)
         case .openRouter:
             return openRouterSynthesisCapabilities(model: model)
+        case .ompPass:
+            // Formats, voices and limits are in each model's own form.
+            return SpeechSynthesisCapabilities(
+                voices: nil,
+                responseFormats: [],
+                supportsInstructions: false,
+                supportsSpeed: false,
+                stabilityValues: nil,
+                maxInputCharacters: 4096,
+                streaming: nil
+            )
         case .groq:
             return groqSynthesisCapabilities(model: model)
         case .mistral:
@@ -326,6 +337,19 @@ enum SpeechModelCapabilityRegistry {
                 supportsKeywords: false,
                 supportsTemperature: true,
                 timestampGranularities: jsonOnly ? [] : ["segment", "word"],
+                supportsTranslation: false,
+                supportsDiarization: false,
+                timestampsConflictWithLanguage: false
+            )
+        case .ompPass:
+            // Languages and the like are in each model's own form.
+            return SpeechTranscriptionCapabilities(
+                responseFormats: [],
+                languageParameter: .none,
+                supportsPrompt: false,
+                supportsKeywords: false,
+                supportsTemperature: false,
+                timestampGranularities: [],
                 supportsTranslation: false,
                 supportsDiarization: false,
                 timestampsConflictWithLanguage: false

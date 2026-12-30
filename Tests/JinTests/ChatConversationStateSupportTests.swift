@@ -21,6 +21,21 @@ final class ChatConversationStateSupportTests: XCTestCase {
         super.tearDown()
     }
 
+    /// A key is enough for omp pass, since its models have a voice of their own.
+    func testOMPPassSpeechNeedsOnlyAKey() {
+        defaults.set(TextToSpeechProvider.ompPass.rawValue, forKey: AppPreferenceKeys.ttsProvider)
+        defaults.set(SpeechToTextProvider.ompPass.rawValue, forKey: AppPreferenceKeys.sttProvider)
+        var status = ChatConversationStateSupport.resolveExtensionCredentialStatus(defaults: defaults)
+        XCTAssertFalse(status.textToSpeechConfigured)
+        XCTAssertFalse(status.speechToTextConfigured)
+
+        defaults.set("sk-omp-test", forKey: AppPreferenceKeys.ttsOMPPassAPIKey)
+        defaults.set("sk-omp-test", forKey: AppPreferenceKeys.sttOMPPassAPIKey)
+        status = ChatConversationStateSupport.resolveExtensionCredentialStatus(defaults: defaults)
+        XCTAssertTrue(status.textToSpeechConfigured)
+        XCTAssertTrue(status.speechToTextConfigured)
+    }
+
     func testResolveExtensionCredentialStatusRequiresTrimmedElevenLabsVoiceID() {
         defaults.set(TextToSpeechProvider.elevenlabs.rawValue, forKey: AppPreferenceKeys.ttsProvider)
         defaults.set(" test-key ", forKey: AppPreferenceKeys.ttsElevenLabsAPIKey)

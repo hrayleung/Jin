@@ -26,7 +26,7 @@ extension ChatView {
             messageText: messageText,
             quoteContents: quoteContents
         )
-        if profile.supportsMediaGenerationControl && !hasTextualPrompt {
+        if profile.requiresTextPrompt && !hasTextualPrompt {
             let mediaType = profile.supportsVideoGenerationControl ? "Video" : "Image"
             throw LLMError.invalidRequest(message: "\(mediaType) generation models require a text prompt. (\(profile.modelName))")
         }

@@ -89,11 +89,14 @@ extension ChatModelCapabilitySupport {
     static func supportsVision(
         resolvedModelSettings: ResolvedModelSettings?,
         supportsImageGenerationControl: Bool,
-        supportsVideoGenerationControl: Bool
+        supportsVideoGenerationControl: Bool,
+        providerType: ProviderType?,
+        lowerModelID: String
     ) -> Bool {
-        resolvedModelSettings?.capabilities.contains(.vision) == true
-            || supportsImageGenerationControl
-            || supportsVideoGenerationControl
+        if resolvedModelSettings?.capabilities.contains(.vision) == true { return true }
+        // Every other image or video model also edits images, but many of fal's only read text.
+        if providerType == .ompPass, OMPPassModelSupport.runsAsMediaJob(lowerModelID) { return false }
+        return supportsImageGenerationControl || supportsVideoGenerationControl
     }
 
     static func isMistralTranscriptionOnlyModelID(

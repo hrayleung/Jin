@@ -19,7 +19,7 @@ extension TextToSpeechPluginSettingsView {
         Task {
             do {
                 switch provider {
-                case .openai, .openRouter, .groq, .mistral, .xiaomiMiMo:
+                case .openai, .openRouter, .ompPass, .groq, .mistral, .xiaomiMiMo:
                     try await validateStandardTextToSpeechConnection(
                         for: provider,
                         apiKey: trimmedAPIKey
@@ -35,7 +35,7 @@ extension TextToSpeechPluginSettingsView {
                 }
 
                 switch provider {
-                case .openai, .openRouter, .groq, .mistral, .xiaomiMiMo:
+                case .openai, .openRouter, .ompPass, .groq, .mistral, .xiaomiMiMo:
                     await loadRemoteTextToSpeechModels(updateStatus: false)
                 case .elevenlabs:
                     await loadElevenLabsVoicesAndModels(updateStatus: false)

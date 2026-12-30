@@ -77,6 +77,7 @@ final class SpeechToTextManager: NSObject, ObservableObject {
     enum TranscriptionConfig: Sendable {
         case openai(OpenAIConfig)
         case openRouter(OpenRouterConfig)
+        case ompPass(OMPPassSpeechConfig)
         case groq(GroqConfig)
         case mistral(MistralConfig)
         case elevenlabs(ElevenLabsConfig)
@@ -252,6 +253,11 @@ final class SpeechToTextManager: NSObject, ObservableObject {
                 temperature: openRouter.temperature,
                 responseFormat: openRouter.responseFormat,
                 timestampGranularities: openRouter.timestampGranularities
+            )
+
+        case .ompPass(let ompPass):
+            return try await ompPass.client.transcription(
+                of: data, mimeType: "audio/wav", model: ompPass.model, options: ompPass.options
             )
 
         case .groq(let groq):

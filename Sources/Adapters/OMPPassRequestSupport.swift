@@ -29,6 +29,13 @@ enum OMPPassRequestSupport {
         body.removeValue(forKey: "service_tier")
         body.removeValue(forKey: "speed")
     }
+
+    /// Gemini 4 returns an API error for `temperature`, `top_p` or `top_k`, and Cloud relays
+    /// `google/*` to Google. `gemini-4-helium` is Cloud's alias for Google's `gemini-helium`.
+    static func supportsSamplingParameters(_ modelID: String) -> Bool {
+        let googleID = modelID.trimmedLowercased == "google/gemini-4-helium" ? "gemini-helium" : modelID
+        return GeminiModelConstants.supportsCustomSamplingParameters(googleID)
+    }
 }
 
 extension OMPPassAdapter {
@@ -98,13 +105,14 @@ extension OMPPassAdapter {
             "stream": streaming
         ]
 
-        if let temperature = controls.temperature {
+        let supportsSampling = OMPPassRequestSupport.supportsSamplingParameters(modelID)
+        if supportsSampling, let temperature = controls.temperature {
             body["temperature"] = temperature
         }
         if let maxTokens = controls.maxTokens {
             body["max_tokens"] = maxTokens
         }
-        if let topP = controls.topP,
+        if supportsSampling, let topP = controls.topP,
            ModelCapabilityRegistry.supportsTopP(for: .ompPass, modelID: modelID) {
             body["top_p"] = topP
         }
@@ -118,6 +126,7 @@ extension OMPPassAdapter {
         for (key, value) in controls.providerSpecific {
             // Strict `/v1/chat/completions` rejects the Responses-style nested `reasoning` object.
             guard key != "reasoning" else { continue }
+            if !supportsSampling, ["temperature", "top_p", "top_k"].contains(key) { continue }
             body[key] = value.value
         }
 

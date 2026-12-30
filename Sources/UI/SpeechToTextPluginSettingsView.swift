@@ -39,6 +39,10 @@ struct SpeechToTextPluginSettingsView: View {
     @AppStorage(AppPreferenceKeys.sttOpenRouterResponseFormat) var openRouterResponseFormat = "json"
     @AppStorage(AppPreferenceKeys.sttOpenRouterTimestampGranularitiesJSON) var openRouterTimestampGranularitiesJSON = "[]"
 
+    @AppStorage(AppPreferenceKeys.sttOMPPassBaseURL) var ompPassBaseURL = OMPPassAdapter.v1BaseURL(from: nil)
+    @AppStorage(AppPreferenceKeys.sttOMPPassModel) var ompPassModel = SpeechProviderModelCatalog.defaultOMPPassSpeechToTextModelID
+    @AppStorage(AppPreferenceKeys.sttOMPPassOptionsJSON) var ompPassOptionsJSON = ""
+
     @AppStorage(AppPreferenceKeys.sttElevenLabsBaseURL) var elevenLabsBaseURL = ElevenLabsSTTClient.Constants.defaultBaseURL.absoluteString
     @AppStorage(AppPreferenceKeys.sttElevenLabsModel) var elevenLabsModel = SpeechProviderModelCatalog.defaultElevenLabsSpeechToTextModelID
     @AppStorage(AppPreferenceKeys.sttElevenLabsLanguageCode) var elevenLabsLanguageCode = ""
@@ -60,6 +64,7 @@ struct SpeechToTextPluginSettingsView: View {
     @State var autoSaveTask: Task<Void, Never>?
     @State var openAIModels: [SpeechProviderModelChoice] = []
     @State var openRouterModels: [SpeechProviderModelChoice] = []
+    @State var ompPassModels: [SpeechProviderModelChoice] = []
     @State var groqModels: [SpeechProviderModelChoice] = []
     @State var mistralModels: [SpeechProviderModelChoice] = []
     @State var elevenLabsModels: [SpeechProviderModelChoice] = []

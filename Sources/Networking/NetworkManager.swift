@@ -265,14 +265,27 @@ actor NetworkManager {
         }
     }
 
+    /// Sends a file as the request body, read from disk. The length goes out with it, which presigned
+    /// storage links require and a body stream can't give.
+    func uploadFile(_ request: URLRequest, fileURL: URL) async throws -> (Data, HTTPURLResponse) {
+        try await executeDataRequest(
+            request,
+            mode: "upload",
+            httpErrorDisposition: .failOnErrorStatus,
+            uploading: fileURL
+        )
+    }
+
     private func executeDataRequest(
         _ request: URLRequest,
         mode: String,
-        httpErrorDisposition: HTTPErrorDisposition
+        httpErrorDisposition: HTTPErrorDisposition,
+        uploading fileURL: URL? = nil
     ) async throws -> (Data, HTTPURLResponse) {
         let requestID = await NetworkDebugLogger.shared.beginRequest(request, mode: mode)
         do {
-            let dataResponse = await makeDataRequest(for: request)
+            let dataRequest = fileURL.map { session.upload($0, with: request) } ?? makeDataRequest(for: request)
+            let dataResponse = await dataRequest
                 .serializingData(automaticallyCancelling: true)
                 .response
 

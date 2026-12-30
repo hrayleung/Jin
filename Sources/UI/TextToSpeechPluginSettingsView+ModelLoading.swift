@@ -228,6 +228,8 @@ extension TextToSpeechPluginSettingsView {
         case .openRouter:
             openRouterModels = []
             openRouterModelVoices = [:]
+        case .ompPass:
+            ompPassModels = []
         case .groq:
             groqModels = []
         case .mistral:
@@ -245,6 +247,7 @@ extension TextToSpeechPluginSettingsView {
             openAIModels = []
             openRouterModels = []
             openRouterModelVoices = [:]
+            ompPassModels = []
             groqModels = []
             mistralModels = []
             mistralVoices = []
@@ -264,6 +267,8 @@ extension TextToSpeechPluginSettingsView {
             openAIModels = models
         case .openRouter:
             openRouterModels = models
+        case .ompPass:
+            ompPassModels = models
         case .groq:
             groqModels = models
         case .mistral:
@@ -299,6 +304,10 @@ extension TextToSpeechPluginSettingsView {
                 }
             }
             normalizeOpenRouterVoiceIfNeeded()
+        case .ompPass:
+            if ompPassModel.trimmedNonEmpty == nil {
+                ompPassModel = models.first?.id ?? ompPassModel
+            }
         case .mistral:
             let currentModel = mistralModel.trimmingCharacters(in: .whitespacesAndNewlines)
             if currentModel.isEmpty {

@@ -90,6 +90,12 @@ enum ModelSettingsResolver {
         if capabilities.contains(.imageGeneration) {
             return .image
         }
+        if capabilities.contains(.model3DGeneration) {
+            return .model3D
+        }
+        if capabilities.contains(.audioGeneration) {
+            return .audio
+        }
         return .chat
     }
 
@@ -813,7 +819,9 @@ enum ModelSettingsResolver {
     ]
 
     /// omp pass (Stencil Cloud) IDs whose reasoning cannot be disabled on their native
-    /// wires (`providers/stencil.kdl`, `classes/{gemini,deepseek,anthropic,openai}.kdl`).
+    /// wires (`providers/stencil.kdl`, `classes/{gemini,deepseek,anthropic,openai,glm,xai}.kdl`).
+    /// xAI documents `none` for Grok 4.3, but Cloud lists only low/medium/high for it, and omp
+    /// turns every Chat Completions model down to its lowest effort instead of off.
     /// Claude Haiku 5.5 (`{type: "disabled"}` accepted on `/v1/messages`) and GPT-6.1
     /// Terra / GPT-6 Luna (`none` in effort band on `/v1/responses`) stay toggleable.
     private static let ompPassAlwaysOnReasoningModelIDs: Set<String> = [
@@ -821,7 +829,11 @@ enum ModelSettingsResolver {
         "deepseek/deepseek-v4.1-flash",
         "google/gemini-4-neon",
         "google/gemini-4-carbon",
+        "google/gemini-4-helium",
         "google/gemini-4-hydrogen",
+        "xai/grok-4.7",
+        "xai/grok-4.3",
+        "zai/glm-5.4",
         "anthropic/claude-opus-5-5",
         "anthropic/claude-fable-5-2",
         "anthropic/claude-sonnet-5-5",

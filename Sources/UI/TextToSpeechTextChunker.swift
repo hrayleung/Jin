@@ -44,26 +44,26 @@ enum TextToSpeechTextChunker {
         return result
     }
 
+    /// Ends each piece after the last sentence that fits, or the last word, or mid-word when not even one does.
     private static func hardSplit(_ text: String, maxCharacters: Int) -> [String] {
-        guard maxCharacters > 0 else { return [text] }
-        var out: [String] = []
-        out.reserveCapacity(max(1, text.count / maxCharacters))
-
-        var buffer = ""
-        buffer.reserveCapacity(maxCharacters)
-
-        for ch in text {
-            buffer.append(ch)
-            if buffer.count >= maxCharacters {
-                out.append(buffer)
-                buffer = ""
-            }
+        var pieces: [String] = []
+        var rest = text[...]
+        while let limit = rest.index(rest.startIndex, offsetBy: maxCharacters, limitedBy: rest.endIndex), limit < rest.endIndex {
+            // The character after the limit tells whether something ends exactly there.
+            let window = rest[...limit]
+            let end = lastEnd(of: .bySentences, in: window, by: limit) ?? lastEnd(of: .byWords, in: window, by: limit) ?? limit
+            pieces.append(String(rest[..<end]))
+            rest = rest[end...]
         }
+        pieces.append(String(rest))
+        return pieces.compactMap(\.trimmedNonEmpty)
+    }
 
-        if !buffer.isEmpty {
-            out.append(buffer)
+    private static func lastEnd(of unit: String.EnumerationOptions, in text: Substring, by limit: String.Index) -> String.Index? {
+        var end: String.Index?
+        text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: [unit, .substringNotRequired]) { _, _, enclosing, _ in
+            if enclosing.upperBound <= limit { end = enclosing.upperBound }
         }
-
-        return out.compactMap(\.trimmedNonEmpty)
+        return end
     }
 }

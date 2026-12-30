@@ -18,32 +18,7 @@ enum MissingAttachmentSanitizer {
     /// Returns a copy of `messages` with lost-attachment parts replaced by text
     /// placeholders. Messages with no lost attachments are returned unchanged.
     static func sanitize(_ messages: [Message]) -> [Message] {
-        messages.map(sanitizeMessage)
-    }
-
-    private static func sanitizeMessage(_ message: Message) -> Message {
-        var didRewrite = false
-        let newContent = message.content.map { part -> ContentPart in
-            guard let replacement = replacementForLostAttachment(part) else {
-                return part
-            }
-            didRewrite = true
-            return replacement
-        }
-
-        guard didRewrite else { return message }
-
-        return Message(
-            id: message.id,
-            role: message.role,
-            content: newContent,
-            toolCalls: message.toolCalls,
-            toolResults: message.toolResults,
-            searchActivities: message.searchActivities,
-            codeExecutionActivities: message.codeExecutionActivities,
-            timestamp: message.timestamp,
-            perMessageMCPServerNames: message.perMessageMCPServerNames
-        )
+        messages.map { $0.replacingParts(with: replacementForLostAttachment) }
     }
 
     /// Returns a placeholder content part when `part` references a managed local
@@ -83,5 +58,30 @@ enum MissingAttachmentSanitizer {
 
     private static func omittedNotice(kind: String) -> String {
         "[\(kind) attachment omitted: the file is no longer available.]"
+    }
+}
+
+extension Message {
+    /// A copy in which each part `replacement` answers for is swapped for its answer.
+    func replacingParts(with replacement: (ContentPart) -> ContentPart?) -> Message {
+        var didRewrite = false
+        let newContent = content.map { part -> ContentPart in
+            guard let replaced = replacement(part) else { return part }
+            didRewrite = true
+            return replaced
+        }
+        guard didRewrite else { return self }
+
+        return Message(
+            id: id,
+            role: role,
+            content: newContent,
+            toolCalls: toolCalls,
+            toolResults: toolResults,
+            searchActivities: searchActivities,
+            codeExecutionActivities: codeExecutionActivities,
+            timestamp: timestamp,
+            perMessageMCPServerNames: perMessageMCPServerNames
+        )
     }
 }

@@ -172,6 +172,11 @@ enum AppPreferenceKeys {
     static let ttsMistralVoiceID = "ttsMistralVoiceID"
     static let ttsMistralResponseFormat = "ttsMistralResponseFormat"
 
+    static let ttsOMPPassAPIKey = "ttsOMPPassAPIKey"
+    static let ttsOMPPassBaseURL = "ttsOMPPassBaseURL"
+    static let ttsOMPPassModel = "ttsOMPPassModel"
+    static let ttsOMPPassOptionsJSON = "ttsOMPPassOptionsJSON"
+
     static let ttsOpenRouterAPIKey = "ttsOpenRouterAPIKey"
     static let ttsOpenRouterBaseURL = "ttsOpenRouterBaseURL"
     static let ttsOpenRouterModel = "ttsOpenRouterModel"
@@ -232,6 +237,11 @@ enum AppPreferenceKeys {
     static let sttElevenLabsTimestampsGranularity = "sttElevenLabsTimestampsGranularity"
     static let sttElevenLabsFileFormat = "sttElevenLabsFileFormat"
     static let sttElevenLabsTemperature = "sttElevenLabsTemperature"
+
+    static let sttOMPPassAPIKey = "sttOMPPassAPIKey"
+    static let sttOMPPassBaseURL = "sttOMPPassBaseURL"
+    static let sttOMPPassModel = "sttOMPPassModel"
+    static let sttOMPPassOptionsJSON = "sttOMPPassOptionsJSON"
 
     static let sttOpenRouterAPIKey = "sttOpenRouterAPIKey"
     static let sttOpenRouterBaseURL = "sttOpenRouterBaseURL"

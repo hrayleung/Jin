@@ -40,6 +40,10 @@ extension ChatStreamingOrchestrator {
 
         // Replace any attachments whose files were deleted/moved with text
         // placeholders so a single lost attachment can't abort the whole request.
-        return MissingAttachmentSanitizer.sanitize(history)
+        history = MissingAttachmentSanitizer.sanitize(history)
+
+        // A media model can use an earlier song or 3D model as its input. A chat model only needs to know of it.
+        let isMediaJob = ctx.providerType == .ompPass && OMPPassModelSupport.runsAsMediaJob(ctx.modelID)
+        return isMediaJob ? history : GeneratedMediaHistorySupport.describingMedia(in: history)
     }
 }

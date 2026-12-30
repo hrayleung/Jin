@@ -7,12 +7,13 @@ extension ModelCatalog {
     // models over its native wire while retaining the `<vendor>/` model ID prefix:
     //   - `anthropic/*` → `POST /v1/messages` (Anthropic Messages API, Bearer auth)
     //   - `openai/*`    → `POST /v1/responses` (OpenAI Responses API)
-    //   - `google/*`, `deepseek/*` (and default) → `POST /v1/chat/completions`
+    //   - `google/*`, `deepseek/*`, `xai/*`, `zai/*` (and default) → `POST /v1/chat/completions`
     //
-    // Source of truth: `packages/catalog/src/compat/rules/providers/stencil.kdl`,
+    // Source of truth: stencil.so/models, plus `packages/catalog/src/compat/rules/providers/stencil.kdl`,
     // `runtime/behavior.kdl`, and `provider-models/stencil.ts` in can1357/oh-my-pi
-    // (verified 2026-12-26). Non-chat `/v1/systemone` judges (`jev-*`) and
+    // (verified 2026-12-30). Non-chat `/v1/systemone` judges (`jev-*`) and
     // non-streaming rankers (`stencil/whiskers-*`) are excluded from chat records.
+    // Grok Imagine runs through `POST /v1/images/*` and `fal/*` through `POST /v1/media/jobs`.
 
     private static let ompPassVisionReasoning: ModelCapability = [
         .streaming, .toolCalling, .vision, .reasoning, .promptCaching
@@ -20,6 +21,11 @@ extension ModelCatalog {
     private static let ompPassAudioVisionReasoning: ModelCapability = [
         .streaming, .toolCalling, .vision, .audio, .reasoning, .promptCaching
     ]
+    private static let ompPassTextReasoning: ModelCapability = [
+        .streaming, .toolCalling, .reasoning, .promptCaching
+    ]
+    /// Cloud resumes a Gemini 4 reply past Google's 65,536-token request limit, up to 128k.
+    private static let ompPassGemini4MaxOutputTokens = 131_072
 
     static let ompPassRecords: [Record] = [
         // Headline omp pass lineup (pass.omp.sh) & Stencil Cloud default model first.
@@ -84,7 +90,7 @@ extension ModelCatalog {
             displayName: "Gemini 4 Neon",
             capabilities: ompPassVisionReasoning,
             contextWindow: 1_048_576,
-            maxOutputTokens: 262_144,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .high,
@@ -156,7 +162,7 @@ extension ModelCatalog {
             displayName: "Gemini 4 Carbon",
             capabilities: ompPassVisionReasoning,
             contextWindow: 1_048_576,
-            maxOutputTokens: 262_144,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .medium,
@@ -170,7 +176,22 @@ extension ModelCatalog {
             displayName: "Gemini 4 Hydrogen",
             capabilities: ompPassVisionReasoning,
             contextWindow: 1_048_576,
-            maxOutputTokens: 262_144,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .high,
+                supportedEfforts: [.low, .medium, .high, .xhigh]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        // Cloud still lists Gemini Helium under its temporary `gemini-4-helium` alias.
+        Record(
+            id: "google/gemini-4-helium",
+            displayName: "Gemini 4 Helium",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_048_576,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .high,
@@ -249,6 +270,48 @@ extension ModelCatalog {
             isFullySupported: true,
             isSeeded: true
         ),
+        // Hosted by Stencil, text only, and always reasons.
+        Record(
+            id: "zai/glm-5.4",
+            displayName: "GLM-5.4",
+            capabilities: ompPassTextReasoning,
+            contextWindow: 1_048_576,
+            maxOutputTokens: 131_072,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .max,
+                supportedEfforts: [.low, .high, .max]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        // xAI publishes no output limit for either Grok.
+        Record(
+            id: "xai/grok-4.7",
+            displayName: "Grok 4.7",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 500_000,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .high,
+                supportedEfforts: [.low, .medium, .high, .xhigh]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        Record(
+            id: "xai/grok-4.3",
+            displayName: "Grok 4.3",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_000_000,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .low,
+                supportedEfforts: [.low, .medium, .high]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
         // Free on Stencil Cloud, which publishes no output limit for it.
         Record(
             id: "meta/muse-glimmer-1.5",
@@ -263,5 +326,51 @@ extension ModelCatalog {
             isFullySupported: true,
             isSeeded: true
         ),
+
+        // Cloud keeps these off its roster, so discovery adds them. xAI publishes no context window for them.
+        Record(
+            id: "xai/grok-imagine-image-2.0",
+            displayName: "Grok Imagine Image 2.0",
+            capabilities: [.imageGeneration],
+            contextWindow: ompPassMediaContextWindow,
+            reasoningConfig: nil,
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        Record(
+            id: "xai/grok-imagine-image",
+            displayName: "Grok Imagine Image",
+            capabilities: [.imageGeneration],
+            contextWindow: ompPassMediaContextWindow,
+            reasoningConfig: nil,
+            isFullySupported: true,
+            isSeeded: true
+        ),
+
+        // The media models omp features, out of the roughly 780 on fal. Runs are billed to a budget of their own, so
+        // none is added unasked.
+        ompPassMediaRecord("fal/flux/schnell", "FLUX.1 [schnell]", .imageGeneration),
+        ompPassMediaRecord("fal/fast-sdxl", "Stable Diffusion XL", .imageGeneration),
+        ompPassMediaRecord("fal/nano-banana-pro", "Nano Banana Pro", .imageGeneration),
+        ompPassMediaRecord("fal/kling-video/v3/pro/text-to-video", "Kling 3.0 Pro", .videoGeneration),
+        ompPassMediaRecord("fal/veo3.1", "Veo 3.1", .videoGeneration),
+        ompPassMediaRecord("fal/elevenlabs/tts/turbo-v2.5", "Turbo v2.5", .audioGeneration),
+        ompPassMediaRecord("fal/elevenlabs/music", "ElevenLabs Music", .audioGeneration),
+        ompPassMediaRecord("fal/meshy/v6/text-to-3d", "Meshy 6", .model3DGeneration),
     ]
+
+    /// Media models have no context window. This one only bounds how far back in a chat Jin looks for a file to work on.
+    static let ompPassMediaContextWindow = 32_768
+
+    private static func ompPassMediaRecord(_ id: String, _ displayName: String, _ capabilities: ModelCapability) -> Record {
+        Record(
+            id: id,
+            displayName: displayName,
+            capabilities: capabilities,
+            contextWindow: ompPassMediaContextWindow,
+            reasoningConfig: nil,
+            isFullySupported: true,
+            isSeeded: false
+        )
+    }
 }

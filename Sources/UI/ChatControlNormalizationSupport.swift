@@ -28,4 +28,16 @@ enum ChatControlNormalizationSupport {
         controls.searchPlugin = nil
         controls.mcpTools = nil
     }
+
+    /// One model's options mean nothing to another, so they go when the model changes.
+    static func normalizeOMPPassMediaControls(
+        controls: inout GenerationControls,
+        providerType: ProviderType?,
+        modelID: String
+    ) {
+        guard let media = controls.ompPassMedia else { return }
+        if providerType != .ompPass || media.values(for: modelID).isEmpty {
+            controls.ompPassMedia = nil
+        }
+    }
 }

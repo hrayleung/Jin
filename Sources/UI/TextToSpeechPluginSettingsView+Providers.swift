@@ -14,6 +14,16 @@ extension TextToSpeechPluginSettingsView {
             case .openRouter:
                 openRouterSettingsSection
 
+            case .ompPass:
+                OMPPassSpeechSettingsSection(
+                    optionsTitle: "Voice and Options",
+                    apiKey: trimmedAPIKey,
+                    models: displayedOMPPassModels,
+                    baseURL: $ompPassBaseURL,
+                    model: $ompPassModel,
+                    optionsJSON: $ompPassOptionsJSON
+                )
+
             case .groq:
                 groqSettingsSection
 

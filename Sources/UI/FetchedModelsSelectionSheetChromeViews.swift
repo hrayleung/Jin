@@ -173,8 +173,8 @@ private struct FetchedModelsSelectionModelRow: View {
         VStack(alignment: .leading, spacing: 2) {
             modelTitle
 
-            if let visibleID = ModalEndpointSupport.userFacingModelID(for: model) {
-                Text(visibleID)
+            if let detail = FetchedModelsSelectionSupport.rowDetail(for: model) {
+                Text(detail)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)

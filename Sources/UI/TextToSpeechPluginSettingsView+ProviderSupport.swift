@@ -18,6 +18,8 @@ extension TextToSpeechPluginSettingsView {
             let base = URL(string: openRouterBaseURL.trimmingCharacters(in: .whitespacesAndNewlines))
                 ?? OpenRouterAudioClient.Constants.defaultBaseURL
             return .openRouter(OpenRouterAudioClient(apiKey: apiKey, baseURL: base))
+        case .ompPass:
+            return .ompPass(OMPPassMediaClient(baseURL: ompPassBaseURL, apiKey: apiKey))
         case .groq:
             let base = URL(string: groqBaseURL.trimmingCharacters(in: .whitespacesAndNewlines))
                 ?? GroqAudioClient.Constants.defaultBaseURL
@@ -44,6 +46,7 @@ extension TextToSpeechPluginSettingsView {
         switch provider {
         case .openai: return openAIModel
         case .openRouter: return openRouterModel
+        case .ompPass: return ompPassModel
         case .groq: return groqModel
         case .mistral: return mistralModel
         case .xiaomiMiMo: return miMoModel
@@ -102,6 +105,13 @@ extension TextToSpeechPluginSettingsView {
 
     var displayedOpenRouterModels: [SpeechProviderModelChoice] {
         SpeechProviderModelCatalog.presentingChoices(availableOpenRouterModels, selectedModelID: openRouterModel)
+    }
+
+    var displayedOMPPassModels: [SpeechProviderModelChoice] {
+        SpeechProviderModelCatalog.presentingChoices(
+            ompPassModels.isEmpty ? SpeechProviderModelCatalog.defaultTextToSpeechChoices(for: .ompPass) : ompPassModels,
+            selectedModelID: ompPassModel
+        )
     }
 
     var availableGroqModels: [SpeechProviderModelChoice] {

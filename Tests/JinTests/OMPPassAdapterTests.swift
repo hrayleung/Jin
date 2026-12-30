@@ -55,9 +55,13 @@ final class OMPPassAdapterTests: XCTestCase {
         config.baseURL = "https://cloud.example.test/v1/"
 
         protocolType.requestHandler = { request in
-            XCTAssertEqual(request.url?.absoluteString, "https://cloud.example.test/v1/models")
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer sk-omp-test")
             XCTAssertTrue(request.value(forHTTPHeaderField: "X-Stencil-Client")?.contains("(darwin-") == true)
+            // Chat doesn't depend on the media models. `OMPPassModelListTests` covers those.
+            if request.url?.path == "/v1/media/models" {
+                return (ompHTTPResponse(for: request, statusCode: 503), Data(#"{"error": {"type": "product_unavailable"}}"#.utf8))
+            }
+            XCTAssertEqual(request.url?.absoluteString, "https://cloud.example.test/v1/models")
 
             let payload = """
             {
@@ -114,6 +118,9 @@ final class OMPPassAdapterTests: XCTestCase {
             "anthropic/claude-sonnet-5-5",
             "openai/gpt-6.3-astra",
             "deepseek/deepseek-v4.1-flash",
+            // Cloud serves these without listing them.
+            "xai/grok-imagine-image-2.0",
+            "xai/grok-imagine-image",
         ])
 
         let sonnet = try XCTUnwrap(models.first(where: { $0.id == "anthropic/claude-sonnet-5-5" }))

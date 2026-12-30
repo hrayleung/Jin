@@ -18,12 +18,14 @@ enum SpeechProviderModelCatalog {
     static let defaultOpenAITextToSpeechModelID = "gpt-4o-mini-tts"
     /// OpenRouter no longer serves any OpenAI TTS model.
     static let defaultOpenRouterTextToSpeechModelID = "google/gemini-3.1-flash-tts-preview"
+    static let defaultOMPPassTextToSpeechModelID = "fal/elevenlabs/tts/turbo-v2.5"
     static let defaultGroqTextToSpeechModelID = "canopylabs/orpheus-v1-english"
     static let defaultMistralTextToSpeechModelID = "voxtral-mini-tts-2603"
     static let defaultElevenLabsTextToSpeechModelID = "eleven_v4"
 
     static let defaultOpenAISpeechToTextModelID = "gpt-transcribe"
     static let defaultOpenRouterSpeechToTextModelID = "openai/gpt-transcribe"
+    static let defaultOMPPassSpeechToTextModelID = "fal/elevenlabs/speech-to-text/scribe-v2"
     static let defaultGroqSpeechToTextModelID = "whisper-large-v3-turbo"
     /// Mistral's batch transcription model. `voxtral-mini-transcribe-2602` is OpenRouter's
     /// canonical slug for the same model and is not a valid ID on api.mistral.ai.
@@ -34,6 +36,7 @@ enum SpeechProviderModelCatalog {
         switch provider {
         case .openai: return defaultOpenAITextToSpeechModelID
         case .openRouter: return defaultOpenRouterTextToSpeechModelID
+        case .ompPass: return defaultOMPPassTextToSpeechModelID
         case .groq: return defaultGroqTextToSpeechModelID
         case .mistral: return defaultMistralTextToSpeechModelID
         case .elevenlabs: return defaultElevenLabsTextToSpeechModelID
@@ -45,6 +48,7 @@ enum SpeechProviderModelCatalog {
         switch provider {
         case .openai: return defaultOpenAISpeechToTextModelID
         case .openRouter: return defaultOpenRouterSpeechToTextModelID
+        case .ompPass: return defaultOMPPassSpeechToTextModelID
         case .groq: return defaultGroqSpeechToTextModelID
         case .mistral: return defaultMistralSpeechToTextModelID
         case .elevenlabs: return defaultElevenLabsSpeechToTextModelID
@@ -112,7 +116,7 @@ enum SpeechProviderModelCatalog {
         switch provider {
         case .openai:
             return filteredChoices(availableModels, matches: matchesOpenAITextToSpeechModelID)
-        case .openRouter:
+        case .openRouter, .ompPass:
             return filteredChoices(availableModels) { _ in true }
         case .groq:
             return filteredChoices(availableModels, matches: matchesGroqTextToSpeechModelID)
@@ -132,7 +136,7 @@ enum SpeechProviderModelCatalog {
         switch provider {
         case .openai:
             return filteredChoices(availableModels, matches: matchesOpenAISpeechToTextModelID)
-        case .openRouter:
+        case .openRouter, .ompPass:
             return filteredChoices(availableModels) { _ in true }
         case .groq:
             return filteredChoices(availableModels, matches: matchesGroqSpeechToTextModelID)
@@ -231,6 +235,8 @@ enum SpeechProviderModelCatalog {
                 SpeechProviderModelChoice(id: "qwen/qwen3-tts-1.7b", name: "Qwen3 TTS 1.7B"),
                 SpeechProviderModelChoice(id: "hexgrad/kokoro-82m", name: "Kokoro 82M")
             ]
+        case .ompPass:
+            return [SpeechProviderModelChoice(id: defaultOMPPassTextToSpeechModelID, name: "ElevenLabs Turbo v2.5")]
         case .groq:
             return [
                 SpeechProviderModelChoice(id: defaultGroqTextToSpeechModelID, name: "Orpheus English"),
@@ -309,6 +315,8 @@ enum SpeechProviderModelCatalog {
                 SpeechProviderModelChoice(id: "qwen/qwen3-asr-0.6b", name: "Qwen3 ASR 0.6B"),
                 SpeechProviderModelChoice(id: "meta/muse-voice-transcribe-1.0", name: "Meta Muse Voice Transcribe 1.0")
             ]
+        case .ompPass:
+            return [SpeechProviderModelChoice(id: defaultOMPPassSpeechToTextModelID, name: "ElevenLabs Scribe v2")]
         case .groq:
             return [
                 SpeechProviderModelChoice(id: defaultGroqSpeechToTextModelID, name: "Whisper Large v3 Turbo"),

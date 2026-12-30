@@ -166,7 +166,7 @@ struct MessageRow: View, Equatable {
                                     } else if presentation.isUser {
                                         userBlocksView(blocks: item.renderedBlocks)
                                     } else {
-                                        ForEach(Array(presentation.visibleRenderedBlocks.enumerated()), id: \.offset) { _, block in
+                                        ForEach(Array(presentation.visibleRenderedBlocks.enumerated()), id: \.offset) { offset, block in
                                             switch block {
                                             case .content(let anchorID, let part):
                                                 ContentPartView(
@@ -178,7 +178,8 @@ struct MessageRow: View, Equatable {
                                                     selectionMessageID: item.id,
                                                     selectionAnchorID: anchorID,
                                                     persistedHighlights: highlights(for: anchorID),
-                                                    selectionActions: selectionActions
+                                                    selectionActions: selectionActions,
+                                                    showsModelPreview: offset == presentation.modelPreviewOffset
                                                 )
 
                                             case .artifact(let artifact):

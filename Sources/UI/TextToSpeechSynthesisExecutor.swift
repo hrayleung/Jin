@@ -30,6 +30,8 @@ enum TextToSpeechSynthesisExecutor {
             try await synthesizeOpenAI(text: text, config: openAI, onEvent: onEvent)
         case .openRouter(let openRouter):
             try await synthesizeOpenRouter(text: text, config: openRouter, onEvent: onEvent)
+        case .ompPass(let ompPass):
+            try await synthesizeOMPPass(text: text, config: ompPass, onEvent: onEvent)
         case .groq(let groq):
             try await synthesizeGroq(text: text, config: groq, onEvent: onEvent)
         case .mistral(let mistral):
@@ -110,6 +112,29 @@ enum TextToSpeechSynthesisExecutor {
             return TextToSpeechAudioDataNormalizer.openAIData(
                 clipData,
                 responseFormat: plan.responseFormat
+            )
+        }
+    }
+
+    private static func synthesizeOMPPass(
+        text: String,
+        config: OMPPassSpeechConfig,
+        onEvent: @escaping @MainActor (TextToSpeechSynthesisEvent) throws -> Void
+    ) async throws {
+        let client = config.client
+        let usual = SpeechModelCapabilityRegistry.synthesisCapabilities(provider: .ompPass, modelID: config.model).maxInputCharacters
+        let limit = min(try await client.speechCharacterLimit(of: config.model) ?? usual, usual)
+        let plan = TextToSpeechSynthesisPlanSupport.SynthesisPlan(
+            responseFormat: "",
+            chunks: TextToSpeechTextChunker.chunks(for: text, maxCharacters: limit),
+            instructions: nil,
+            streaming: nil
+        )
+        try await queueChunks(plan: plan, onEvent: onEvent) { chunk in
+            // The ElevenLabs models offer raw PCM, which can't be played without a header.
+            TextToSpeechAudioDataNormalizer.elevenLabsData(
+                try await client.speech(chunk, model: config.model, options: config.options),
+                outputFormat: config.options["output_format"]?.stringValue
             )
         }
     }

@@ -7,6 +7,7 @@ private enum StreamedAssistantPartRef {
     case video(Int)
     case thinking(Int)
     case redacted(RedactedThinkingBlock)
+    case attachment(ContentPart)
 }
 
 private struct ThinkingBlockAccumulator {
@@ -70,6 +71,11 @@ struct StreamingResponseAccumulator {
         let idx = assistantVideoSegments.count
         assistantVideoSegments.append(video)
         assistantPartRefs.append(.video(idx))
+    }
+
+    /// Audio and files arrive whole, so they stay as they came.
+    mutating func appendAttachment(_ part: ContentPart) {
+        assistantPartRefs.append(.attachment(part))
     }
 
     mutating func appendThinkingDelta(_ delta: ThinkingDelta) {
@@ -163,6 +169,8 @@ struct StreamingResponseAccumulator {
                     id: redacted.id
                 )
                 parts.append(.redactedThinking(taggedRedacted))
+            case .attachment(let part):
+                parts.append(part)
             }
         }
 

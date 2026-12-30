@@ -126,6 +126,34 @@ final class SpeechPluginConfigFactoryTests: XCTestCase {
         XCTAssertEqual(openRouter.model, SpeechProviderModelCatalog.defaultOpenRouterTextToSpeechModelID)
     }
 
+    func testOMPPassConfigsUseTheOptionsOfTheChosenModelOnly() throws {
+        defaults.set(TextToSpeechProvider.ompPass.rawValue, forKey: AppPreferenceKeys.ttsProvider)
+        defaults.set("sk-omp-test", forKey: AppPreferenceKeys.ttsOMPPassAPIKey)
+        defaults.set("fal/a", forKey: AppPreferenceKeys.ttsOMPPassModel)
+        let options = OMPPassMediaControls(modelID: "fal/a", values: ["voice": .string("Aria"), "speed": .number(1.2)])
+        let stored: [(json: String, options: [String: JSONValue])] = [
+            (options.json, options.values), (OMPPassMediaControls(modelID: "fal/b", values: options.values).json, [:]), ("broken", [:]),
+        ]
+        for (json, expected) in stored {
+            defaults.set(json, forKey: AppPreferenceKeys.ttsOMPPassOptionsJSON)
+            guard case .ompPass(let speech) = try SpeechPluginConfigFactory.textToSpeechConfig(defaults: defaults) else {
+                return XCTFail("Expected an omp pass config")
+            }
+            XCTAssertEqual(speech.apiKey, "sk-omp-test")
+            XCTAssertEqual(speech.model, "fal/a")
+            XCTAssertEqual(speech.options, expected, json)
+        }
+
+        defaults.set(SpeechToTextProvider.ompPass.rawValue, forKey: AppPreferenceKeys.sttProvider)
+        defaults.set("sk-omp-test", forKey: AppPreferenceKeys.sttOMPPassAPIKey)
+        guard case .ompPass(let transcription) = try SpeechPluginConfigFactory.speechToTextConfig(defaults: defaults) else {
+            return XCTFail("Expected an omp pass config")
+        }
+        XCTAssertEqual(transcription.baseURL.absoluteString, "https://cloud.stencil.so/v1")
+        XCTAssertEqual(transcription.model, SpeechProviderModelCatalog.defaultOMPPassSpeechToTextModelID)
+        XCTAssertEqual(transcription.options, [:])
+    }
+
     /// The convert endpoint's `model_id` enum is scribe_v2 only, so a stored v1 has to be
     /// rewritten rather than sent.
     func testSpeechToTextConfigRewritesRetiredScribeV1() throws {

@@ -87,6 +87,8 @@ struct ModelSettingsSheet: View {
                     JinSettingsToggleRow("Audio Input", isOn: capabilityBinding(.audio))
                     JinSettingsToggleRow("Video Input", isOn: capabilityBinding(.videoInput))
                     JinSettingsToggleRow("Video Generation", isOn: capabilityBinding(.videoGeneration))
+                    JinSettingsToggleRow("Audio Generation", isOn: capabilityBinding(.audioGeneration))
+                    JinSettingsToggleRow("3D Generation", isOn: capabilityBinding(.model3DGeneration))
                 }
                 JinSettingsSection("Reasoning") {
                     JinSettingsToggleRow("Enabled", isOn: $reasoningEnabled)
@@ -194,15 +196,9 @@ struct ModelSettingsSheet: View {
             updatedCapabilities.remove(.reasoning)
         }
 
-        switch modelType {
-        case .chat:
-            break
-        case .image:
-            updatedCapabilities.insert(.imageGeneration)
-            updatedCapabilities.remove(.videoGeneration)
-        case .video:
-            updatedCapabilities.insert(.videoGeneration)
-            updatedCapabilities.remove(.imageGeneration)
+        if let generated = modelType.generationCapability {
+            updatedCapabilities.subtract(.mediaGeneration)
+            updatedCapabilities.insert(generated)
         }
 
         let reasoningConfig: ModelReasoningConfig?
@@ -301,6 +297,8 @@ private enum ModelTypeIconography {
         case .chat: return "bubble.left.and.bubble.right.fill"
         case .image: return "photo.fill"
         case .video: return "film.fill"
+        case .audio: return "waveform"
+        case .model3D: return "cube.fill"
         }
     }
 }

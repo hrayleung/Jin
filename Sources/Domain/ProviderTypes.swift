@@ -4,12 +4,27 @@ enum ModelType: String, Codable, CaseIterable {
     case chat
     case image
     case video
+    case audio
+    case model3D
 
     var displayName: String {
         switch self {
         case .chat: return "Chat"
         case .image: return "Image"
         case .video: return "Video"
+        case .audio: return "Audio"
+        case .model3D: return "3D"
+        }
+    }
+
+    /// What a model of this type makes. A chat model may make images on the side, so it has none.
+    var generationCapability: ModelCapability? {
+        switch self {
+        case .chat: return nil
+        case .image: return .imageGeneration
+        case .video: return .videoGeneration
+        case .audio: return .audioGeneration
+        case .model3D: return .model3DGeneration
         }
     }
 }
@@ -352,11 +367,21 @@ struct ModelCapability: OptionSet, Codable, Equatable {
     static let videoGeneration = ModelCapability(rawValue: 1 << 8)
     static let codeExecution = ModelCapability(rawValue: 1 << 9)
     static let videoInput = ModelCapability(rawValue: 1 << 10)
+    /// Music, sound effects and speech. `audio` is about reading recordings.
+    static let audioGeneration = ModelCapability(rawValue: 1 << 11)
+    static let model3DGeneration = ModelCapability(rawValue: 1 << 12)
+
+    static let mediaGeneration: ModelCapability = [
+        .imageGeneration, .videoGeneration, .audioGeneration, .model3DGeneration
+    ]
 
     static let all: ModelCapability = [
         .streaming, .toolCalling, .vision, .audio, .reasoning,
-        .promptCaching, .nativePDF, .imageGeneration, .videoGeneration, .codeExecution, .videoInput
+        .promptCaching, .nativePDF, .imageGeneration, .videoGeneration, .codeExecution, .videoInput,
+        .audioGeneration, .model3DGeneration
     ]
+
+    var generatesMedia: Bool { !isDisjoint(with: .mediaGeneration) }
 }
 
 /// Model configuration.

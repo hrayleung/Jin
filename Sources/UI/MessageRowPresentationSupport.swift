@@ -136,6 +136,8 @@ enum MessageRowPresentationSupport {
         let visibleToolCalls: [ToolCall]
         let visibleCodeExecutionActivities: [CodeExecutionActivity]
         let visibleRenderedBlocks: [RenderedMessageBlock]
+        /// Which block shows its 3D model. One is enough: the rest of a result is the same model in other formats.
+        let modelPreviewOffset: Int?
         let hasVisibleAssistantPresentation: Bool
         let rendersRow: Bool
 
@@ -171,6 +173,11 @@ enum MessageRowPresentationSupport {
             )
             visibleRenderedBlocks = item.renderedBlocks.filter {
                 ManagedAgentUIVisibilitySupport.isVisibleRenderedBlock($0, providerType: providerType)
+            }
+
+            modelPreviewOffset = visibleRenderedBlocks.firstIndex { block in
+                guard case .content(_, .file(let file)) = block else { return false }
+                return Model3DSceneLoader.canPreview(file.url)
             }
 
             hasVisibleAssistantPresentation = Self.hasVisibleAssistantPresentation(

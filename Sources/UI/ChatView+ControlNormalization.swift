@@ -121,6 +121,11 @@ extension ChatView {
         normalizeAnthropicMaxTokens()
         normalizeImageGenerationControls()
         normalizeVideoGenerationControls()
+        ChatControlNormalizationSupport.normalizeOMPPassMediaControls(
+            controls: &controls,
+            providerType: providerType,
+            modelID: activeModelID
+        )
 
         let newData = (try? JSONEncoder().encode(controls)) ?? Data()
         if newData != originalData {
@@ -286,11 +291,11 @@ extension ChatView {
         ChatControlNormalizationSupport.normalizeImageGenerationControls(
             controls: &controls,
             supportsImageGenerationControl: supportsImageGenerationControl,
-            providerType: providerType,
+            providerType: imageControlsProviderType,
             supportsCurrentModelImageSizeControl: supportsCurrentModelImageSizeControl,
             supportedCurrentModelImageSizes: supportedCurrentModelImageSizes,
             supportedCurrentModelImageAspectRatios: supportedCurrentModelImageAspectRatios,
-            lowerModelID: lowerModelID
+            lowerModelID: imageControlsModelID
         )
     }
 
