@@ -187,7 +187,18 @@ extension ChatView {
                 )
             }
 
-            if supportsImageGenerationControl {
+            if usesOMPPassMediaOptions {
+                composerButtonControl(
+                    systemName: "slider.horizontal.3",
+                    isActive: ompPassMediaOptionCount > 0,
+                    badgeText: ompPassMediaOptionCount > 0 ? "\(ompPassMediaOptionCount)" : nil,
+                    help: ompPassMediaOptionsHelpText
+                ) {
+                    showingOMPPassMediaOptionsSheet = true
+                }
+            }
+
+            if supportsImageGenerationControl && !usesOMPPassMediaOptions {
                 composerMenuControl(
                     systemName: "photo",
                     isActive: isImageGenerationConfigured,
@@ -198,7 +209,7 @@ extension ChatView {
                 }
             }
 
-            if supportsVideoGenerationControl {
+            if supportsVideoGenerationControl && !usesOMPPassMediaOptions {
                 composerMenuControl(
                     systemName: "film",
                     isActive: isVideoGenerationConfigured,

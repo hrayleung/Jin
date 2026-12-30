@@ -132,6 +132,9 @@ extension ChatView {
                     onSave: { applyImageGenerationDraft() }
                 )
             }
+            .sheet(isPresented: $showingOMPPassMediaOptionsSheet) {
+                ompPassMediaOptionsSheet
+            }
             .sheet(isPresented: $showingOpenAIImageAnimationSheet) {
                 OpenAIImageAnimationSheetView(controls: controls.openaiImageGeneration) { count, duration in
                     guard OpenAIImageModelSupport.profile(for: lowerModelID)?.family == .gptImage26,

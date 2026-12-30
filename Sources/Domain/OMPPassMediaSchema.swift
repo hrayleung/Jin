@@ -114,6 +114,21 @@ struct OMPPassMediaSchema: Equatable, Sendable {
         fields.first { $0.name == name }
     }
 
+    /// What to attach, in the order files of one kind are assigned: "Attach: start image, end image (optional)".
+    var attachmentSummary: String? {
+        let files = fields.filter { field in
+            if case .file = field.format { return true }
+            return false
+        }
+        guard !files.isEmpty else { return nil }
+        let needed = Set(requiredAlternatives.joined())
+        let labels = (files.filter(\.isRequired) + files.filter { !$0.isRequired }).map { field in
+            let isOptional = !field.isRequired && !needed.contains(field.name)
+            return Self.fileLabel(field.name) + (isOptional ? " (optional)" : "")
+        }
+        return "Attach: \(labels.joined(separator: ", "))"
+    }
+
     func fileFields(_ kind: OMPPassMediaFileKind) -> [Field] {
         fields.filter { field in
             if case .file(kind, _, _) = field.format { return true }

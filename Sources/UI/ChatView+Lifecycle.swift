@@ -98,6 +98,7 @@ extension ChatView {
         showingContextCacheSheet = false
         showingAnthropicWebSearchSheet = false
         showingImageGenerationSheet = false
+        showingOMPPassMediaOptionsSheet = false
         showingOpenAIImageCustomSizeSheet = false
         openAIImageCustomSizeTargetModelID = ""
         showingGoogleMapsSheet = false

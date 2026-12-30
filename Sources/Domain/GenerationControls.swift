@@ -14,6 +14,7 @@ import Foundation
 /// - `GoogleMediaGenerationControls.swift` -- Gemini/Vertex image/video generation
 /// - `OpenRouterVideoGenerationControls.swift` -- OpenRouter video generation
 /// - `TogetherVideoGenerationControls.swift` -- Together AI video generation
+/// - `OMPPassMediaControls.swift` -- options of omp pass media models
 /// - `ProviderTypes.swift` -- ProviderType, ProviderConfig, ModelInfo, Usage
 struct GenerationControls: Codable {
     var temperature: Double?
@@ -37,6 +38,7 @@ struct GenerationControls: Codable {
     var googleVideoGeneration: GoogleVideoGenerationControls?
     var openRouterVideoGeneration: OpenRouterVideoGenerationControls?
     var togetherVideoGeneration: TogetherVideoGenerationControls?
+    var ompPassMedia: OMPPassMediaControls?
     var googleMaps: GoogleMapsControls?
     var codeExecution: CodeExecutionControls?
     var providerSpecific: [String: AnyCodable] = [:]
@@ -62,6 +64,7 @@ struct GenerationControls: Codable {
         googleVideoGeneration: GoogleVideoGenerationControls? = nil,
         openRouterVideoGeneration: OpenRouterVideoGenerationControls? = nil,
         togetherVideoGeneration: TogetherVideoGenerationControls? = nil,
+        ompPassMedia: OMPPassMediaControls? = nil,
         googleMaps: GoogleMapsControls? = nil,
         codeExecution: CodeExecutionControls? = nil,
         providerSpecific: [String: AnyCodable] = [:]
@@ -86,6 +89,7 @@ struct GenerationControls: Codable {
         self.googleVideoGeneration = googleVideoGeneration
         self.openRouterVideoGeneration = openRouterVideoGeneration
         self.togetherVideoGeneration = togetherVideoGeneration
+        self.ompPassMedia = ompPassMedia
         self.googleMaps = googleMaps
         self.codeExecution = codeExecution
         self.providerSpecific = providerSpecific

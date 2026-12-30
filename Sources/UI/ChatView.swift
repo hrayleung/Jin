@@ -208,6 +208,7 @@ struct ChatView: View {
     @State var googleMapsDraftError: String?
 
     @State var showingImageGenerationSheet = false
+    @State var showingOMPPassMediaOptionsSheet = false
     // Accessed from ChatView extensions in separate files.
     // swiftlint:disable private_swiftui_state
     @State var showingOpenAIImageAnimationSheet = false

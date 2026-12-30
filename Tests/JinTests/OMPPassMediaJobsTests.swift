@@ -41,10 +41,11 @@ final class OMPPassMediaJobsTests: XCTestCase {
     private func reply(
         _ cloud: FakeStencilCloud,
         _ modelID: String,
-        _ messages: [Message]
+        _ messages: [Message],
+        options: OMPPassMediaControls? = nil
     ) async throws -> (parts: [ContentPart], events: [String]) {
         let stream = try await adapter(cloud).sendMessage(
-            messages: messages, modelID: modelID, controls: GenerationControls(), tools: [], streaming: true
+            messages: messages, modelID: modelID, controls: GenerationControls(ompPassMedia: options), tools: [], streaming: true
         )
         var parts: [ContentPart] = [], events: [String] = []
         for try await event in stream {
@@ -88,6 +89,19 @@ final class OMPPassMediaJobsTests: XCTestCase {
             "model": .string("fal/elevenlabs/music"), "input": .object(["prompt": .string("A calm piano piece")]),
         ])
         XCTAssertNil(cloud.requests.first { $0.url.host!.hasPrefix("files.") && $0.headers["Authorization"] != nil })
+    }
+
+    func testOptionsAreSentWithTheModelTheyBelongTo() async throws {
+        let output: @Sendable (String) -> String = { #"{"url": "\#($0)/out/song.mp3", "field": "audio"}"# }
+        for (owner, expected) in [("fal/elevenlabs/music", JSONValue.number(30_000)), ("fal/other", nil)] {
+            let cloud = try cloud("fal/elevenlabs/music", category: "text-to-audio", outputs: output)
+            _ = try await reply(
+                cloud, "fal/elevenlabs/music", [Message(role: .user, content: [.text("A calm piano piece")])],
+                options: OMPPassMediaControls(modelID: owner, values: ["music_length_ms": .number(30_000)])
+            )
+            let input = cloud.requests("POST /v1/media/jobs").first?.json?["input"]?.objectValue
+            XCTAssertEqual(input?["music_length_ms"], expected, owner)
+        }
     }
 
     func testPhotosAreUploadedInOrderForAnEdit() async throws {

@@ -3,17 +3,22 @@ import Foundation
 /// Stencil Cloud's media models in a chat. The message fills in the model's form, the form runs as a job, and what the
 /// job makes becomes the reply.
 extension OMPPassAdapter {
+    var mediaClient: OMPPassMediaClient {
+        OMPPassMediaClient(baseURL: providerConfig.baseURL, apiKey: apiKey, networkManager: networkManager)
+    }
+
     func makeMediaJobStream(
         messages: [Message],
         modelID: String,
         controls: GenerationControls
     ) -> AsyncThrowingStream<StreamEvent, Error> {
-        let client = OMPPassMediaClient(baseURL: providerConfig.baseURL, apiKey: apiKey, networkManager: networkManager)
+        let client = mediaClient
+        let options = controls.ompPassMedia?.values(for: modelID) ?? [:]
         return AsyncThrowingStream { continuation in
             let task = Task {
                 do {
                     let detail = try await client.modelDetail(modelID)
-                    let request = try OMPPassMediaInputBuilder(modelName: detail.name, schema: detail.schema)
+                    let request = try OMPPassMediaInputBuilder(modelName: detail.name, schema: detail.schema, options: options)
                         .request(from: messages)
 
                     var input = request.values
