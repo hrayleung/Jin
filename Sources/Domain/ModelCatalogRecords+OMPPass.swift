@@ -7,11 +7,11 @@ extension ModelCatalog {
     // models over its native wire while retaining the `<vendor>/` model ID prefix:
     //   - `anthropic/*` → `POST /v1/messages` (Anthropic Messages API, Bearer auth)
     //   - `openai/*`    → `POST /v1/responses` (OpenAI Responses API)
-    //   - `google/*`, `deepseek/*` (and default) → `POST /v1/chat/completions`
+    //   - `google/*`, `deepseek/*`, `xai/*`, `zai/*` (and default) → `POST /v1/chat/completions`
     //
-    // Source of truth: `packages/catalog/src/compat/rules/providers/stencil.kdl`,
+    // Source of truth: stencil.so/models, plus `packages/catalog/src/compat/rules/providers/stencil.kdl`,
     // `runtime/behavior.kdl`, and `provider-models/stencil.ts` in can1357/oh-my-pi
-    // (verified 2026-12-26). Non-chat `/v1/systemone` judges (`jev-*`) and
+    // (verified 2026-12-30). Non-chat `/v1/systemone` judges (`jev-*`) and
     // non-streaming rankers (`stencil/whiskers-*`) are excluded from chat records.
 
     private static let ompPassVisionReasoning: ModelCapability = [
@@ -20,6 +20,11 @@ extension ModelCatalog {
     private static let ompPassAudioVisionReasoning: ModelCapability = [
         .streaming, .toolCalling, .vision, .audio, .reasoning, .promptCaching
     ]
+    private static let ompPassTextReasoning: ModelCapability = [
+        .streaming, .toolCalling, .reasoning, .promptCaching
+    ]
+    /// Cloud resumes a Gemini 4 reply past Google's 65,536-token request limit, up to 128k.
+    private static let ompPassGemini4MaxOutputTokens = 131_072
 
     static let ompPassRecords: [Record] = [
         // Headline omp pass lineup (pass.omp.sh) & Stencil Cloud default model first.
@@ -84,7 +89,7 @@ extension ModelCatalog {
             displayName: "Gemini 4 Neon",
             capabilities: ompPassVisionReasoning,
             contextWindow: 1_048_576,
-            maxOutputTokens: 262_144,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .high,
@@ -156,7 +161,7 @@ extension ModelCatalog {
             displayName: "Gemini 4 Carbon",
             capabilities: ompPassVisionReasoning,
             contextWindow: 1_048_576,
-            maxOutputTokens: 262_144,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .medium,
@@ -170,7 +175,22 @@ extension ModelCatalog {
             displayName: "Gemini 4 Hydrogen",
             capabilities: ompPassVisionReasoning,
             contextWindow: 1_048_576,
-            maxOutputTokens: 262_144,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .high,
+                supportedEfforts: [.low, .medium, .high, .xhigh]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        // Cloud still lists Gemini Helium under its temporary `gemini-4-helium` alias.
+        Record(
+            id: "google/gemini-4-helium",
+            displayName: "Gemini 4 Helium",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_048_576,
+            maxOutputTokens: ompPassGemini4MaxOutputTokens,
             reasoningConfig: ModelReasoningConfig(
                 type: .effort,
                 defaultEffort: .high,
@@ -245,6 +265,48 @@ extension ModelCatalog {
                 type: .effort,
                 defaultEffort: .medium,
                 supportedEfforts: [.none, .low, .medium, .high, .xhigh, .max]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        // Hosted by Stencil, text only, and always reasons.
+        Record(
+            id: "zai/glm-5.4",
+            displayName: "GLM-5.4",
+            capabilities: ompPassTextReasoning,
+            contextWindow: 1_048_576,
+            maxOutputTokens: 131_072,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .max,
+                supportedEfforts: [.low, .high, .max]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        // xAI publishes no output limit for either Grok.
+        Record(
+            id: "xai/grok-4.7",
+            displayName: "Grok 4.7",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 500_000,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .high,
+                supportedEfforts: [.low, .medium, .high, .xhigh]
+            ),
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        Record(
+            id: "xai/grok-4.3",
+            displayName: "Grok 4.3",
+            capabilities: ompPassVisionReasoning,
+            contextWindow: 1_000_000,
+            reasoningConfig: ModelReasoningConfig(
+                type: .effort,
+                defaultEffort: .low,
+                supportedEfforts: [.low, .medium, .high]
             ),
             isFullySupported: true,
             isSeeded: true
