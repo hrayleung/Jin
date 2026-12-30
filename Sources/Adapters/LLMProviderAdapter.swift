@@ -89,6 +89,10 @@ protocol LLMProviderAdapter: Actor {
     /// Fetch available models (if supported by provider)
     func fetchAvailableModels() async throws -> [ModelInfo]
 
+    /// The models to replace the provider's list with in the background. Differs from `fetchAvailableModels()` where
+    /// the user picks from more models than belong in the list.
+    func fetchModelsForRefresh() async throws -> [ModelInfo]
+
     /// Translate tools to provider-specific format
     func translateTools(_ tools: [ToolDefinition]) -> Any
 }
@@ -96,6 +100,10 @@ protocol LLMProviderAdapter: Actor {
 // MARK: - Default Implementations
 
 extension LLMProviderAdapter {
+    func fetchModelsForRefresh() async throws -> [ModelInfo] {
+        try await fetchAvailableModels()
+    }
+
     /// Default: OpenAI-compatible tool format. Override for providers with custom formats.
     func translateTools(_ tools: [ToolDefinition]) -> Any {
         tools.map(translateToolToOpenAIFormat)

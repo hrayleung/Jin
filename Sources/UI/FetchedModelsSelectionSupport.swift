@@ -10,9 +10,21 @@ enum FetchedModelsSelectionFilterMode: String, CaseIterable {
 enum FetchedModelsSelectionSupport {
     static func initialSelectedIDs(
         fetchedModels: [ModelInfo],
-        existingModelIDs: Set<String>
+        existingModelIDs: Set<String>,
+        providerType: ProviderType? = nil
     ) -> Set<String> {
-        Set(fetchedModels.lazy.filter { !isExisting($0, in: existingModelIDs) }.map(\.id))
+        Set(fetchedModels.lazy.filter { model in
+            // omp pass lists about 780 media models, which are there to choose from.
+            let isOptIn = providerType == .ompPass && OMPPassModelSupport.runsAsMediaJob(model.id)
+            return !isOptIn && !isExisting(model, in: existingModelIDs)
+        }.map(\.id))
+    }
+
+    /// `Video · fal/vidu/q3/image-to-video`. What a chat model makes goes without saying.
+    static func rowDetail(for model: ModelInfo) -> String? {
+        let type = ModelSettingsResolver.inferModelType(capabilities: model.capabilities, modelID: model.id)
+        let parts = [type == .chat ? nil : type.displayName, ModalEndpointSupport.userFacingModelID(for: model)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     static func initialFilterMode(selectedIDs: Set<String>) -> FetchedModelsSelectionFilterMode {

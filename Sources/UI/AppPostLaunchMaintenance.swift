@@ -267,7 +267,7 @@ final class AppPostLaunchMaintenance {
                 group.addTask {
                     do {
                         let adapter = try await self.providerManager.createAdapter(for: entry.config)
-                        let models = try await adapter.fetchAvailableModels()
+                        let models = try await adapter.fetchModelsForRefresh()
                         return (entry.config.id, models)
                     } catch {
                         return (entry.config.id, nil)

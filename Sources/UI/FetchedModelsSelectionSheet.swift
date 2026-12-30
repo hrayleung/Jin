@@ -29,7 +29,8 @@ struct FetchedModelsSelectionSheet: View {
 
         let newModelIDs = FetchedModelsSelectionSupport.initialSelectedIDs(
             fetchedModels: fetchedModels,
-            existingModelIDs: existingModelIDs
+            existingModelIDs: existingModelIDs,
+            providerType: providerType
         )
         _selectedIDs = State(initialValue: newModelIDs)
         _searchText = State(initialValue: "")

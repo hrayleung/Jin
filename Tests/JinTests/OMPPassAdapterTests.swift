@@ -55,9 +55,13 @@ final class OMPPassAdapterTests: XCTestCase {
         config.baseURL = "https://cloud.example.test/v1/"
 
         protocolType.requestHandler = { request in
-            XCTAssertEqual(request.url?.absoluteString, "https://cloud.example.test/v1/models")
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer sk-omp-test")
             XCTAssertTrue(request.value(forHTTPHeaderField: "X-Stencil-Client")?.contains("(darwin-") == true)
+            // Chat doesn't depend on the media models. `OMPPassModelListTests` covers those.
+            if request.url?.path == "/v1/media/models" {
+                return (ompHTTPResponse(for: request, statusCode: 503), Data(#"{"error": {"type": "product_unavailable"}}"#.utf8))
+            }
+            XCTAssertEqual(request.url?.absoluteString, "https://cloud.example.test/v1/models")
 
             let payload = """
             {
