@@ -4,6 +4,7 @@ enum TextToSpeechProvider: String, CaseIterable, Identifiable {
     case elevenlabs
     case openai
     case openRouter
+    case ompPass
     case groq
     case mistral
     case xiaomiMiMo
@@ -15,6 +16,7 @@ enum TextToSpeechProvider: String, CaseIterable, Identifiable {
         case .elevenlabs: return "ElevenLabs"
         case .openai: return "OpenAI"
         case .openRouter: return "OpenRouter"
+        case .ompPass: return "omp pass"
         case .groq: return "Groq"
         case .mistral: return "Mistral"
         case .xiaomiMiMo: return "Xiaomi MiMo"
@@ -28,6 +30,7 @@ enum SpeechToTextProvider: String, CaseIterable, Identifiable {
     case groq
     case openai
     case openRouter
+    case ompPass
     case mistral
     case elevenlabs
 
@@ -38,6 +41,7 @@ enum SpeechToTextProvider: String, CaseIterable, Identifiable {
         case .groq: return "Groq"
         case .openai: return "OpenAI"
         case .openRouter: return "OpenRouter"
+        case .ompPass: return "omp pass"
         case .mistral: return "Mistral"
         case .elevenlabs: return "ElevenLabs"
         }

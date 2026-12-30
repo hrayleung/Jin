@@ -30,6 +30,10 @@ struct TextToSpeechPluginSettingsView: View {
     @AppStorage(AppPreferenceKeys.ttsOpenRouterVoice) var openRouterVoice = "Zephyr"
     @AppStorage(AppPreferenceKeys.ttsOpenRouterResponseFormat) var openRouterResponseFormat = "mp3"
 
+    @AppStorage(AppPreferenceKeys.ttsOMPPassBaseURL) var ompPassBaseURL = OMPPassAdapter.v1BaseURL(from: nil)
+    @AppStorage(AppPreferenceKeys.ttsOMPPassModel) var ompPassModel = SpeechProviderModelCatalog.defaultOMPPassTextToSpeechModelID
+    @AppStorage(AppPreferenceKeys.ttsOMPPassOptionsJSON) var ompPassOptionsJSON = ""
+
     @AppStorage(AppPreferenceKeys.ttsMistralBaseURL) var mistralBaseURL = MistralTTSClient.Constants.defaultBaseURL.absoluteString
     @AppStorage(AppPreferenceKeys.ttsMistralModel) var mistralModel = SpeechProviderModelCatalog.defaultMistralTextToSpeechModelID
     @AppStorage(AppPreferenceKeys.ttsMistralVoiceID) var mistralVoiceID = ""
@@ -58,6 +62,7 @@ struct TextToSpeechPluginSettingsView: View {
 
     @State var openAIModels: [SpeechProviderModelChoice] = []
     @State var openRouterModels: [SpeechProviderModelChoice] = []
+    @State var ompPassModels: [SpeechProviderModelChoice] = []
     @State var groqModels: [SpeechProviderModelChoice] = []
     @State var miMoModels: [SpeechProviderModelChoice] = []
     @State var mistralModels: [SpeechProviderModelChoice] = []

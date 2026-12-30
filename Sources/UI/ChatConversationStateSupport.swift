@@ -50,6 +50,8 @@ enum ChatConversationStateSupport {
                 key = AppPreferenceKeys.ttsOpenAIAPIKey
             case .openRouter:
                 key = AppPreferenceKeys.ttsOpenRouterAPIKey
+            case .ompPass:
+                key = AppPreferenceKeys.ttsOMPPassAPIKey
             case .groq:
                 key = AppPreferenceKeys.ttsGroqAPIKey
             case .mistral:
@@ -68,6 +70,8 @@ enum ChatConversationStateSupport {
                 key = AppPreferenceKeys.sttOpenAIAPIKey
             case .openRouter:
                 key = AppPreferenceKeys.sttOpenRouterAPIKey
+            case .ompPass:
+                key = AppPreferenceKeys.sttOMPPassAPIKey
             case .groq:
                 key = AppPreferenceKeys.sttGroqAPIKey
             case .mistral:

@@ -245,6 +245,8 @@ extension SpeechToTextPluginSettingsView {
             let base = URL(string: openRouterBaseURL.trimmingCharacters(in: .whitespacesAndNewlines))
                 ?? OpenRouterAudioClient.Constants.defaultBaseURL
             return .openRouter(OpenRouterAudioClient(apiKey: apiKey, baseURL: base))
+        case .ompPass:
+            return .ompPass(OMPPassMediaClient(baseURL: ompPassBaseURL, apiKey: apiKey))
         case .groq:
             let base = URL(string: groqBaseURL.trimmingCharacters(in: .whitespacesAndNewlines))
                 ?? GroqAudioClient.Constants.defaultBaseURL
@@ -292,6 +294,8 @@ extension SpeechToTextPluginSettingsView {
             openAIModels = []
         case .openRouter:
             openRouterModels = []
+        case .ompPass:
+            ompPassModels = []
         case .groq:
             groqModels = []
         case .mistral:
@@ -301,6 +305,7 @@ extension SpeechToTextPluginSettingsView {
         case .none:
             openAIModels = []
             openRouterModels = []
+            ompPassModels = []
             groqModels = []
             mistralModels = []
             elevenLabsModels = []
@@ -314,6 +319,8 @@ extension SpeechToTextPluginSettingsView {
             openAIModels = models
         case .openRouter:
             openRouterModels = models
+        case .ompPass:
+            ompPassModels = models
         case .groq:
             groqModels = models
         case .mistral:
@@ -340,6 +347,10 @@ extension SpeechToTextPluginSettingsView {
             let currentModel = openRouterModel.trimmingCharacters(in: .whitespacesAndNewlines)
             if currentModel.isEmpty {
                 openRouterModel = models.first?.id ?? openRouterModel
+            }
+        case .ompPass:
+            if ompPassModel.trimmedNonEmpty == nil {
+                ompPassModel = models.first?.id ?? ompPassModel
             }
         case .groq:
             let currentModel = groqModel.trimmingCharacters(in: .whitespacesAndNewlines)

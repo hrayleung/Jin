@@ -3,6 +3,8 @@ import SwiftUI
 /// The options of a media model, laid out from the form Stencil Cloud serves for it.
 struct OMPPassMediaOptionsSheet: View {
     let modelName: String
+    /// Off where the files come from elsewhere, such as a recording to transcribe.
+    var showsAttachments = true
     let saved: [String: JSONValue]
     let loadForm: () async throws -> OMPPassMediaModelDetail
     let onSave: ([String: JSONValue]) -> Void
@@ -45,7 +47,7 @@ struct OMPPassMediaOptionsSheet: View {
         loadError = nil
         do {
             let detail = try await loadForm()
-            attachments = detail.schema.attachmentSummary
+            attachments = showsAttachments ? detail.schema.attachmentSummary : nil
             draft = OMPPassMediaOptionsDraft(schema: detail.schema, saved: saved)
         } catch {
             guard !Task.isCancelled else { return }

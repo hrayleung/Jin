@@ -18,6 +18,13 @@ struct TextToSpeechConfigBuilder {
             return try openAIConfig(apiKey: apiKey)
         case .openRouter:
             return try openRouterConfig(apiKey: apiKey)
+        case .ompPass:
+            return .ompPass(try Preferences.ompPassConfig(
+                apiKey: apiKey,
+                baseURL: defaults.string(forKey: AppPreferenceKeys.ttsOMPPassBaseURL),
+                model: normalizedModel(for: .ompPass, key: AppPreferenceKeys.ttsOMPPassModel),
+                optionsJSON: defaults.string(forKey: AppPreferenceKeys.ttsOMPPassOptionsJSON)
+            ))
         case .groq:
             return try groqConfig(apiKey: apiKey)
         case .mistral:

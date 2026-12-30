@@ -17,6 +17,15 @@ enum SpeechPluginPreferenceSupport {
         return url
     }
 
+    static func ompPassConfig(apiKey: String, baseURL: String?, model: String, optionsJSON: String?) throws -> OMPPassSpeechConfig {
+        OMPPassSpeechConfig(
+            apiKey: apiKey,
+            baseURL: try resolvedBaseURL(baseURL, fallback: OMPPassAdapter.v1BaseURL(from: nil)),
+            model: model,
+            options: OMPPassMediaControls(json: optionsJSON)?.values(for: model) ?? [:]
+        )
+    }
+
     static func resolvedTimestampGranularities(_ json: String?) -> [String]? {
         let timestamps = AppPreferences.decodeStringArrayJSON(json ?? "[]")
         return timestamps.isEmpty ? nil : timestamps
@@ -44,6 +53,7 @@ enum SpeechPluginPreferenceSupport {
         switch provider {
         case .openai: return AppPreferenceKeys.sttOpenAIAPIKey
         case .openRouter: return AppPreferenceKeys.sttOpenRouterAPIKey
+        case .ompPass: return AppPreferenceKeys.sttOMPPassAPIKey
         case .groq: return AppPreferenceKeys.sttGroqAPIKey
         case .mistral: return AppPreferenceKeys.sttMistralAPIKey
         case .elevenlabs: return AppPreferenceKeys.sttElevenLabsAPIKey
@@ -55,6 +65,7 @@ enum SpeechPluginPreferenceSupport {
         case .elevenlabs: return AppPreferenceKeys.ttsElevenLabsAPIKey
         case .openai: return AppPreferenceKeys.ttsOpenAIAPIKey
         case .openRouter: return AppPreferenceKeys.ttsOpenRouterAPIKey
+        case .ompPass: return AppPreferenceKeys.ttsOMPPassAPIKey
         case .groq: return AppPreferenceKeys.ttsGroqAPIKey
         case .mistral: return AppPreferenceKeys.ttsMistralAPIKey
         case .xiaomiMiMo: return AppPreferenceKeys.ttsMiMoAPIKey

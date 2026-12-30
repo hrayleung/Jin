@@ -80,6 +80,7 @@ extension TextToSpeechPlaybackManager {
     enum SynthesisConfig: Sendable {
         case openai(OpenAIConfig)
         case openRouter(OpenRouterConfig)
+        case ompPass(OMPPassSpeechConfig)
         case groq(GroqConfig)
         case mistral(MistralConfig)
         case elevenlabs(ElevenLabsConfig)

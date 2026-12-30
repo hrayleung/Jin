@@ -27,6 +27,16 @@ extension SpeechToTextPluginSettingsView {
             case .openRouter:
                 openRouterSettingsSection
 
+            case .ompPass:
+                OMPPassSpeechSettingsSection(
+                    optionsTitle: "Language and Options",
+                    apiKey: trimmedAPIKey,
+                    models: displayedOMPPassModels,
+                    baseURL: $ompPassBaseURL,
+                    model: $ompPassModel,
+                    optionsJSON: $ompPassOptionsJSON
+                )
+
             case .groq:
                 standardTranscriptionSettingsSection(
                     title: "Groq",
@@ -63,6 +73,13 @@ extension SpeechToTextPluginSettingsView {
         } else {
             providerErrorSection
         }
+    }
+
+    var displayedOMPPassModels: [SpeechProviderModelChoice] {
+        SpeechProviderModelCatalog.presentingChoices(
+            ompPassModels.isEmpty ? SpeechProviderModelCatalog.defaultSpeechToTextChoices(for: .ompPass) : ompPassModels,
+            selectedModelID: ompPassModel
+        )
     }
 
     var openRouterSettingsSection: some View {
@@ -356,7 +373,7 @@ extension SpeechToTextPluginSettingsView {
             return mistralTimestampGranularitiesJSON
         case .openRouter:
             return openRouterTimestampGranularitiesJSON
-        case .elevenlabs:
+        case .elevenlabs, .ompPass:
             return "[]"
         }
     }
@@ -371,7 +388,7 @@ extension SpeechToTextPluginSettingsView {
             mistralTimestampGranularitiesJSON = value
         case .openRouter:
             openRouterTimestampGranularitiesJSON = value
-        case .elevenlabs:
+        case .elevenlabs, .ompPass:
             break
         }
     }

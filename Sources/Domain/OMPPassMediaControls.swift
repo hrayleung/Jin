@@ -11,3 +11,17 @@ struct OMPPassMediaControls: Codable, Equatable, Sendable {
         self.modelID.caseInsensitiveCompare(modelID) == .orderedSame ? values : [:]
     }
 }
+
+/// Preferences hold text.
+extension OMPPassMediaControls {
+    init?(json: String?) {
+        guard let json, let decoded = try? JSONDecoder().decode(Self.self, from: Data(json.utf8)) else { return nil }
+        self = decoded
+    }
+
+    var json: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(self)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
+}

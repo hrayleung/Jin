@@ -150,4 +150,19 @@ final class OMPPassMediaInputBuilderTests: XCTestCase {
             .request(from: [user(.text("hi"))])
         XCTAssertEqual(request.values["sync_mode"], .bool(false))
     }
+
+    func testGroupedOptionsAreSentInsideTheirGroup() throws {
+        let schema = try OMPPassMediaFixtures.schema("fal/minimax/speech-2.8-hd")
+        let request = try OMPPassMediaInputBuilder(modelName: "Speech", schema: schema, options: [
+            "voice_setting.voice_id": .string("Calm_Woman"), "voice_setting.speed": .number(1.5), "language_boost": .string("French"),
+        ]).request(from: [Message(role: .user, content: [.text("Bonjour")])])
+        XCTAssertEqual(request.values["language_boost"], .string("French"))
+        // The rest of the group keeps the model's defaults, since sending one member replaces them all.
+        XCTAssertEqual(request.values["voice_setting"], .object([
+            "voice_id": .string("Calm_Woman"), "speed": .number(1.5), "vol": .number(1), "pitch": .number(0),
+            "english_normalization": .bool(false),
+        ]))
+        XCTAssertNil(request.values["voice_setting.voice_id"])
+        XCTAssertNil(request.values["audio_setting"])
+    }
 }

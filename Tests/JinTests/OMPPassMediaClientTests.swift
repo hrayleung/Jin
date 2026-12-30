@@ -185,6 +185,18 @@ final class OMPPassMediaClientTests: XCTestCase {
         XCTAssertEqual(Set(submissions.map { $0.headers["Idempotency-Key"] }).count, 1)
     }
 
+    /// Cloud can answer a slow submission with the job it started. Sending it again would bill it again.
+    func testAJobThatOutlivedItsSubmissionIsFollowed() async throws {
+        let cloud = FakeStencilCloud { request in
+            request.method == "POST"
+                ? .json(#"{"error": {"type": "job_running", "message": "Still running.", "jobId": "job_9"}}"#, status: 504)
+                : .json(#"{"id": "job_9", "status": "succeeded"}"#)
+        }
+        let job = try await cloud.mediaClient().run(model: "fal/x", input: [:])
+        XCTAssertEqual(job.id, "job_9")
+        XCTAssertEqual(cloud.requests.map(\.route), [jobs, "GET /v1/media/jobs/job_9"])
+    }
+
     func testAnUnconfirmedJobIsReportedAsPossiblyBilled() async {
         let cloud = FakeStencilCloud { _ in throw URLError(.timedOut) }
         let error = await failure { try await cloud.mediaClient().run(model: "fal/x", input: [:]) }

@@ -62,7 +62,13 @@ struct OMPPassMediaInputBuilder {
         var values: [String: JSONValue] = [:]
         for field in schema.options {
             guard let value = options[field.name], field.accepts(value) else { continue }
-            values[field.name] = value
+            if let group = field.group {
+                var members = values[group.name]?.objectValue ?? group.defaults
+                members[group.member] = value
+                values[group.name] = .object(members)
+            } else {
+                values[field.name] = value
+            }
         }
         // Cloud's jobs return links, so a model that answers inline by default has to be told not to.
         if let inline = schema.field(named: OMPPassMediaSchema.inlineResultFieldName),

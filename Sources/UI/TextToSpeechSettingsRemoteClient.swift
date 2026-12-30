@@ -3,6 +3,7 @@ import Foundation
 enum TextToSpeechSettingsRemoteClient {
     case openAI(OpenAIAudioClient)
     case openRouter(OpenRouterAudioClient)
+    case ompPass(OMPPassMediaClient)
     case groq(GroqAudioClient)
     case mistral(MistralTTSClient)
     case miMo(MiMoAudioClient)
@@ -13,6 +14,8 @@ enum TextToSpeechSettingsRemoteClient {
             try await client.validateAPIKey(timeoutSeconds: timeoutSeconds)
         case .openRouter(let client):
             try await client.validateAPIKey(timeoutSeconds: timeoutSeconds)
+        case .ompPass(let client):
+            try await client.validateAccess(to: .speech)
         case .groq(let client):
             try await client.validateAPIKey(timeoutSeconds: timeoutSeconds)
         case .mistral(let client):
@@ -28,6 +31,8 @@ enum TextToSpeechSettingsRemoteClient {
             return try await client.listModels(timeoutSeconds: timeoutSeconds)
         case .openRouter(let client):
             return try await client.listSpeechModels(timeoutSeconds: timeoutSeconds)
+        case .ompPass(let client):
+            return try await client.speechModelChoices(.speech)
         case .groq(let client):
             return try await client.listModels(timeoutSeconds: timeoutSeconds)
         case .mistral(let client):

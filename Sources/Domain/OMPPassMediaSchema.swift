@@ -49,18 +49,33 @@ struct OMPPassMediaSchema: Equatable, Sendable {
             case toggle
             case number(minimum: Double?, maximum: Double?, isInteger: Bool)
             case file(OMPPassMediaFileKind, isList: Bool, maxItems: Int?)
-            /// Nested objects and lists of them, which Jin has no control for.
+            /// Lists of objects and deeper nesting, which Jin has no control for.
             case unsupported
         }
 
+        /// Where a field sits when it is part of a group: `voice_id` in `voice_setting`.
+        struct Group: Equatable, Sendable {
+            let name: String
+            let member: String
+            /// What the group holds unless told otherwise. Sending one member means sending the group.
+            let defaults: [String: JSONValue]
+        }
+
+        /// Unique in the form. A group's member is `voice_setting.voice_id`.
         let name: String
         let title: String
         let help: String?
         let format: Format
         let isRequired: Bool
         let defaultValue: JSONValue?
+        var group: Group?
 
         var id: String { name }
+
+        var isFile: Bool {
+            if case .file = format { return true }
+            return false
+        }
 
         /// Whether `value` is one the model takes here, so a choice saved for an older schema is never sent.
         func accepts(_ value: JSONValue) -> Bool {
@@ -116,10 +131,7 @@ struct OMPPassMediaSchema: Equatable, Sendable {
 
     /// What to attach, in the order files of one kind are assigned: "Attach: start image, end image (optional)".
     var attachmentSummary: String? {
-        let files = fields.filter { field in
-            if case .file = field.format { return true }
-            return false
-        }
+        let files = fields.filter(\.isFile)
         guard !files.isEmpty else { return nil }
         let needed = Set(requiredAlternatives.joined())
         let labels = (files.filter(\.isRequired) + files.filter { !$0.isRequired }).map { field in
@@ -146,15 +158,18 @@ extension OMPPassMediaSchema {
         let reader = SchemaReader(root: jsonSchema)
         let form = reader.rootForm()
 
-        let fields = form.orderedNames.compactMap { name -> Field? in
-            guard let node = form.properties[name] else { return nil }
-            return Self.makeField(
+        let fields = form.orderedNames.flatMap { name -> [Field] in
+            guard let node = form.properties[name] else { return [] }
+            let field = Self.makeField(
                 name: name,
                 node: node,
                 reader: reader,
                 isRequired: form.required.contains(name),
                 category: category.lowercased()
             )
+            guard field.format == .unsupported, !field.isRequired else { return [field] }
+            let members = Self.members(of: field, node: node, reader: reader)
+            return members.isEmpty ? [field] : members
         }
         self.fields = fields
         self.requiredAlternatives = form.requiredAlternatives
@@ -185,6 +200,36 @@ extension OMPPassMediaSchema {
         return nil
     }
 
+    /// The options inside an optional group such as `voice_setting`, which is where some models keep their voice.
+    private static func members(of group: Field, node: JSONValue, reader: SchemaReader) -> [Field] {
+        let branches = reader.branches(of: node)
+        guard branches.count == 1, SchemaReader.type(of: branches[0]) == "object" else { return [] }
+        let form = reader.form(of: .object(branches[0]))
+        let defaults = group.defaultValue?.objectValue ?? [:]
+        let members = form.orderedNames.compactMap { name in
+            form.properties[name].map {
+                makeField(name: name, node: $0, reader: reader, isRequired: form.required.contains(name), category: "")
+            }
+        }
+        // A group that is all or nothing, such as the three parts of a color, can't be sent half filled in.
+        guard !members.contains(where: { $0.isRequired && defaults[$0.name] == nil }) else { return [] }
+        return members.compactMap { member in
+            switch member.format {
+            case .text, .choice, .toggle, .number: break
+            case .file, .unsupported: return nil
+            }
+            return Field(
+                name: "\(group.name).\(member.name)",
+                title: "\(group.title): \(member.title)",
+                help: member.help,
+                format: member.format,
+                isRequired: false,
+                defaultValue: member.defaultValue ?? defaults[member.name],
+                group: Field.Group(name: group.name, member: member.name, defaults: defaults)
+            )
+        }
+    }
+
     private static func makeField(
         name: String,
         node: JSONValue,
@@ -195,7 +240,8 @@ extension OMPPassMediaSchema {
         let branches = reader.branches(of: node)
         let object = node.objectValue ?? [:]
         let defaultValue = object["default"] ?? branches.lazy.compactMap { $0["default"] }.first
-        let title = (object["title"] ?? branches.lazy.compactMap { $0["title"] }.first)?.stringValue?.trimmedNonEmpty
+        // A title found through a reference is the name of a type, such as `VoiceSetting`.
+        let title = object["title"]?.stringValue?.trimmedNonEmpty
         let help = (object["description"] ?? branches.lazy.compactMap { $0["description"] }.first)?.stringValue
         return Field(
             name: name,
@@ -348,9 +394,11 @@ private struct SchemaReader {
     let root: JSONValue
     private static let maximumDepth = 8
 
-    func rootForm() -> Form {
+    func rootForm() -> Form { form(of: root) }
+
+    func form(of node: JSONValue) -> Form {
         var form = Form()
-        let object = resolved(root).objectValue ?? [:]
+        let object = resolved(node).objectValue ?? [:]
 
         func merge(_ node: [String: JSONValue]) {
             for (name, property) in node["properties"]?.objectValue ?? [:] where form.properties[name] == nil {

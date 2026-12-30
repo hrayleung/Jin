@@ -134,4 +134,24 @@ final class OMPPassMediaSchemaTests: XCTestCase {
         XCTAssertEqual(OMPPassMediaSchema.fileLabel("image_urls"), "images")
         XCTAssertEqual(OMPPassMediaSchema.fileLabel("mask_url"), "mask")
     }
+
+    /// MiniMax's voices keep the voice itself inside `voice_setting`.
+    func testGroupsOfOptionsAreShownOneByOne() throws {
+        let schema = try OMPPassMediaFixtures.schema("fal/minimax/speech-2.8-hd")
+        let voice = try XCTUnwrap(schema.field(named: "voice_setting.voice_id"))
+        XCTAssertEqual(voice.title, "Voice Setting: Voice Id")
+        XCTAssertEqual(voice.defaultValue, .string("Wise_Woman"))
+        XCTAssertFalse(voice.isRequired)
+        XCTAssertTrue(schema.options.contains(voice))
+        XCTAssertNil(schema.field(named: "voice_setting"))
+        XCTAssertEqual(schema.promptFieldName, "prompt")
+        // Its only member is a list.
+        XCTAssertEqual(schema.field(named: "pronunciation_dict")?.format, .unsupported)
+
+        // A color needs all three of its parts, so no single one can be set.
+        let color = try JSONDecoder().decode(JSONValue.self, from: Data(#"""
+            {"type": "object", "properties": {"tint": {"type": "object", "required": ["r", "g"], "properties": {"r": {"type": "integer"}, "g": {"type": "integer"}}}}}
+            """#.utf8))
+        XCTAssertEqual(OMPPassMediaSchema(jsonSchema: color).options, [])
+    }
 }

@@ -226,6 +226,16 @@ actor OMPPassMediaClient {
         return link
     }
 
+    /// A filled-in form with its files uploaded and replaced by their links.
+    func input(for request: OMPPassMediaInputBuilder.Request) async throws -> [String: JSONValue] {
+        var input = request.values
+        for file in request.files {
+            let links = try await inOrder(file.sources) { try await self.link(for: $0) }
+            input[file.field] = file.isList ? .array(links.map(JSONValue.string)) : links.first.map(JSONValue.string)
+        }
+        return input
+    }
+
     // MARK: - Jobs
 
     /// Runs one job to its end and returns it once it has succeeded.
@@ -252,11 +262,6 @@ actor OMPPassMediaClient {
         }
     }
 
-    /// Waits for a job that was started elsewhere, such as by a speech request that outlived its connection.
-    func finishedJob(id: String) async throws -> OMPPassMediaJob {
-        try await finished(try await job(id: id))
-    }
-
     func cancel(jobID: String) async {
         _ = try? await send(method: "POST", path: "jobs/\(jobID)/cancel")
     }
@@ -276,7 +281,12 @@ actor OMPPassMediaClient {
                 )
                 return try Self.job(from: answer)
             } catch {
-                if (error as? OMPPassMediaError)?.status == 422 {
+                let refusal = error as? OMPPassMediaError
+                if refusal?.code == "job_running", let jobID = refusal?.jobID {
+                    // Not a refusal: the job outlived the request that started it.
+                    return OMPPassMediaJob(id: jobID, status: .running, outputs: [], result: nil, errorMessage: nil)
+                }
+                if refusal?.status == 422 {
                     // The form Jin filled in may be out of date.
                     await Self.detailCache.remove("\(v1BaseURL)|\(model)")
                 }
@@ -373,8 +383,30 @@ actor OMPPassMediaClient {
 
     // MARK: - Downloads
 
-    /// Saves one output to Jin's attachments. Retries, since the job is already paid for. The link needs no login.
+    /// Saves one output to Jin's attachments.
     func download(_ output: OMPPassMediaJob.Output) async throws -> (fileURL: URL, mimeType: String) {
+        let (temporaryURL, reported) = try await fetch(output)
+        let fileExtension = OMPPassMediaFileType.outputExtension(
+            fileName: output.fileName,
+            mimeType: reported?.components(separatedBy: ";").first?.trimmed,
+            url: output.url
+        )
+        try AppDataLocations.ensureDirectoriesExist()
+        let destination = try AppDataLocations.attachmentsDirectoryURL()
+            .appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
+        try VideoAttachmentUtility.moveReplacingDestination(from: temporaryURL, to: destination)
+        return (destination, OMPPassMediaFileType.outputMIMEType(reported: reported, fileExtension: fileExtension))
+    }
+
+    /// One output's bytes, leaving no file behind.
+    func data(of output: OMPPassMediaJob.Output) async throws -> Data {
+        let (temporaryURL, _) = try await fetch(output)
+        defer { try? FileManager.default.removeItem(at: temporaryURL) }
+        return try Data(contentsOf: temporaryURL)
+    }
+
+    /// Retries, since the job is already paid for. The link needs no login.
+    private func fetch(_ output: OMPPassMediaJob.Output) async throws -> (temporaryURL: URL, reportedType: String?) {
         var attempt = 1
         while true {
             do {
@@ -385,17 +417,7 @@ actor OMPPassMediaClient {
                     try? FileManager.default.removeItem(at: temporaryURL)
                     throw OMPPassMediaError(message: "The generated file is over Jin's 512 MB download limit. \(output.url.absoluteString)")
                 }
-                let reported = output.mimeType ?? response.value(forHTTPHeaderField: "Content-Type")
-                let fileExtension = OMPPassMediaFileType.outputExtension(
-                    fileName: output.fileName,
-                    mimeType: reported?.components(separatedBy: ";").first?.trimmed,
-                    url: output.url
-                )
-                try AppDataLocations.ensureDirectoriesExist()
-                let destination = try AppDataLocations.attachmentsDirectoryURL()
-                    .appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
-                try VideoAttachmentUtility.moveReplacingDestination(from: temporaryURL, to: destination)
-                return (destination, OMPPassMediaFileType.outputMIMEType(reported: reported, fileExtension: fileExtension))
+                return (temporaryURL, output.mimeType ?? response.value(forHTTPHeaderField: "Content-Type"))
             } catch {
                 try Task.checkCancellation()
                 guard attempt < Self.downloadAttempts, !(error is OMPPassMediaError) else { throw error }
@@ -475,6 +497,21 @@ actor OMPPassMediaClient {
 
     private static func date(from text: String) -> Date? {
         (try? Date(text, strategy: .iso8601)) ?? (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+    }
+}
+
+/// Runs `work` on all items at once and returns the results in the items' order.
+func inOrder<Item: Sendable, Output: Sendable>(
+    _ items: [Item],
+    _ work: @escaping @Sendable (Item) async throws -> Output
+) async throws -> [Output] {
+    try await withThrowingTaskGroup(of: (Int, Output).self) { group in
+        for (index, item) in items.enumerated() {
+            group.addTask { (index, try await work(item)) }
+        }
+        var outputs = [Int: Output]()
+        for try await (index, output) in group { outputs[index] = output }
+        return items.indices.compactMap { outputs[$0] }
     }
 }
 
