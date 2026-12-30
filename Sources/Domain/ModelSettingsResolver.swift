@@ -90,6 +90,12 @@ enum ModelSettingsResolver {
         if capabilities.contains(.imageGeneration) {
             return .image
         }
+        if capabilities.contains(.model3DGeneration) {
+            return .model3D
+        }
+        if capabilities.contains(.audioGeneration) {
+            return .audio
+        }
         return .chat
     }
 

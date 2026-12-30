@@ -3,7 +3,7 @@ import Foundation
 enum ModelContextUsageSupport {
     static func shouldShowIndicator(for modelType: ModelType?) -> Bool {
         switch modelType {
-        case .image, .video:
+        case .image, .video, .audio, .model3D:
             return false
         case .chat, nil:
             return true

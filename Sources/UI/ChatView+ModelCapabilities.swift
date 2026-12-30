@@ -211,7 +211,7 @@ extension ChatView {
     }
 
     var supportsMediaGenerationControl: Bool {
-        supportsImageGenerationControl || supportsVideoGenerationControl
+        resolvedModelSettings?.capabilities.generatesMedia == true || isImageGenerationModelID || isVideoGenerationModelID
     }
 
     var supportsImageGenerationWebSearch: Bool {

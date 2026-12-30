@@ -10,13 +10,17 @@ import Foundation
 /// - `openai/*`    → OpenAI Responses API (`POST <origin>/v1/responses`)
 /// - `google/*`, `deepseek/*`, and all other chat IDs → OpenAI Chat Completions API
 ///   (`POST <origin>/v1/chat/completions`)
+/// - `fal/*`       → media jobs (`POST <origin>/v1/media/jobs`), see `OMPPassAdapter+MediaJobs`
 ///
 /// Every request carries `X-Stencil-Client` and `X-Session-ID` (when scoped to a
 /// conversation), omits body `"speed"` and `"service_tier"`, and sends per-turn speed
 /// exclusively via `x-stencil-speed: fast | ultrafast` when advertised by `GET /v1/models`.
 actor OMPPassAdapter: LLMProviderAdapter {
     let providerConfig: ProviderConfig
-    let capabilities: ModelCapability = [.streaming, .toolCalling, .vision, .audio, .reasoning, .promptCaching]
+    let capabilities: ModelCapability = [
+        .streaming, .toolCalling, .vision, .videoInput, .audio, .reasoning, .promptCaching,
+        .imageGeneration, .videoGeneration, .audioGeneration, .model3DGeneration
+    ]
 
     let apiKey: String
     let networkManager: NetworkManager
@@ -132,6 +136,10 @@ actor OMPPassAdapter: LLMProviderAdapter {
         tools: [ToolDefinition],
         streaming: Bool
     ) async throws -> AsyncThrowingStream<StreamEvent, Error> {
+        if OMPPassModelSupport.runsAsMediaJob(modelID) {
+            return makeMediaJobStream(messages: messages, modelID: modelID, controls: controls)
+        }
+
         if Self.usesAnthropicMessagesEndpoint(modelID) {
             return try await anthropicDelegate.sendMessage(
                 messages: messages,
