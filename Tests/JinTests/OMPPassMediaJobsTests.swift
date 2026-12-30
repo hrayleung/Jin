@@ -204,25 +204,37 @@ final class OMPPassMediaJobsTests: XCTestCase {
         }
     }
 
+    private func preparation(
+        _ provider: ProviderType, _ modelID: String, _ capabilities: ModelCapability
+    ) throws -> ChatMessagePreparationSupport.MessagePreparationProfile {
+        let model = ModelInfo(id: modelID, name: modelID, capabilities: capabilities, contextWindow: 32_768, reasoningConfig: nil)
+        let config = ProviderConfig(id: "p", name: "p", type: provider, models: [model])
+        return try ChatMessagePreparationSupport.messagePreparationProfile(
+            for: ConversationEntity(
+                title: "", providerID: "p", modelID: modelID, modelConfigData: JSONEncoder().encode(GenerationControls())
+            ),
+            providers: [ProviderConfigEntity.fromDomain(config)],
+            controls: GenerationControls(),
+            mistralOCRPluginEnabled: false, mineruOCRPluginEnabled: false, deepSeekOCRPluginEnabled: false,
+            openRouterOCRPluginEnabled: false, firecrawlOCRPluginEnabled: false, defaultPDFProcessingFallbackMode: .macOSExtract
+        )
+    }
+
     /// A background remover works from a photo alone. The model's own form decides what is missing.
     func testOnlyOtherMediaModelsInsistOnAPrompt() throws {
-        func requiresPrompt(_ provider: ProviderType, _ modelID: String, _ capabilities: ModelCapability) throws -> Bool {
-            let model = ModelInfo(id: modelID, name: modelID, capabilities: capabilities, contextWindow: 32_768, reasoningConfig: nil)
-            let config = ProviderConfig(id: "p", name: "p", type: provider, models: [model])
-            return try ChatMessagePreparationSupport.messagePreparationProfile(
-                for: ConversationEntity(
-                    title: "", providerID: "p", modelID: modelID, modelConfigData: JSONEncoder().encode(GenerationControls())
-                ),
-                providers: [ProviderConfigEntity.fromDomain(config)],
-                controls: GenerationControls(),
-                mistralOCRPluginEnabled: false, mineruOCRPluginEnabled: false, deepSeekOCRPluginEnabled: false,
-                openRouterOCRPluginEnabled: false, firecrawlOCRPluginEnabled: false, defaultPDFProcessingFallbackMode: .macOSExtract
-            ).requiresTextPrompt
-        }
-        XCTAssertFalse(try requiresPrompt(.ompPass, "fal/bria/background/remove", [.imageGeneration]))
-        XCTAssertFalse(try requiresPrompt(.ompPass, "fal/demucs", [.audioGeneration, .audio]))
-        XCTAssertFalse(try requiresPrompt(.ompPass, "xai/grok-4.7", [.streaming, .vision]))
-        XCTAssertTrue(try requiresPrompt(.xai, "grok-imagine-image", [.imageGeneration]))
+        XCTAssertFalse(try preparation(.ompPass, "fal/bria/background/remove", [.imageGeneration]).requiresTextPrompt)
+        XCTAssertFalse(try preparation(.ompPass, "fal/demucs", [.audioGeneration, .audio]).requiresTextPrompt)
+        XCTAssertFalse(try preparation(.ompPass, "xai/grok-4.7", [.streaming, .vision]).requiresTextPrompt)
+        XCTAssertTrue(try preparation(.xai, "grok-imagine-image", [.imageGeneration]).requiresTextPrompt)
+    }
+
+    /// Page images are only of use to a model that takes images. The others get the text of a PDF as their prompt.
+    func testPDFsBecomePageImagesOnlyForModelsThatTakeThem() throws {
+        XCTAssertEqual(try preparation(.ompPass, "fal/flux/schnell", [.imageGeneration]).pdfProcessingMode, .macOSExtract)
+        XCTAssertEqual(try preparation(.ompPass, "fal/veo3.1", [.videoGeneration]).pdfProcessingMode, .macOSExtract)
+        XCTAssertEqual(try preparation(.ompPass, "fal/nano-banana-pro/edit", [.imageGeneration, .vision]).pdfProcessingMode, .pagesAsImages)
+        XCTAssertEqual(try preparation(.ompPass, "xai/grok-imagine-image", [.imageGeneration]).pdfProcessingMode, .pagesAsImages)
+        XCTAssertEqual(try preparation(.xai, "grok-imagine-image", [.imageGeneration]).pdfProcessingMode, .pagesAsImages)
     }
 
     func testChoosingATypeByHandGivesTheModelOneKindOfOutput() {

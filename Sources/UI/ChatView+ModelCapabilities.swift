@@ -166,7 +166,9 @@ extension ChatView {
         ChatModelCapabilitySupport.supportsVision(
             resolvedModelSettings: resolvedModelSettings,
             supportsImageGenerationControl: supportsImageGenerationControl,
-            supportsVideoGenerationControl: supportsVideoGenerationControl
+            supportsVideoGenerationControl: supportsVideoGenerationControl,
+            providerType: providerType,
+            lowerModelID: lowerModelID
         )
     }
 

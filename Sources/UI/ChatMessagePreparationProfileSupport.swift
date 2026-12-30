@@ -122,9 +122,13 @@ extension ChatMessagePreparationSupport {
             supportsMediaGenerationControl: supportsMediaGen,
             resolvedModelSettings: resolvedModelSettings
         )
-        let supportsVision = (resolvedModelSettings?.capabilities.contains(.vision) == true)
-            || supportsImageGen
-            || supportsVideoGen
+        let supportsVision = ChatModelCapabilitySupport.supportsVision(
+            resolvedModelSettings: resolvedModelSettings,
+            supportsImageGenerationControl: supportsImageGen,
+            supportsVideoGenerationControl: supportsVideoGen,
+            providerType: providerTypeSnapshot,
+            lowerModelID: lowerModelID
+        )
         let pdfMode = ChatModelCapabilitySupport.resolvedPDFProcessingMode(
             controls: resolvedManagedControls,
             supportsNativePDF: nativePDFSupported,
