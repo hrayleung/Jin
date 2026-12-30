@@ -19,7 +19,9 @@ extension ChatStreamingOrchestrator {
             accumulator.appendImage(image)
         case .video(let video):
             accumulator.appendVideo(video)
-        case .quote, .file, .audio, .thinking, .redactedThinking:
+        case .file, .audio:
+            accumulator.appendAttachment(part)
+        case .quote, .thinking, .redactedThinking:
             break
         }
     }

@@ -87,6 +87,8 @@ extension AttachmentImportPipeline {
         case "json": return "application/json"
         case "html", "htm": return "text/html"
         case "xml":  return "application/xml"
+        case let ext where Model3DFileSupport.attachableExtensions.contains(ext):
+            return Model3DFileSupport.mimeType(forExtension: ext)
         default:     return nil
         }
     }

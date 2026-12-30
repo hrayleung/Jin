@@ -12,6 +12,9 @@ enum Model3DFileSupport {
         "fbx": "model/fbx",
     ]
 
+    /// The formats models read. Jin attaches only these.
+    static let attachableExtensions = ["glb", "obj", "stl", "ply"]
+
     static func mimeType(forExtension fileExtension: String) -> String? {
         mimeTypeByExtension[fileExtension.lowercased()]
     }

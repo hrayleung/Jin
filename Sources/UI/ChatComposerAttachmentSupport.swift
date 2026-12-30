@@ -8,7 +8,7 @@ extension ChatComposerSupport {
             "pptx", "ppt",
             "txt", "md", "markdown",
             "json", "html", "htm", "xml"
-        ]
+        ] + Model3DFileSupport.attachableExtensions
     }
 
     static var supportedAttachmentImportTypes: [UTType] {

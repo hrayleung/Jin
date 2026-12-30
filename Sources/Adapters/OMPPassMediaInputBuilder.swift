@@ -204,15 +204,16 @@ struct OMPPassMediaInputBuilder {
     /// The newest file of a kind in the chat, whether a model made it or the user sent it.
     private static func latestFile(_ kind: OMPPassMediaFileKind, in messages: [Message]) -> OMPPassMediaSource? {
         for message in messages.reversed() where message.role == .assistant || message.role == .user {
-            // A 3D result often comes in several formats, of which Cloud reads only some.
+            // A 3D result often comes in several formats, of which models read only some.
             if let usable = attachments(in: message)[kind]?.first(where: isUploadable) { return usable }
         }
         return nil
     }
 
     private static func isUploadable(_ source: OMPPassMediaSource) -> Bool {
-        guard case .file(let url) = source else { return true }
-        return !["fbx", "usdz", "gltf"].contains(url.pathExtension.lowercased())
+        guard case .file(let url) = source,
+              Model3DFileSupport.mimeType(forExtension: url.pathExtension) != nil else { return true }
+        return Model3DFileSupport.attachableExtensions.contains(url.pathExtension.lowercased())
     }
 
     private static func file(in part: ContentPart) -> (OMPPassMediaFileKind, OMPPassMediaSource)? {
