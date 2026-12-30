@@ -151,6 +151,26 @@ final class OMPPassMediaInputBuilderTests: XCTestCase {
         XCTAssertEqual(request.values["sync_mode"], .bool(false))
     }
 
+    func testNoNumberInAFormCanStopTheApp() throws {
+        let photo = ContentPart.image(ImageContent(mimeType: "image/png", url: URL(fileURLWithPath: "/tmp/photo.png")))
+        let message = Message(role: .user, content: [.text("A test"), photo, photo])
+        for id in ["fal/flux/schnell", "fal/nano-banana-pro/edit", "fal/elevenlabs/music"] {
+            let form = try JSONSerialization.jsonObject(with: JSONEncoder().encode(OMPPassMediaFixtures.jsonSchema(id)))
+            let variants = ExtremeNumbers.variants(of: try XCTUnwrap(form as? [String: Any]))
+            XCTAssertGreaterThan(variants.count, 10, id)
+            for variant in variants {
+                let json = try JSONDecoder().decode(JSONValue.self, from: JSONSerialization.data(withJSONObject: variant))
+                let schema = OMPPassMediaSchema(jsonSchema: json, category: "image-to-image")
+                var draft = OMPPassMediaOptionsDraft(schema: schema, saved: [:])
+                for field in draft.fields {
+                    draft.type("7", for: field)
+                    _ = draft.problem(with: field)
+                }
+                _ = try? OMPPassMediaInputBuilder(modelName: "The Model", schema: schema, options: draft.result).request(from: [message])
+            }
+        }
+    }
+
     func testGroupedOptionsAreSentInsideTheirGroup() throws {
         let schema = try OMPPassMediaFixtures.schema("fal/minimax/speech-2.8-hd")
         let request = try OMPPassMediaInputBuilder(modelName: "Speech", schema: schema, options: [

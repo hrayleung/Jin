@@ -18,7 +18,8 @@ extension JSONValue {
 
     var intValue: Int? {
         guard case .number(let number) = self else { return nil }
-        return Int(number)
+        // `Int(number)` would stop the app on a number too large for it.
+        return Int(exactly: number.rounded(.towardZero))
     }
 
     var doubleValue: Double? {

@@ -72,6 +72,13 @@ private struct GLBFile {
         return (binary[start..<binary.index(start, offsetBy: view.byteLength)], view.byteStride)
     }
 
+    /// How many elements an accessor has. Checked before anything is allocated for them, since a negative count would
+    /// stop the app instead of throwing.
+    private func elementCount(of accessor: GLTFDocument.Accessor) throws -> Int {
+        guard accessor.count > 0, accessor.count <= binary.count else { throw GLBSceneLoader.Failure.malformed }
+        return accessor.count
+    }
+
     /// Calls `body` with each element's bytes, after checking that all of them are there.
     private func forEachElement(
         of accessor: GLTFDocument.Accessor,
@@ -83,11 +90,12 @@ private struct GLBFile {
         let (data, viewStride) = try bytes(ofView: viewIndex)
         let stride = viewStride ?? size
         let first = accessor.byteOffset ?? 0
-        // Compared this way round so that a huge count can't overflow.
-        guard accessor.count > 0, first >= 0, stride >= size, first <= data.count - size,
-              accessor.count - 1 <= (data.count - size - first) / stride else { throw GLBSceneLoader.Failure.malformed }
+        let count = try elementCount(of: accessor)
+        // Compared this way round so that a huge offset can't overflow.
+        guard first >= 0, stride >= size, first <= data.count - size,
+              count - 1 <= (data.count - size - first) / stride else { throw GLBSceneLoader.Failure.malformed }
         data.withUnsafeBytes { bytes in
-            for index in 0..<accessor.count { body(index, bytes, first + index * stride) }
+            for index in 0..<count { body(index, bytes, first + index * stride) }
         }
     }
 
@@ -95,10 +103,9 @@ private struct GLBFile {
     func floats(at index: Int) throws -> (values: [Float], width: Int) {
         let accessor = try document.accessors.at(index)
         guard let width = ["SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4][accessor.type],
-              let component = GLTFComponent(rawValue: accessor.componentType),
-              accessor.count <= binary.count else { throw GLBSceneLoader.Failure.malformed }
+              let component = GLTFComponent(rawValue: accessor.componentType) else { throw GLBSceneLoader.Failure.malformed }
         let normalized = accessor.normalized ?? false
-        var values = [Float](repeating: 0, count: accessor.count * width)
+        var values = [Float](repeating: 0, count: try elementCount(of: accessor) * width)
         try values.withUnsafeMutableBufferPointer { output in
             try forEachElement(of: accessor, size: width * component.size) { element, bytes, offset in
                 for part in 0..<width {
@@ -112,9 +119,10 @@ private struct GLBFile {
     func indices(at index: Int) throws -> [UInt32] {
         let accessor = try document.accessors.at(index)
         guard accessor.type == "SCALAR",
-              let component = GLTFComponent(rawValue: accessor.componentType), component.isUnsignedInteger,
-              accessor.count <= binary.count else { throw GLBSceneLoader.Failure.malformed }
-        var values = [UInt32](repeating: 0, count: accessor.count)
+              let component = GLTFComponent(rawValue: accessor.componentType), component.isUnsignedInteger else {
+            throw GLBSceneLoader.Failure.malformed
+        }
+        var values = [UInt32](repeating: 0, count: try elementCount(of: accessor))
         try values.withUnsafeMutableBufferPointer { output in
             try forEachElement(of: accessor, size: component.size) { element, bytes, offset in
                 output[element] = component.unsigned(in: bytes, at: offset)
@@ -524,7 +532,8 @@ private final class GLBSceneBuilder {
               let image = try image(at: imageIndex, dropsAlpha: dropsAlpha) else { return false }
         property.contents = image
         property.textureComponents = component
-        property.mappingChannel = reference.texCoord ?? 0
+        // Only two sets of coordinates are loaded, and SceneKit throws while drawing when a channel is far out of range.
+        property.mappingChannel = reference.texCoord == 1 ? 1 : 0
         property.mipFilter = .linear
         property.maxAnisotropy = 8
         let sampler = try texture.sampler.map { try document.samplers.at($0) }

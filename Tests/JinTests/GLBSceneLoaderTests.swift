@@ -60,9 +60,10 @@ final class GLBSceneLoaderTests: XCTestCase {
         let material: [String: Any] = [
             "doubleSided": true,
             "pbrMetallicRoughness": [
-                "baseColorTexture": ["index": 0], "metallicRoughnessTexture": ["index": 0], "metallicFactor": 0.5, "roughnessFactor": 0.25,
-            ],
-            "normalTexture": ["index": 0, "scale": 2],
+                "baseColorTexture": ["index": 0, "texCoord": 1], "metallicRoughnessTexture": ["index": 0],
+                "metallicFactor": 0.5, "roughnessFactor": 0.25,
+            ] as [String: Any],
+            "normalTexture": ["index": 0, "scale": 2, "texCoord": 1 << 31],
         ]
         let result = try XCTUnwrap(geometry(in: scene(fixture, primitive, extra: [
             "materials": [material],
@@ -85,6 +86,8 @@ final class GLBSceneLoaderTests: XCTestCase {
         XCTAssertEqual(result.roughness.intensity, 0.25)
         XCTAssertNotNil(result.normal.contents)
         XCTAssertEqual(result.normal.intensity, 2)
+        XCTAssertEqual(result.diffuse.mappingChannel, 1)
+        XCTAssertEqual(result.normal.mappingChannel, 0, "SceneKit would throw while drawing")
     }
 
     func testNodesPlaceTheirMeshes() throws {
@@ -101,6 +104,41 @@ final class GLBSceneLoaderTests: XCTestCase {
 
         let moved = try scene(fixture, primitive, node: ["mesh": 0, "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 5, 0, 1]])
         XCTAssertEqual(moved.rootNode.boundingBox.max.y, 6, accuracy: 1e-4)
+    }
+
+    func testNoNumberInAFileCanStopTheApp() {
+        var (fixture, primitive) = GLBFixture.square()
+        let normal = fixture.add([Float](repeating: 0.5, count: 12), "VEC3", width: 3)
+        let uv = fixture.add([0, 1, 1, 1, 1, 0, 0, 0], "VEC2", width: 2)
+        let color = fixture.add([UInt8](repeating: 128, count: 16), as: 5121, "VEC4", count: 4, normalized: true, stride: 4)
+        let image = fixture.addView(GLBFixture.png())
+        primitive["attributes"] = ["POSITION": 0, "NORMAL": normal, "TEXCOORD_0": uv, "TEXCOORD_1": uv, "COLOR_0": color]
+        primitive["material"] = 0
+        let material: [String: Any] = [
+            "alphaMode": "MASK", "alphaCutoff": 0.4, "emissiveFactor": [1, 0.5, 0],
+            "pbrMetallicRoughness": [
+                "baseColorFactor": [1, 0.5, 0, 1], "baseColorTexture": ["index": 0, "texCoord": 1],
+                "metallicRoughnessTexture": ["index": 0], "metallicFactor": 0.5, "roughnessFactor": 0.25,
+            ] as [String: Any],
+            "normalTexture": ["index": 0, "scale": 2], "occlusionTexture": ["index": 0, "strength": 1], "emissiveTexture": ["index": 0],
+            "extensions": ["KHR_materials_emissive_strength": ["emissiveStrength": 2]],
+        ]
+        let document: [String: Any] = [
+            "scene": 0, "scenes": [["nodes": [0]]], "meshes": [["primitives": [primitive]]],
+            "nodes": [
+                ["children": [1], "translation": [0, 1, 0], "rotation": [0, 0, 0, 1], "scale": [1, 2, 1]] as [String: Any],
+                ["mesh": 0, "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 5, 0, 1]],
+            ],
+            "accessors": fixture.accessors, "bufferViews": fixture.views, "materials": [material],
+            "textures": [["sampler": 0, "source": 0]], "images": [["bufferView": image]], "samplers": [["wrapS": 33071, "wrapT": 33648]],
+        ]
+        XCTAssertNoThrow(try GLBSceneLoader.scene(from: fixture.file(document)))
+
+        let files = ExtremeNumbers.variants(of: document).map(fixture.file)
+        let opened = files.filter { (try? GLBSceneLoader.scene(from: $0)) != nil }.count
+        XCTAssertGreaterThan(files.count, 500)
+        XCTAssertGreaterThan(opened, 0, "Some of these numbers do no harm")
+        XCTAssertLessThan(opened, files.count)
     }
 
     /// These come from the web, so a broken one has to fail cleanly instead of reading out of bounds.
@@ -133,6 +171,9 @@ final class GLBSceneLoaderTests: XCTestCase {
         XCTAssertEqual(failure(accessor(0, ["count": 5])), .malformed)
         XCTAssertEqual(failure(accessor(0, ["count": Int.max])), .malformed)
         XCTAssertEqual(failure(accessor(0, ["count": 0])), .malformed)
+        XCTAssertEqual(failure(accessor(0, ["count": -1])), .malformed)
+        XCTAssertEqual(failure(accessor(1, ["count": -1])), .malformed)
+        XCTAssertEqual(failure(accessor(0, ["count": Int.min])), .malformed)
         XCTAssertEqual(failure(accessor(0, ["byteOffset": -4])), .malformed)
         XCTAssertEqual(failure(accessor(0, ["byteOffset": Int.max])), .malformed)
         XCTAssertEqual(failure(accessor(0, ["componentType": 1])), .malformed)

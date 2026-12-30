@@ -283,7 +283,7 @@ extension OMPPassMediaSchema {
                 if let kind = fileKind(name: name, hint: hint, category: category) {
                     return .file(kind, isList: false, maxItems: nil)
                 }
-                return .text(maxLength: branch["maxLength"]?.intValue)
+                return .text(maxLength: limit(branch["maxLength"]))
             case "array":
                 guard let items = branch["items"] else { continue }
                 let itemBranches = reader.branches(of: items)
@@ -291,13 +291,18 @@ extension OMPPassMediaSchema {
                       itemBranches.allSatisfy({ SchemaReader.choices(in: $0).isEmpty }) else { continue }
                 let hint = SchemaReader.fileHint(object) ?? itemBranches.lazy.compactMap(SchemaReader.fileHint).first
                 if let kind = fileKind(name: name, hint: hint, category: category) {
-                    return .file(kind, isList: true, maxItems: branch["maxItems"]?.intValue)
+                    return .file(kind, isList: true, maxItems: limit(branch["maxItems"]))
                 }
             default:
                 continue
             }
         }
         return .unsupported
+    }
+
+    /// The most characters or files a field takes. A limit below one makes no sense, so it counts as none.
+    private static func limit(_ value: JSONValue?) -> Int? {
+        value?.intValue.flatMap { $0 > 0 ? $0 : nil }
     }
 
     // MARK: File fields
