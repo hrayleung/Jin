@@ -33,6 +33,7 @@ Conversation-first, tool-aware, and built for macOS instead of Electron.
 - **Provider-native code execution** — Run supported model-side code execution flows with visible activity timeline, logs, generated images, and downloadable files
 - **Artifacts workspace** — Inline HTML, React, and ECharts artifacts with split-pane preview, version history, source export, and reusable artifact IDs
 - **Image and video generation** — Image generation/editing across OpenAI (GPT Image / DALL·E) and xAI; video generation across xAI, Google Veo (Gemini & Vertex), and OpenRouter SeedDance, including source-image and source-URL edit workflows where available
+- **Music, voices and 3D models** — The fal models of omp pass also make songs, sound effects, speech and 3D models, which you can play or turn around right in the chat
 - **PDF and OCR handling** — Native PDF upload where supported, with Mistral OCR / MinerU / DeepSeek / OpenRouter / Firecrawl as cloud OCR fallbacks plus local macOS extraction
 - **Voice workflows** — Speech-to-text and text-to-speech via cloud providers, with a floating mini-player for chat playback
 - **Assistants and defaults** — Named assistants with custom prompts, language preference, model defaults, temperature/output settings, and optional history truncation
@@ -87,7 +88,7 @@ OpenAI · OpenAI (WebSocket) · Anthropic · Claude Managed Agents · Gemini (AI
 - **Vertex AI** uses a service account JSON.
 - **Claude Managed Agents** uses an Anthropic API key and routes through Anthropic's managed-agent runtime (custom tools, persistent sessions, prompt caching).
 - **Meta** uses a Model API key against `https://api.meta.ai/v1` and ships Muse Spark 1.2 / 1.1 / 1.2 Contributor. Jin talks to Meta over the Responses API for multimodal input, tools, and web search grounding.
-- **omp pass** (Oh My Pi / Stencil Cloud, `https://cloud.stencil.so/v1`) authenticates with a personal `sk-omp-…` API key from `https://pass.omp.sh` across every route (`Authorization: Bearer`) and sends each `<vendor>/<model>` ID over its native wire: `anthropic/*` on `/v1/messages`, `openai/*` on `/v1/responses` (including audio input on `openai/gpt-6.3-astra`), and `google/*` / `deepseek/*` on `/v1/chat/completions`. **Fetch Models** reads Cloud's live `/v1/models` roster, context limits, and any `x-stencil-speed` (`fast` / `ultrafast`) tiers available on your plan.
+- **omp pass** (Oh My Pi / Stencil Cloud, `https://cloud.stencil.so/v1`) authenticates with a personal `sk-omp-…` API key from `https://pass.omp.sh` across every route (`Authorization: Bearer`) and sends each `<vendor>/<model>` ID over its native wire: `anthropic/*` on `/v1/messages`, `openai/*` on `/v1/responses` (including audio input on `openai/gpt-6.3-astra`), and every other chat model on `/v1/chat/completions`. Grok Imagine makes and edits images. The `fal/*` models make images, video, audio and 3D models: they run as media jobs billed to your pass, and the sliders button in the composer shows each model's own options. **Fetch Models** reads Cloud's live roster, context limits, and any `x-stencil-speed` (`fast` / `ultrafast`) tiers available on your plan, and lets you pick which `fal/*` models to add.
 - **OpenCode Go** is a flat-fee subscription at `https://opencode.ai/zen/go/v1`. Jin routes each model to the documented endpoint, including Grok 4.6 and GPT-5.6 Luna over the Responses API (Grok 4.6: always-on low/medium/high/xhigh reasoning, vision, sampling), plus Muse Spark 1.2 and Muse Spark 1.2 Contributor over the Responses API (always-on reasoning with a visible effort control, vision, native PDF). Contributor-tier prompts may be used to train Meta models.
 - **Ramp Router** is a gateway at `https://api.router.com/v1` fronting Anthropic, OpenAI, xAI, and Fireworks-hosted open models on one key. It is Responses-only — there is no Chat Completions endpoint — so Jin sends every model to `POST /v1/responses`. Model IDs are account-scoped and differ from the labels in Router's docs table (`claude-opus-5`, `accounts/fireworks/models/kimi-k3`), so use **Fetch Models**: Jin reads Router's per-model limits, input modalities, and reasoning bands straight off `/v1/models`. Web search is available on the OpenAI-served models; Router has no file-upload API, so PDFs are sent as extracted text.
 - **Xiaomi MiMo Token Plan** ships in two flavors — Anthropic-compatible and OpenAI-compatible — so you can use whichever upstream API surface a given MiMo model expects.
@@ -110,8 +111,8 @@ All plugins are optional and configured in **Settings > Plugins**.
 | Plugin | Services |
 |--------|----------|
 | Web Search | TinyFish, Exa, Brave Search, Jina Search, Firecrawl, Tavily, Perplexity Search |
-| Text-to-Speech | OpenAI, OpenRouter, Groq, Mistral, ElevenLabs, Xiaomi MiMo |
-| Speech-to-Text | OpenAI, OpenRouter, Groq, Mistral, ElevenLabs |
+| Text-to-Speech | OpenAI, OpenRouter, omp pass, Groq, Mistral, ElevenLabs, Xiaomi MiMo |
+| Speech-to-Text | OpenAI, OpenRouter, omp pass, Groq, Mistral, ElevenLabs |
 | PDF OCR | Mistral OCR, MinerU, DeepSeek (via DeepInfra), OpenRouter OCR, Firecrawl OCR — used as fallback when the active model can't natively ingest PDFs |
 | Chat Naming | Automatic conversation naming with a selected model |
 | Cloudflare R2 Upload | Upload local videos to R2 and use public URLs in video workflows |
