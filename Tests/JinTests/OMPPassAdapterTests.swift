@@ -114,6 +114,9 @@ final class OMPPassAdapterTests: XCTestCase {
             "anthropic/claude-sonnet-5-5",
             "openai/gpt-6.3-astra",
             "deepseek/deepseek-v4.1-flash",
+            // Cloud serves these without listing them.
+            "xai/grok-imagine-image-2.0",
+            "xai/grok-imagine-image",
         ])
 
         let sonnet = try XCTUnwrap(models.first(where: { $0.id == "anthropic/claude-sonnet-5-5" }))

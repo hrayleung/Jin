@@ -286,11 +286,11 @@ extension ChatView {
         ChatControlNormalizationSupport.normalizeImageGenerationControls(
             controls: &controls,
             supportsImageGenerationControl: supportsImageGenerationControl,
-            providerType: providerType,
+            providerType: imageControlsProviderType,
             supportsCurrentModelImageSizeControl: supportsCurrentModelImageSizeControl,
             supportedCurrentModelImageSizes: supportedCurrentModelImageSizes,
             supportedCurrentModelImageAspectRatios: supportedCurrentModelImageAspectRatios,
-            lowerModelID: lowerModelID
+            lowerModelID: imageControlsModelID
         )
     }
 

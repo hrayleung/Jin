@@ -239,9 +239,22 @@ extension ChatView {
         ChatModelCapabilitySupport.supportedCurrentModelImageSizes(lowerModelID: lowerModelID)
     }
 
+    /// Grok Imagine on omp pass has the image settings of xAI's own API.
+    var imageControlsProviderType: ProviderType? {
+        ompPassGrokImageModelID == nil ? providerType : .xai
+    }
+
+    var imageControlsModelID: String {
+        ompPassGrokImageModelID ?? lowerModelID
+    }
+
+    private var ompPassGrokImageModelID: String? {
+        providerType == .ompPass ? OMPPassModelSupport.grokImageModelID(lowerModelID) : nil
+    }
+
     var isImageGenerationConfigured: Bool {
         ChatModelCapabilitySupport.isImageGenerationConfigured(
-            providerType: providerType,
+            providerType: imageControlsProviderType,
             controls: controls
         )
     }
@@ -249,7 +262,7 @@ extension ChatView {
     var imageGenerationBadgeText: String? {
         ChatModelCapabilitySupport.imageGenerationBadgeText(
             supportsImageGenerationControl: supportsImageGenerationControl,
-            providerType: providerType,
+            providerType: imageControlsProviderType,
             controls: controls,
             isImageGenerationConfigured: isImageGenerationConfigured
         )
@@ -258,7 +271,7 @@ extension ChatView {
     var imageGenerationHelpText: String {
         ChatModelCapabilitySupport.imageGenerationHelpText(
             supportsImageGenerationControl: supportsImageGenerationControl,
-            providerType: providerType,
+            providerType: imageControlsProviderType,
             controls: controls,
             isImageGenerationConfigured: isImageGenerationConfigured
         )

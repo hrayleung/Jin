@@ -57,7 +57,11 @@ extension OMPPassAdapter {
             models.append(mapped)
         }
 
-        return models
+        // Cloud serves Grok Imagine without listing it, so omp adds it to every listing that isn't empty, as here.
+        guard !models.isEmpty else { return [] }
+        let unlisted = ModelCatalog.seededModels(for: .ompPass)
+            .filter { OMPPassModelSupport.grokImageModelID($0.id) != nil && !seen.contains($0.id) }
+        return models + unlisted
     }
 
     /// Maps one `GET /v1/models` row using Stencil Cloud's discovery contract

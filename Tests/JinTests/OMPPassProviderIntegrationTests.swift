@@ -26,7 +26,7 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
         XCTAssertEqual(seed.name, "omp pass")
         XCTAssertEqual(seed.baseURL, "https://cloud.stencil.so/v1")
         XCTAssertEqual(seed.iconID, "OMP")
-        XCTAssertEqual(seed.models.count, 21)
+        XCTAssertEqual(seed.models.count, 23)
 
         XCTAssertEqual(ProviderFormSupport.credentialKind(for: .ompPass), .apiKey)
         let details = try XCTUnwrap(ProviderFormSupport.providerDetailsText(for: .ompPass))
@@ -63,9 +63,17 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
             "xai/grok-4.7",
             "xai/grok-4.3",
             "meta/muse-glimmer-1.5",
+            "xai/grok-imagine-image-2.0",
+            "xai/grok-imagine-image",
         ])
 
-        for model in seeded {
+        for model in seeded where model.capabilities.contains(.imageGeneration) {
+            XCTAssertTrue(ModelCatalog.isFullySupported(modelID: model.id, provider: .ompPass), model.id)
+            XCTAssertEqual(ModelSettingsResolver.resolve(model: model, providerType: .ompPass).modelType, .image, model.id)
+            XCTAssertNil(model.reasoningConfig, model.id)
+        }
+
+        for model in seeded where !model.capabilities.contains(.imageGeneration) {
             XCTAssertTrue(ModelCatalog.isFullySupported(modelID: model.id, provider: .ompPass), model.id)
             XCTAssertTrue(model.capabilities.contains(.streaming), model.id)
             XCTAssertTrue(model.capabilities.contains(.toolCalling), model.id)
@@ -189,7 +197,7 @@ final class OMPPassProviderIntegrationTests: XCTestCase {
             "openai/gpt-6-luna",
         ]
 
-        for model in ModelCatalog.seededModels(for: .ompPass) {
+        for model in ModelCatalog.seededModels(for: .ompPass) where model.capabilities.contains(.reasoning) {
             let resolved = ModelSettingsResolver.resolve(model: model, providerType: .ompPass)
             XCTAssertEqual(
                 resolved.reasoningCanDisable,

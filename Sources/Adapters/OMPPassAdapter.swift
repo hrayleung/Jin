@@ -10,6 +10,7 @@ import Foundation
 /// - `openai/*`    → OpenAI Responses API (`POST <origin>/v1/responses`)
 /// - `google/*`, `deepseek/*`, and all other chat IDs → OpenAI Chat Completions API
 ///   (`POST <origin>/v1/chat/completions`)
+/// - `xai/grok-imagine-image*` → xAI's image API (`POST <origin>/v1/images/*`), see `OMPPassAdapter+GrokImages`
 /// - `fal/*`       → media jobs (`POST <origin>/v1/media/jobs`), see `OMPPassAdapter+MediaJobs`
 ///
 /// Every request carries `X-Stencil-Client` and `X-Session-ID` (when scoped to a
@@ -138,6 +139,10 @@ actor OMPPassAdapter: LLMProviderAdapter {
     ) async throws -> AsyncThrowingStream<StreamEvent, Error> {
         if OMPPassModelSupport.runsAsMediaJob(modelID) {
             return makeMediaJobStream(messages: messages, modelID: modelID, controls: controls)
+        }
+
+        if let grokModelID = OMPPassModelSupport.grokImageModelID(modelID) {
+            return try makeGrokImageStream(messages: messages, modelID: modelID, grokModelID: grokModelID, controls: controls)
         }
 
         if Self.usesAnthropicMessagesEndpoint(modelID) {

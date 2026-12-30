@@ -13,7 +13,7 @@ extension ModelCatalog {
     // `runtime/behavior.kdl`, and `provider-models/stencil.ts` in can1357/oh-my-pi
     // (verified 2026-12-30). Non-chat `/v1/systemone` judges (`jev-*`) and
     // non-streaming rankers (`stencil/whiskers-*`) are excluded from chat records.
-    // `fal/*` media models run through `POST /v1/media/jobs` instead of a chat wire.
+    // Grok Imagine runs through `POST /v1/images/*` and `fal/*` through `POST /v1/media/jobs`.
 
     private static let ompPassVisionReasoning: ModelCapability = [
         .streaming, .toolCalling, .vision, .reasoning, .promptCaching
@@ -327,6 +327,26 @@ extension ModelCatalog {
             isSeeded: true
         ),
 
+        // Cloud keeps these off its roster, so discovery adds them. xAI publishes no context window for them.
+        Record(
+            id: "xai/grok-imagine-image-2.0",
+            displayName: "Grok Imagine Image 2.0",
+            capabilities: [.imageGeneration],
+            contextWindow: ompPassMediaContextWindow,
+            reasoningConfig: nil,
+            isFullySupported: true,
+            isSeeded: true
+        ),
+        Record(
+            id: "xai/grok-imagine-image",
+            displayName: "Grok Imagine Image",
+            capabilities: [.imageGeneration],
+            contextWindow: ompPassMediaContextWindow,
+            reasoningConfig: nil,
+            isFullySupported: true,
+            isSeeded: true
+        ),
+
         // The media models omp features, out of the roughly 780 on fal. Runs are billed to a budget of their own, so
         // none is added unasked.
         ompPassMediaRecord("fal/flux/schnell", "FLUX.1 [schnell]", .imageGeneration),
@@ -339,7 +359,7 @@ extension ModelCatalog {
         ompPassMediaRecord("fal/meshy/v6/text-to-3d", "Meshy 6", .model3DGeneration),
     ]
 
-    /// Media jobs have no context window. This one only bounds how far back in a chat Jin looks for a file to work on.
+    /// Media models have no context window. This one only bounds how far back in a chat Jin looks for a file to work on.
     static let ompPassMediaContextWindow = 32_768
 
     private static func ompPassMediaRecord(_ id: String, _ displayName: String, _ capabilities: ModelCapability) -> Record {

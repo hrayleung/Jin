@@ -7,11 +7,11 @@ extension ChatView {
 
     @ViewBuilder
     var imageGenerationMenuContent: some View {
-        if providerType == .xai {
+        if imageControlsProviderType == .xai {
             XAIImageGenerationMenuView(
                 isConfigured: isImageGenerationConfigured,
-                supportsResolution: XAIModelSupport.supportsImageResolutionControl(lowerModelID),
-                supportsQuality: XAIModelSupport.supportsImageQualityControl(lowerModelID),
+                supportsResolution: XAIModelSupport.supportsImageResolutionControl(imageControlsModelID),
+                supportsQuality: XAIModelSupport.supportsImageQualityControl(imageControlsModelID),
                 currentCount: controls.xaiImageGeneration?.count,
                 selectedAspectRatio: controls.xaiImageGeneration?.aspectRatio ?? controls.xaiImageGeneration?.size?.mappedAspectRatio,
                 currentResolution: controls.xaiImageGeneration?.resolution,
@@ -171,10 +171,10 @@ extension ChatView {
         mutate(&draft)
 
         draft.style = nil
-        if !XAIModelSupport.supportsImageQualityControl(lowerModelID) {
+        if !XAIModelSupport.supportsImageQualityControl(imageControlsModelID) {
             draft.quality = nil
         } else if let quality = draft.quality,
-                  !XAIModelSupport.supportedImageQualities(for: lowerModelID).contains(quality) {
+                  !XAIModelSupport.supportedImageQualities(for: imageControlsModelID).contains(quality) {
             draft.quality = nil
         }
         if draft.aspectRatio != nil {
