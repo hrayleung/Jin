@@ -2,6 +2,15 @@ import Foundation
 
 /// A media model's options while they are edited. Numbers and text stay as typed until they are saved.
 struct OMPPassMediaOptionsDraft {
+    /// Options shown together.
+    struct Section: Identifiable {
+        /// `nil` when the sheet has just one section, which needs no heading.
+        let title: String?
+        let fields: [OMPPassMediaSchema.Field]
+
+        var id: String { title ?? "" }
+    }
+
     let fields: [OMPPassMediaSchema.Field]
     private var values: [String: JSONValue] = [:]
     private var typed: [String: String] = [:]
@@ -17,6 +26,25 @@ struct OMPPassMediaOptionsDraft {
                 values[field.name] = value
             }
         }
+    }
+
+    /// What the model insists on first, then its own options, then each group of them, such as the settings of a voice.
+    var sections: [Section] {
+        let single = fields.filter { $0.group == nil }
+        var sections: [(title: String, fields: [OMPPassMediaSchema.Field])] = [
+            ("Required", single.filter(\.isRequired)), ("Options", single.filter { !$0.isRequired }),
+        ]
+        for field in fields {
+            guard let title = field.group?.title else { continue }
+            if let index = sections.firstIndex(where: { $0.title == title }) {
+                sections[index].fields.append(field)
+            } else {
+                sections.append((title, [field]))
+            }
+        }
+        sections.removeAll { $0.fields.isEmpty }
+        let isOnlyOptions = sections.count == 1 && sections[0].title == "Options"
+        return sections.map { Section(title: isOnlyOptions ? nil : $0.title, fields: $0.fields) }
     }
 
     // MARK: - Editing
@@ -95,6 +123,12 @@ struct OMPPassMediaOptionsDraft {
     }
 
     // MARK: - Showing values
+
+    /// A choice, or a default, in words. The model a tool runs on goes by its own name.
+    static func label(for value: JSONValue, of field: OMPPassMediaSchema.Field) -> String {
+        guard case .string(let text) = value, case .choice = field.format, !field.name.hasSuffix("model") else { return Self.text(for: value) }
+        return OMPPassMediaSchema.choiceLabel(text)
+    }
 
     static func text(for value: JSONValue) -> String {
         switch value {

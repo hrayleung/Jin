@@ -135,18 +135,41 @@ final class OMPPassMediaSchemaTests: XCTestCase {
     }
 
     func testNamesReadNaturally() {
-        XCTAssertEqual(OMPPassMediaSchema.humanized("num_inference_steps"), "Num Inference Steps")
+        XCTAssertEqual(OMPPassMediaSchema.humanized("num_inference_steps"), "Number of Inference Steps")
         XCTAssertEqual(OMPPassMediaSchema.humanized("cfg_scale"), "CFG Scale")
+        XCTAssertEqual(OMPPassMediaSchema.humanized("music_length_ms"), "Music Length (ms)")
+        XCTAssertEqual(OMPPassMediaSchema.humanized("is_a_t_pose"), "Is a T Pose")
+        XCTAssertEqual(OMPPassMediaSchema.humanized("lead_vocal"), "Lead Vocal")
         XCTAssertEqual(OMPPassMediaSchema.fileLabel("start_image_url"), "start image")
         XCTAssertEqual(OMPPassMediaSchema.fileLabel("image_urls"), "images")
         XCTAssertEqual(OMPPassMediaSchema.fileLabel("mask_url"), "mask")
+    }
+
+    /// A title that is only the field's name with capitals gives way. One that somebody wrote stays.
+    func testTitlesAreTheModelsOwnWhereItHasAny() throws {
+        let meshy = try OMPPassMediaFixtures.schema("fal/meshy/v6/text-to-3d")
+        XCTAssertEqual(meshy.field(named: "enable_pbr")?.title, "Enable PBR")
+        XCTAssertEqual(meshy.field(named: "rigging_height_meters")?.title, "Rigging Height (meters)")
+        XCTAssertEqual(try OMPPassMediaFixtures.schema("fal/flux/schnell").field(named: "guidance_scale")?.title, "Guidance scale (CFG)")
+        XCTAssertEqual(try OMPPassMediaFixtures.schema("fal/nano-banana-pro/edit").field(named: "num_images")?.title, "Number of Images")
+    }
+
+    func testChoicesReadNaturally() {
+        let labels = [
+            "landscape_16_9": "Landscape 16:9", "square_hd": "Square HD", "none": "None", "": "None", "jpeg": "JPEG", "4k": "4k",
+            "mp3_44100_128": "MP3 44100 128", "ue5_mannequin": "UE5 Mannequin", "cut_off": "Cut Off",
+            // Written the way they are meant to be.
+            "16:9": "16:9", "1080p": "1080p", "Uncle_Fu": "Uncle Fu", "a-pose": "a-pose", "F5-TTS": "F5-TTS", "en": "en", "8s": "8s",
+        ]
+        for (value, label) in labels { XCTAssertEqual(OMPPassMediaSchema.choiceLabel(value), label, value) }
     }
 
     /// MiniMax's voices keep the voice itself inside `voice_setting`.
     func testGroupsOfOptionsAreShownOneByOne() throws {
         let schema = try OMPPassMediaFixtures.schema("fal/minimax/speech-2.8-hd")
         let voice = try XCTUnwrap(schema.field(named: "voice_setting.voice_id"))
-        XCTAssertEqual(voice.title, "Voice Setting: Voice Id")
+        XCTAssertEqual(voice.title, "Voice ID")
+        XCTAssertEqual(voice.group?.title, "Voice Setting")
         XCTAssertEqual(voice.defaultValue, .string("Wise_Woman"))
         XCTAssertFalse(voice.isRequired)
         XCTAssertTrue(schema.options.contains(voice))

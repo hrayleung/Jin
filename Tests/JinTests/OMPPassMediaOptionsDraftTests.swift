@@ -72,6 +72,29 @@ final class OMPPassMediaOptionsDraftTests: XCTestCase {
         XCTAssertEqual(draft.problem(with: note), "Too long by 3 characters.")
     }
 
+    func testOptionsThatBelongTogetherShareASection() throws {
+        let voice = try draft("fal/minimax/speech-2.8-hd").0.sections
+        XCTAssertEqual(voice.first?.title, "Options")
+        let setting = try XCTUnwrap(voice.first { $0.title == "Voice Setting" })
+        XCTAssertTrue(setting.fields.map(\.title).starts(with: ["Voice ID", "Speed", "Volume", "Pitch"]), "\(setting.fields.map(\.title))")
+        XCTAssertEqual(voice.flatMap(\.fields).count, try draft("fal/minimax/speech-2.8-hd").0.fields.count)
+        // A single section needs no heading.
+        XCTAssertEqual(try draft("fal/elevenlabs/music").0.sections.map(\.title), [nil])
+
+        let form = try JSONDecoder().decode(JSONValue.self, from: Data(#"""
+            {"type": "object", "required": ["style"], "properties": {"style": {"type": "string"}, "seed": {"type": "integer"}}}
+            """#.utf8))
+        XCTAssertEqual(OMPPassMediaOptionsDraft(schema: OMPPassMediaSchema(jsonSchema: form), saved: [:]).sections.map(\.title), ["Required", "Options"])
+    }
+
+    func testOnlyAChoiceIsPutIntoWords() throws {
+        let (_, field) = try draft("fal/demucs")
+        XCTAssertEqual(OMPPassMediaOptionsDraft.label(for: .string("wav"), of: try field("output_format")), "WAV")
+        XCTAssertEqual(OMPPassMediaOptionsDraft.label(for: .string("htdemucs_ft"), of: try field("model")), "htdemucs_ft", "A model goes by its ID")
+        let (_, voice) = try draft("fal/minimax/speech-2.8-hd")
+        XCTAssertEqual(OMPPassMediaOptionsDraft.label(for: .string("Wise_Woman"), of: try voice("voice_setting.voice_id")), "Wise_Woman", "What to type")
+    }
+
     // MARK: - From the sheet to the request
 
     func testOptionsReachTheModelTheyWereSetForAndNoOther() throws {

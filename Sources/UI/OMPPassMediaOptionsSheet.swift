@@ -70,21 +70,21 @@ struct OMPPassMediaOptionsSheet: View {
 
     @ViewBuilder
     private func form(_ draft: OMPPassMediaOptionsDraft) -> some View {
-        let required = draft.fields.filter(\.isRequired)
-        let optional = draft.fields.filter { !$0.isRequired }
         if draft.fields.isEmpty {
             Text("This model has no options.")
                 .foregroundStyle(.secondary)
         } else {
             JinSettingsPage(horizontalPadding: 0, verticalPadding: 0) {
-                if !required.isEmpty {
-                    JinSettingsSection("Required") {
-                        ForEach(required) { row($0) }
-                    }
-                }
-                if !optional.isEmpty {
-                    JinSettingsSection("Options") {
-                        ForEach(optional) { row($0) }
+                ForEach(draft.sections) { section in
+                    if let title = section.title {
+                        JinSettingsSection(title) {
+                            ForEach(section.fields) { row($0) }
+                        }
+                    } else {
+                        Section {
+                            ForEach(section.fields) { row($0) }
+                        }
+                        .listRowBackground(JinSemanticColor.controlGroup)
                     }
                 }
             }
@@ -99,7 +99,7 @@ struct OMPPassMediaOptionsSheet: View {
                 JinSettingsPickerRow(field.title, supportingText: shortHelp(field), selection: choice(field)) {
                     Text(defaultLabel(field)).tag(Int?.none)
                     ForEach(choices.indices, id: \.self) { index in
-                        Text(OMPPassMediaOptionsDraft.text(for: choices[index])).tag(Int?.some(index))
+                        Text(OMPPassMediaOptionsDraft.label(for: choices[index], of: field)).tag(Int?.some(index))
                     }
                 }
             case .toggle:
@@ -121,7 +121,7 @@ struct OMPPassMediaOptionsSheet: View {
     }
 
     private func defaultLabel(_ field: OMPPassMediaSchema.Field) -> String {
-        let value = field.defaultValue.map(OMPPassMediaOptionsDraft.text) ?? ""
+        let value = field.defaultValue.map { OMPPassMediaOptionsDraft.label(for: $0, of: field) } ?? ""
         if !value.isEmpty { return "Default (\(value.prefix(60)))" }
         return field.isRequired ? "Choose…" : "Default"
     }
