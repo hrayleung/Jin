@@ -12,6 +12,23 @@ enum Model3DFileSupport {
         "fbx": "model/fbx",
     ]
 
+    /// What each format is for, to help choose between them.
+    private static let purposeByExtension: [String: String] = [
+        "glb": "Blender, web",
+        "gltf": "web",
+        "obj": "most 3D apps",
+        "stl": "3D printing",
+        "ply": "3D scans",
+        "usdz": "iPhone, Mac",
+        "fbx": "Unity, Unreal",
+    ]
+
+    /// `FBX (Unity, Unreal)`.
+    static func formatDescription(forExtension fileExtension: String) -> String {
+        let name = fileExtension.uppercased()
+        return purposeByExtension[fileExtension.lowercased()].map { "\(name) (\($0))" } ?? name
+    }
+
     /// The formats models read. Jin attaches only these.
     static let attachableExtensions = ["glb", "obj", "stl", "ply"]
 

@@ -58,7 +58,7 @@ private struct DraftAttachmentThumbnailView: View {
                 Image(systemName: "doc.richtext")
                     .foregroundStyle(.secondary)
             } else {
-                Image(systemName: "doc")
+                Image(systemName: attachment.isModel3D ? "cube" : "doc")
                     .foregroundStyle(.secondary)
             }
         }

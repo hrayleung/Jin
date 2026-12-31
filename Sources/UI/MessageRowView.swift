@@ -166,9 +166,9 @@ struct MessageRow: View, Equatable {
                                     } else if presentation.isUser {
                                         userBlocksView(blocks: item.renderedBlocks)
                                     } else {
-                                        ForEach(Array(presentation.visibleRenderedBlocks.enumerated()), id: \.offset) { offset, block in
+                                        ForEach(Array(presentation.replyBlocks.enumerated()), id: \.offset) { _, block in
                                             switch block {
-                                            case .content(let anchorID, let part):
+                                            case .plain(.content(let anchorID, let part)):
                                                 ContentPartView(
                                                     part: part,
                                                     isUser: false,
@@ -178,11 +178,16 @@ struct MessageRow: View, Equatable {
                                                     selectionMessageID: item.id,
                                                     selectionAnchorID: anchorID,
                                                     persistedHighlights: highlights(for: anchorID),
-                                                    selectionActions: selectionActions,
-                                                    showsModelPreview: offset == presentation.modelPreviewOffset
+                                                    selectionActions: selectionActions
                                                 )
 
-                                            case .artifact(let artifact):
+                                            case .audio(let audio, let otherFormats):
+                                                AudioClipView(audio: audio, otherFormats: otherFormats)
+
+                                            case .model3D(let files):
+                                                Model3DCardView(files: files)
+
+                                            case .plain(.artifact(let artifact)):
                                                 MessageArtifactCardView(artifact: artifact) {
                                                     onOpenArtifact(artifact)
                                                 }

@@ -4,21 +4,8 @@ import SwiftUI
 extension ContentPartView {
     @ViewBuilder
     func fileContentView(_ file: RenderedFileContent) -> some View {
-        if showsModelPreview, let url = file.url, Model3DSceneLoader.canPreview(url) {
-            VStack(alignment: .leading, spacing: JinSpacing.small) {
-                Model3DPreviewView(url: url)
-                fileRow(file)
-            }
-        } else {
-            fileRow(file)
-        }
-    }
-
-    @ViewBuilder
-    private func fileRow(_ file: RenderedFileContent) -> some View {
-        let isModel = Model3DFileSupport.isModelFile(mimeType: file.mimeType, filename: file.filename)
         let row = HStack {
-            Image(systemName: isModel ? "cube" : "doc")
+            Image(systemName: "doc")
             Text(file.filename)
         }
         .padding(JinSpacing.small)

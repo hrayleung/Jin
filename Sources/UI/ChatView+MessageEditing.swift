@@ -256,6 +256,7 @@ extension ChatView {
 
     func deleteMessages(_ messages: [MessageEntity]) {
         let idsToDelete = Set(messages.map(\.id))
+        AudioClipPlayer.shared.stop(ifFromAnyOf: idsToDelete)
         recordClaudeManagedAgentHistoryMutation(removedMessages: messages)
         for message in messages {
             modelContext.delete(message)
@@ -293,6 +294,7 @@ extension ChatView {
         let normalizedKeepCount = max(0, min(keepCount, ordered.count))
         let keepIDs = Set(ordered.prefix(normalizedKeepCount).map(\.id))
         let messagesToDelete = Array(ordered.suffix(from: normalizedKeepCount))
+        AudioClipPlayer.shared.stop(ifFromAnyOf: Set(messagesToDelete.map(\.id)))
         recordClaudeManagedAgentHistoryMutation(removedMessages: messagesToDelete)
 
         for message in messagesToDelete {

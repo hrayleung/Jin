@@ -155,6 +155,19 @@ enum JinSemanticColor {
         dark: Color(.sRGB, red: 0.86, green: 0.68, blue: 0.16, opacity: 0.34)
     )
 
+    // MARK: - 3D stage
+
+    /// The light behind a 3D model, and where it has faded.
+    static let stageCenter = Color(
+        light: Color(sRGB: 0xFFFFFF),
+        dark: Color(sRGB: 0x404045)
+    )
+
+    static let stageEdge = Color(
+        light: Color(sRGB: 0xE4E4E9),
+        dark: Color(sRGB: 0x212124)
+    )
+
     // MARK: - Backwards-compatible aliases
 
     /// Migration alias. Prefer `canvas`.

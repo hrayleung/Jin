@@ -22,4 +22,5 @@ struct DraftAttachment: Identifiable, Hashable, Sendable {
     var isVideo: Bool { mimeType.hasPrefix("video/") }
     var isAudio: Bool { mimeType.hasPrefix("audio/") }
     var isPDF: Bool { mimeType == "application/pdf" }
+    var isModel3D: Bool { Model3DFileSupport.isModelFile(mimeType: mimeType, filename: filename) }
 }

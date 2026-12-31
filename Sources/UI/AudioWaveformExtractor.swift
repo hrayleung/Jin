@@ -16,41 +16,56 @@ enum AudioWaveformExtractor {
         do {
             try data.write(to: temporaryURL, options: [.atomic])
             defer { try? FileManager.default.removeItem(at: temporaryURL) }
-
-            let file = try AVAudioFile(
-                forReading: temporaryURL,
-                commonFormat: .pcmFormatFloat32,
-                interleaved: false
-            )
-            let frameCount = AVAudioFrameCount(file.length)
-            guard let buffer = AVAudioPCMBuffer(
-                pcmFormat: file.processingFormat,
-                frameCapacity: frameCount
-            ) else {
-                return nil
-            }
-
-            try file.read(into: buffer)
-            guard let channelData = buffer.floatChannelData else { return nil }
-
-            let samples = Array(
-                UnsafeBufferPointer(
-                    start: channelData[0],
-                    count: Int(buffer.frameLength)
-                )
-            )
-            let duration = Double(buffer.frameLength) / file.processingFormat.sampleRate
-            return AudioWaveformAnalysis(
-                rawPeaks: rawPeaks(
-                    from: samples,
-                    sampleRate: file.processingFormat.sampleRate,
-                    secondsPerPeak: secondsPerPeak
-                ),
-                duration: duration
-            )
+            return try analyze(contentsOf: temporaryURL) { _ in secondsPerPeak }
         } catch {
             return nil
         }
+    }
+
+    /// Reads a recording of any length into about `peakCount` peaks.
+    static func analyze(contentsOf url: URL, peakCount: Int) throws -> AudioWaveformAnalysis {
+        try analyze(contentsOf: url) { duration in duration / Double(max(1, peakCount)) }
+    }
+
+    /// Some 90 seconds. A damaged file may claim to be years long.
+    private static let maximumFramesPerRead = 4_194_304
+
+    /// A few seconds at a time, since a whole song takes up some 80 MB once it is decoded.
+    private static func analyze(
+        contentsOf url: URL,
+        secondsPerPeak: (_ duration: TimeInterval) -> TimeInterval
+    ) throws -> AudioWaveformAnalysis {
+        let file = try AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false)
+        let sampleRate = file.processingFormat.sampleRate
+        guard sampleRate > 0 else { throw CocoaError(.fileReadCorruptFile) }
+        let secondsPerPeak = secondsPerPeak(Double(file.length) / sampleRate)
+        // Whole peaks, so that none is split between two reads.
+        let framesPerPeak = max(1, Int(min(sampleRate * secondsPerPeak, Double(maximumFramesPerRead))))
+        let framesPerRead = AVAudioFrameCount(framesPerPeak * max(1, 131_072 / framesPerPeak))
+        guard file.length > 0,
+              let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: framesPerRead) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
+        var peaks: [CGFloat] = []
+        var framesRead = 0
+        while file.framePosition < file.length {
+            do {
+                try file.read(into: buffer, frameCount: framesPerRead)
+            } catch where !peaks.isEmpty {
+                // Some MP3 files claim to be a little longer than they are.
+                break
+            }
+            guard buffer.frameLength > 0, let channels = buffer.floatChannelData else { break }
+            framesRead += Int(buffer.frameLength)
+            peaks += rawPeaks(
+                from: Array(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength))),
+                sampleRate: sampleRate,
+                secondsPerPeak: secondsPerPeak
+            )
+        }
+        guard framesRead > 0 else { throw CocoaError(.fileReadCorruptFile) }
+        return AudioWaveformAnalysis(rawPeaks: peaks, duration: Double(framesRead) / sampleRate)
     }
 
     static func peaks(

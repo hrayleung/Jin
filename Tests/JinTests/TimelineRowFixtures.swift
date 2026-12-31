@@ -116,6 +116,7 @@ enum TimelineRowFixtures {
 
     static func shared(columnWidth: CGFloat) -> ChatTimelineSharedInputs {
         ChatTimelineSharedInputs(
+            conversationID: UUID(),
             maxBubbleWidth: ChatConversationLayoutMetrics.assistantBubbleMaxWidth(for: columnWidth),
             columnWidth: columnWidth,
             layoutCenterOffset: 0,

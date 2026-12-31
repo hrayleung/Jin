@@ -9,7 +9,7 @@ final class GeneratedMediaInChatTests: XCTestCase {
     private var reply: [ContentPart] {
         [
             .text("Vocals"),
-            .audio(AudioContent(mimeType: "audio/mpeg", url: song)),
+            .audio(AudioContent(mimeType: "audio/mpeg", url: song, title: "Lead")),
             .file(FileContent(mimeType: "model/gltf-binary", filename: "robot.glb", url: robot)),
         ]
     }
@@ -57,7 +57,20 @@ final class GeneratedMediaInChatTests: XCTestCase {
             return XCTFail("\(rendered)")
         }
         XCTAssertEqual(audio.url, song)
+        XCTAssertEqual(audio.title, "Lead")
         XCTAssertEqual(file.url, robot)
+    }
+
+    /// Songs saved before they had titles.
+    func testASongWithoutATitleStillLoads() throws {
+        let saved = Data(#"[{"type": "audio", "audio": {"mimeType": "audio/mpeg", "url": "file:///tmp/song.mp3"}}]"#.utf8)
+        guard case .audio(let stored)? = try JSONDecoder().decode([ContentPart].self, from: saved).first,
+              case .audio(let shown)? = ChatRenderedContentDecoder.renderedContentParts(from: saved, messageID: UUID())?.first else {
+            return XCTFail("Not a song")
+        }
+        XCTAssertEqual(stored.url, song)
+        XCTAssertNil(stored.title)
+        XCTAssertNil(shown.title)
     }
 
     func testChatModelsAreToldAboutMediaInWords() {
@@ -90,26 +103,40 @@ final class GeneratedMediaInChatTests: XCTestCase {
         }
     }
 
-    func testOnlyTheFirstModelOfAReplyIsPreviewed() {
-        func file(_ name: String) -> RenderedMessageBlock {
-            .content(anchorID: name, part: .file(RenderedFileContent(
-                mimeType: "model/x", filename: name, url: URL(fileURLWithPath: "/tmp/\(name)"), extractedText: nil,
+    /// Every format used to be a file of its own below the thing it is.
+    func testOtherFormatsJoinTheCardOfTheSameThing() {
+        func block(_ part: RenderedContentPart) -> RenderedMessageBlock { .content(anchorID: "a", part: part) }
+        func file(_ name: String, _ mimeType: String = "application/octet-stream") -> RenderedMessageBlock {
+            block(.file(RenderedFileContent(
+                mimeType: mimeType, filename: name, url: URL(fileURLWithPath: "/tmp/\(name)"), extractedText: nil,
                 hasDeferredExtractedText: false, deferredSource: nil
             )))
         }
-        func previewed(_ blocks: [RenderedMessageBlock]) -> Int? {
-            MessageRowPresentationSupport.Presentation(
-                item: MessageRenderItem(
-                    id: UUID(), role: "assistant", timestamp: Date(), renderedBlocks: blocks, toolCalls: [], searchActivities: [],
-                    codeExecutionActivities: [], assistantModelLabel: nil, assistantProviderIconID: nil, responseMetrics: nil, copyText: "",
-                    preferredRenderMode: .nativeText, isMemoryIntensiveAssistantContent: false, collapsedPreview: nil,
-                    canEditUserMessage: false, canDeleteResponse: false, perMessageMCPServerNames: []
-                ),
-                maxBubbleWidth: 700, providerType: .ompPass, renderMode: .nativeText, editingUserMessageID: nil
-            ).modelPreviewOffset
+        func song(_ name: String) -> RenderedMessageBlock {
+            block(.audio(AudioContent(mimeType: "audio/mpeg", url: URL(fileURLWithPath: "/tmp/\(name)"))))
         }
-        XCTAssertEqual(previewed([.content(anchorID: "t", part: .text("Done")), file("a.fbx"), file("a.glb"), file("a.usdz")]), 2)
-        XCTAssertNil(previewed([file("a.fbx")]))
+        func shown(_ blocks: [RenderedMessageBlock]) -> [String] {
+            MessageReplyBlock.grouping(blocks).map { block in
+                switch block {
+                case .audio(let audio, let formats): return ([audio.url!.lastPathComponent] + formats.map(\.filename)).joined(separator: "+")
+                case .model3D(let files): return files.map(\.filename).joined(separator: "+")
+                case .plain(.content(_, .text(let text))): return text
+                case .plain(.content(_, .file(let file))): return "(\(file.filename))"
+                case .plain: return "other"
+                }
+            }
+        }
+        // Two songs, each in more than one format.
+        XCTAssertEqual(
+            shown([song("1.mp3"), file("1.flac", "audio/flac"), file("1.wav", "audio/wav"), song("2.mp3"), file("2.flac", "audio/flac")]),
+            ["1.mp3+1.flac+1.wav", "2.mp3+2.flac"]
+        )
+        XCTAssertEqual(shown([file("1.wav", "audio/wav"), song("1.mp3")]), ["(1.wav)", "1.mp3"])
+        // macOS can't show FBX, so the first file it can show leads.
+        XCTAssertEqual(
+            shown([block(.text("Done")), file("a.fbx"), file("a.glb"), file("notes.txt"), file("a.usdz")]), ["Done", "a.glb+a.fbx+a.usdz", "(notes.txt)"]
+        )
+        XCTAssertEqual(shown([file("a.fbx")]), ["a.fbx"])
     }
 
     func testModelsThatOtherModelsReadCanBeAttached() async throws {

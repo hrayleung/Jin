@@ -50,7 +50,7 @@ enum OMPPassMediaResult {
         if item.presentation == .media {
             if shownImageTypes.contains(mimeType) { return .image(ImageContent(mimeType: mimeType, url: url)) }
             if mimeType.hasPrefix("video/") { return .video(VideoContent(mimeType: mimeType, url: url)) }
-            if mimeType.hasPrefix("audio/") { return .audio(AudioContent(mimeType: mimeType, url: url)) }
+            if mimeType.hasPrefix("audio/") { return .audio(AudioContent(mimeType: mimeType, url: url, title: item.caption)) }
         }
         return .file(FileContent(mimeType: mimeType, filename: Entry(item.output).filename(at: url), url: url))
     }

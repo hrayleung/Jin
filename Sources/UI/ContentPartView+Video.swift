@@ -7,11 +7,11 @@ extension ContentPartView {
     @ViewBuilder
     func renderedVideo(_ video: VideoContent) -> some View {
         if let fileURL = video.url, fileURL.isFileURL {
-            MediaPlayerView(url: fileURL)
+            VideoPlayerView(url: fileURL)
                 .frame(maxWidth: 560, minHeight: 220, maxHeight: 360)
                 .clipShape(RoundedRectangle(cornerRadius: JinRadius.small, style: .continuous))
         } else if let url = video.url {
-            MediaPlayerView(url: url)
+            VideoPlayerView(url: url)
                 .frame(maxWidth: 560, minHeight: 220, maxHeight: 360)
                 .clipShape(RoundedRectangle(cornerRadius: JinRadius.small, style: .continuous))
         } else if let data = video.data {
@@ -35,24 +35,26 @@ private final class JinAVPlayerView: AVPlayerView {
     }
 }
 
-/// Plays a video, or a recording when it is only as tall as the controls.
-struct MediaPlayerView: NSViewRepresentable {
+private struct VideoPlayerView: NSViewRepresentable {
     let url: URL
-    var showsFullScreenButton = true
+
+    @ObservedObject private var clips = AudioClipPlayer.shared
 
     func makeNSView(context: Context) -> AVPlayerView {
         let view = JinAVPlayerView()
         view.player = AVPlayer(url: url)
         view.controlsStyle = .inline
-        view.showsFullScreenToggleButton = showsFullScreenButton
-        view.fileMenu.url = url
+        view.showsFullScreenToggleButton = true
+        view.fileMenu.file = MediaFile(url: url, title: "Video")
         return view
     }
 
     func updateNSView(_ view: AVPlayerView, context: Context) {
         if (view.player?.currentItem?.asset as? AVURLAsset)?.url != url {
             view.player = AVPlayer(url: url)
-            (view as? JinAVPlayerView)?.fileMenu.url = url
+            (view as? JinAVPlayerView)?.fileMenu.file = MediaFile(url: url, title: "Video")
         }
+        // macOS sends the play key to everyone who listens for it, which would start a video along with a song.
+        view.updatesNowPlayingInfoCenter = !clips.hasMediaKeys
     }
 }
