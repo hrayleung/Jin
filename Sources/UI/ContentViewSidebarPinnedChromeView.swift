@@ -8,7 +8,7 @@ struct ContentViewSidebarPinnedChromeView: View {
     let shortcutsStore: AppShortcutsStore
     let onNewChat: () -> Void
     let onHideSidebar: () -> Void
-    @Binding var searchText: String
+    @Bindable var search: ConversationSearchModel
     @Binding var isChatSelectionModeActive: Bool
     var searchFieldFocus: FocusState<Bool>.Binding
 
@@ -33,8 +33,11 @@ struct ContentViewSidebarPinnedChromeView: View {
     }
 
     private var searchField: some View {
-        JinSearchField(text: $searchText, prompt: "Search chats", focus: searchFieldFocus)
+        JinSearchField(text: $search.text, prompt: "Search chats", focus: searchFieldFocus)
             .help(shortcutsStore.helpText("Search chats", for: .searchChats))
+            .onChange(of: searchFieldFocus.wrappedValue) { _, isFocused in
+                if isFocused { search.prepare() }
+            }
         .shortcutHint(.searchChats, placement: .trailing)
         .padding(.horizontal, JinSpacing.medium)
     }

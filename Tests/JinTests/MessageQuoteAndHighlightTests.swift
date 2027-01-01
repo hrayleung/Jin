@@ -32,8 +32,7 @@ final class MessageQuoteAndHighlightTests: XCTestCase {
         XCTAssertEqual(quote.suffixContext, "After")
     }
 
-    func testConversationSearchCacheIncludesQuotedText() throws {
-        let encoder = JSONEncoder()
+    func testSearchIncludesQuotedText() throws {
         let content: [ContentPart] = [
             .quote(
                 QuoteContent(
@@ -45,13 +44,12 @@ final class MessageQuoteAndHighlightTests: XCTestCase {
             .text("Follow-up question")
         ]
 
-        let messages = [
-            MessageEntity(role: MessageRole.user.rawValue, contentData: try encoder.encode(content))
-        ]
-
-        let text = ConversationSearchCache.extractSearchableText(from: messages)
-        XCTAssertTrue(text.contains("Searchable quote text"))
-        XCTAssertTrue(text.contains("Follow-up question"))
+        var text = ConversationSearchText()
+        var scratch: [UInt8] = []
+        Array(try JSONEncoder().encode(content)).withUnsafeBufferPointer {
+            text.append(storedContent: $0, scratch: &scratch)
+        }
+        XCTAssertEqual(String(decoding: text.bytes, as: UTF8.self), "Searchable quote text Follow-up question")
     }
 
     func testUpdateUserMessageContentPreservesQuoteParts() throws {

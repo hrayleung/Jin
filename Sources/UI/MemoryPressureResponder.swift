@@ -31,9 +31,10 @@ final class MemoryPressureResponder {
     private nonisolated static func shed(for event: DispatchSource.MemoryPressureEvent) {
         // Warning: drop caches whose refill is async and visually invisible —
         // remote images fall back to Kingfisher's disk store, highlights
-        // re-run off-main.
+        // re-run off-main, and the next chat search reads its index back in.
         ImageCache.default.clearMemoryCache()
         MarkdownSyntaxHighlighter.purgeCacheForMemoryPressure()
+        Task { @MainActor in ConversationSearchIndex.releaseMemory() }
 
         guard event.contains(.critical) else { return }
         // Critical: also drop the parse cache. Scrolling immediately after

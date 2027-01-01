@@ -11,12 +11,9 @@ enum ConversationGrouping {
         )
 
         let unstarred = conversations.filter { $0.isStarred != true }
+        let periods = Periods(now: now, calendar: calendar)
         let grouped = Dictionary(grouping: unstarred) { conversation in
-            relativeDateString(
-                for: ConversationActivitySupport.activityDate(for: conversation),
-                now: now,
-                calendar: calendar
-            )
+            periods.name(for: ConversationActivitySupport.activityDate(for: conversation))
         }
 
         var result: [(key: String, value: [ConversationEntity])] = []
@@ -37,17 +34,29 @@ enum ConversationGrouping {
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> String {
-        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        Periods(now: now, calendar: calendar).name(for: date)
+    }
 
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-           calendar.isDate(date, inSameDayAs: yesterday) {
-            return "Yesterday"
+    /// Where the periods begin and end, worked out once for all chats instead of by asking the calendar about each.
+    private struct Periods {
+        private let today: Range<Date>?
+        private let yesterday: Range<Date>?
+        private let weekAgo: Date?
+
+        init(now: Date, calendar: Calendar) {
+            func day(containing date: Date?) -> Range<Date>? {
+                date.flatMap { calendar.dateInterval(of: .day, for: $0) }.map { $0.start..<$0.end }
+            }
+            today = day(containing: now)
+            yesterday = day(containing: calendar.date(byAdding: .day, value: -1, to: now))
+            weekAgo = calendar.date(byAdding: .day, value: -7, to: now)
         }
 
-        if let weekAgo = calendar.date(byAdding: .day, value: -7, to: now), date > weekAgo {
-            return "Previous 7 Days"
+        func name(for date: Date) -> String {
+            if let today, today.contains(date) { return "Today" }
+            if let yesterday, yesterday.contains(date) { return "Yesterday" }
+            if let weekAgo, date > weekAgo { return "Previous 7 Days" }
+            return "Older"
         }
-
-        return "Older"
     }
 }

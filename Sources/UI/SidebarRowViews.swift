@@ -9,8 +9,7 @@ struct SidebarConversationItem: View {
     let conversation: ConversationEntity
     let subtitle: String
     let providerIconID: String?
-    let searchSnippet: String?
-    let searchQuery: String
+    let searchSnippet: ConversationSearchSnippet?
     let isRegeneratingTitle: Bool
     let selection: SidebarConversationSelectionState
     let selectionActions: SidebarConversationSelectionActions
@@ -59,8 +58,7 @@ struct SidebarConversationItem: View {
                 providerIconID: providerIconID,
                 activityDate: ConversationActivitySupport.activityDate(for: conversation),
                 isStreaming: isStreaming,
-                searchSnippet: searchSnippet,
-                searchQuery: searchQuery
+                searchSnippet: searchSnippet
             )
         }
         .background {
@@ -168,8 +166,7 @@ struct ConversationRowView: View {
     let providerIconID: String?
     let activityDate: Date
     let isStreaming: Bool
-    let searchSnippet: String?
-    let searchQuery: String
+    let searchSnippet: ConversationSearchSnippet?
 
     var body: some View {
         VStack(alignment: .leading, spacing: JinSpacing.xSmall + 1) {
@@ -187,7 +184,7 @@ struct ConversationRowView: View {
             .font(.system(size: 13, weight: .medium))
 
             if let searchSnippet {
-                highlightedSnippet(searchSnippet, query: searchQuery)
+                highlighted(searchSnippet)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
@@ -216,17 +213,8 @@ struct ConversationRowView: View {
         .padding(.vertical, JinSpacing.xSmall + 1)
     }
 
-    private func highlightedSnippet(_ text: String, query: String) -> Text {
-        guard !query.isEmpty,
-              let range = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) else {
-            return Text(text)
-        }
-
-        let before = String(text[text.startIndex..<range.lowerBound])
-        let match = String(text[range])
-        let after = String(text[range.upperBound..<text.endIndex])
-
-        return Text(before) + Text(match).bold().foregroundStyle(.primary) + Text(after)
+    private func highlighted(_ snippet: ConversationSearchSnippet) -> Text {
+        Text(snippet.before) + Text(snippet.match).bold().foregroundStyle(.primary) + Text(snippet.after)
     }
 }
 

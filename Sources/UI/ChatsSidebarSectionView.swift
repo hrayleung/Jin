@@ -3,9 +3,10 @@ import SwiftData
 
 /// Owns the conversations List in the sidebar with its own `@Query` so
 /// streaming-driven `updatedAt` writes invalidate just this subview, not
-/// `ContentView` (which renders the detail pane). All filter/search/group
-/// work is scoped here so it doesn't run when only unrelated parent state
-/// changes.
+/// `ContentView` (which renders the detail pane). All filter/group work is
+/// scoped here so it doesn't run when only unrelated parent state changes.
+/// Searching happens elsewhere: `ConversationSearchModel` hands over finished
+/// results, so this view reads neither the search text nor any message.
 ///
 /// The batch selection lives here for the same reason: ⌘-clicking a second
 /// row must not re-evaluate `ChatView`. Only the actions that mutate the
@@ -14,19 +15,20 @@ struct ChatsSidebarSectionView: View {
     @Query(sort: \ConversationEntity.updatedAt, order: .reverse)
     private var conversations: [ConversationEntity]
     @Query private var providers: [ProviderConfigEntity]
-    @State private var searchCache = ConversationSearchCache()
-    /// Debounced mirror of `searchText` (150ms quiet window). Filtering /
-    /// JSON-decoding for search runs against this, so typing fast doesn't
-    /// re-decode all messages per keystroke.
-    @State private var debouncedSearchText: String = ""
     /// Chats the user explicitly multi-selected. Empty means "no explicit
     /// selection", and the list then highlights whatever chat is open — the
     /// behaviour the sidebar had before batch actions existed.
     @State private var explicitSelection: Set<UUID> = []
     /// Anchor row for ⇧-click range selection while in selection mode.
     @State private var rangeAnchorID: UUID?
+    /// How many chats have a row so far. Scrolling to the last one adds more.
+    @State private var rowLimit = Self.rowsPerPage
 
-    let searchText: String
+    /// A `List` takes longer to change the more rows it has, seen or not: with 5,000 chats, 0.3 seconds per keystroke
+    /// in the search field.
+    private static let rowsPerPage = 200
+
+    let search: ConversationSearchModel
     let selectedAssistantID: String?
     let regeneratingConversationID: UUID?
     @Binding var selection: ConversationEntity?
@@ -44,13 +46,18 @@ struct ChatsSidebarSectionView: View {
         // Computed once per pass and threaded down. Reading them from inside
         // the row loop would multiply an O(conversations) scan by the number
         // of rows — SwiftUI never memoizes a View's computed properties.
-        let filtered = filteredConversations
-        let grouped = ConversationGrouping.groupedConversations(filtered)
-        let batch = batchState(filtered: filtered)
+        let listing = listing
+        let batch = batchState(listing: listing)
+        let providersByID = Dictionary(providers.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         VStack(spacing: 0) {
-            List(selection: listSelectionBinding) {
-                chatsSection(grouped: grouped, hasConversations: !filtered.isEmpty, batch: batch)
+            List(selection: listSelectionBinding(listing: listing)) {
+                chatsSection(
+                    listing: listing,
+                    batch: batch,
+                    providersByID: providersByID,
+                    searchResults: search.results
+                )
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .listStyle(.sidebar)
@@ -63,9 +70,9 @@ struct ChatsSidebarSectionView: View {
                 ChatsSidebarSelectionActionBar(
                     selectedCount: batch.count,
                     allVisibleSelected: batch.allVisibleSelected,
-                    hasVisibleConversations: !filtered.isEmpty,
+                    hasVisibleConversations: !listing.groups.isEmpty,
                     shouldStarSelection: batch.shouldStar,
-                    onToggleSelectAll: { toggleSelectAll(filtered: filtered) },
+                    onToggleSelectAll: { toggleSelectAll(listing: listing) },
                     onToggleStar: { applyBatchStar(batch: batch) },
                     onDelete: { requestBatchDelete(batch: batch) },
                     onDone: endSelection
@@ -77,22 +84,11 @@ struct ChatsSidebarSectionView: View {
         .focusedSceneValue(\.chatSelectionActions, ChatSelectionFocusedActions(
             selectedCount: batch.count,
             hasExplicitSelection: !explicitSelection.isEmpty,
-            hasVisibleChats: !filtered.isEmpty,
+            hasVisibleChats: !listing.groups.isEmpty,
             allVisibleSelected: batch.allVisibleSelected,
-            selectAllChats: { toggleSelectAll(filtered: filtered) },
+            selectAllChats: { toggleSelectAll(listing: listing) },
             deleteSelectedChats: { requestBatchDelete(batch: batch) }
         ))
-        .task(id: searchText) {
-            // Empty queries should clear immediately so the "no conversations"
-            // / unsearched grouping appears without a delay.
-            if searchText.isEmpty {
-                debouncedSearchText = ""
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(150))
-            guard !Task.isCancelled else { return }
-            debouncedSearchText = searchText
-        }
         .onChange(of: isSelectionModeActive) { _, isActive in
             guard !isActive else { return }
             clearExplicitSelection()
@@ -107,86 +103,71 @@ struct ChatsSidebarSectionView: View {
         .onChange(of: conversations.count) { _, _ in
             pruneExplicitSelection()
         }
+        .onChange(of: search.results?.query) { _, _ in
+            rowLimit = Self.rowsPerPage
+        }
     }
 
     // MARK: - Filtering / grouping
 
-    private var normalizedConversationSearchQuery: String {
-        ContentViewConversationListSupport.normalizedSearchQuery(debouncedSearchText)
+    /// The chats the list is about. It can be about more of them than it has rows for.
+    private struct Listing {
+        typealias Group = (key: String, value: [ConversationEntity])
+
+        /// The chats that have a row.
+        var groups: [Group]
+        var hasMore: Bool
+        /// All of them, in the order of their rows. Selecting all means these.
+        var orderedIDs: () -> [UUID]
+    }
+
+    private var listing: Listing {
+        if let results = search.results {
+            // However many chats match, only those that get a row need a look here.
+            let shown = Set(results.chatIDs.prefix(rowLimit))
+            return Listing(
+                groups: ConversationGrouping.groupedConversations(conversations.filter { shown.contains($0.id) }),
+                hasMore: results.chatIDs.count > rowLimit,
+                orderedIDs: { results.chatIDs }
+            )
+        }
+
+        let groups = ConversationGrouping.groupedConversations(filteredConversations)
+        var room = rowLimit
+        var shown: [Listing.Group] = []
+        for group in groups where room > 0 {
+            shown.append((group.key, Array(group.value.prefix(room))))
+            room -= group.value.count
+        }
+        return Listing(
+            groups: shown,
+            hasMore: room < 0,
+            orderedIDs: { groups.flatMap { $0.value.map(\.id) } }
+        )
     }
 
     private var filteredConversations: [ConversationEntity] {
-        let query = normalizedConversationSearchQuery
-        let isSearching = !query.isEmpty
-
-        let baseConversations = conversations.filter { conversation in
+        conversations.filter { conversation in
             // `resolvedMessageCount` reads the denormalized scalar; testing
             // `messages.isEmpty` here faulted every conversation's message
             // rows on every body evaluation (and this recomputes throughout
             // streaming, because `updatedAt` — the @Query sort key — changes).
             guard conversation.resolvedMessageCount > 0 else { return false }
-            if isSearching { return true }
             guard let selectedAssistantID else { return true }
             return conversation.assistant?.id == selectedAssistantID
         }
-
-        guard isSearching else { return baseConversations }
-
-        let lowered = query.lowercased()
-        return baseConversations.filter { conversation in
-            if conversation.title.lowercased().contains(lowered)
-                || activeModelID(for: conversation).lowercased().contains(lowered)
-                || providerName(for: conversation).lowercased().contains(lowered) {
-                return true
-            }
-            return searchCache.searchableText(for: conversation)
-                .localizedCaseInsensitiveContains(query)
-        }
-    }
-
-    private func searchSnippet(for conversation: ConversationEntity) -> String? {
-        let query = normalizedConversationSearchQuery
-        guard !query.isEmpty else { return nil }
-        let lowered = query.lowercased()
-        if conversation.title.lowercased().contains(lowered) { return nil }
-        return ConversationSearchCache.extractSnippet(
-            from: searchCache.searchableText(for: conversation),
-            query: query
-        )
     }
 
     // MARK: - Provider / model resolution (scoped to this view's own providers query)
 
-    private func providerName(for providerID: String) -> String {
-        providers.first(where: { $0.id == providerID })?.name ?? providerID
+    private func subtitle(for conversation: ConversationEntity, provider: ProviderConfigEntity?) -> String {
+        let providerName = provider?.name ?? conversation.providerID
+        return "\(providerName) \u{2022} \(modelName(for: conversation, provider: provider))"
     }
 
-    private func providerIconID(for providerID: String) -> String? {
-        providers.first(where: { $0.id == providerID })?.resolvedProviderIconID
-    }
-
-    private func activeProviderID(for conversation: ConversationEntity) -> String {
-        conversation.providerID
-    }
-
-    private func activeModelID(for conversation: ConversationEntity) -> String {
-        conversation.modelID
-    }
-
-    private func providerName(for conversation: ConversationEntity) -> String {
-        providerName(for: conversation.providerID)
-    }
-
-    private func providerIconID(for conversation: ConversationEntity) -> String? {
-        providerIconID(for: conversation.providerID)
-    }
-
-    private func modelName(for conversation: ConversationEntity) -> String {
-        let providerID = conversation.providerID
+    private func modelName(for conversation: ConversationEntity, provider: ProviderConfigEntity?) -> String {
         let modelID = conversation.modelID
-        guard let provider = providers.first(where: { $0.id == providerID }) else {
-            return modelID
-        }
+        guard let provider else { return modelID }
 
         if ProviderType(rawValue: provider.typeRaw) == .claudeManagedAgents {
             let storedControls = try? JSONDecoder().decode(GenerationControls.self, from: conversation.modelConfigData)
@@ -211,7 +192,7 @@ struct ChatsSidebarSectionView: View {
     /// `nil` while selection mode is on: without a selection binding the List
     /// stops consuming clicks, so each row's own tap gesture can toggle its
     /// checkbox instead of moving a single-row highlight.
-    private var listSelectionBinding: Binding<Set<UUID>>? {
+    private func listSelectionBinding(listing: Listing) -> Binding<Set<UUID>>? {
         guard !isSelectionModeActive else { return nil }
         return Binding(
             get: {
@@ -221,7 +202,7 @@ struct ChatsSidebarSectionView: View {
                     openConversationIsListed: isOpenConversationListed
                 )
             },
-            set: { applyListSelection($0) }
+            set: { applyListSelection($0, listing: listing) }
         )
     }
 
@@ -230,7 +211,13 @@ struct ChatsSidebarSectionView: View {
         return conversations.contains(where: { $0.id == selection.id })
     }
 
-    private func applyListSelection(_ newValue: Set<UUID>) {
+    private func applyListSelection(_ newValue: Set<UUID>, listing: Listing) {
+        var newValue = newValue
+        // ⌘A is a command of the table, which takes the rows it has. The chats without a row are meant as well.
+        if listing.hasMore, listing.groups.allSatisfy({ $0.value.allSatisfy { newValue.contains($0.id) } }) {
+            newValue.formUnion(listing.orderedIDs())
+        }
+
         explicitSelection = newValue
         if newValue.count == 1 { rangeAnchorID = newValue.first }
 
@@ -268,7 +255,7 @@ struct ChatsSidebarSectionView: View {
         return [selection.id]
     }
 
-    private func batchState(filtered: [ConversationEntity]) -> BatchSelectionState {
+    private func batchState(listing: Listing) -> BatchSelectionState {
         let ids = actionableIDs
         guard !ids.isEmpty else {
             return BatchSelectionState(ids: [], count: 0, shouldStar: true, allVisibleSelected: false)
@@ -284,7 +271,7 @@ struct ChatsSidebarSectionView: View {
             ids: ids,
             count: starredFlags.count,
             shouldStar: ChatsSidebarSelectionSupport.shouldStarSelection(starredFlags: starredFlags),
-            allVisibleSelected: ChatsSidebarSelectionSupport.allVisibleSelected(ids, visibleIDs: filtered.map(\.id))
+            allVisibleSelected: ChatsSidebarSelectionSupport.allVisibleSelected(ids, visibleIDs: listing.orderedIDs())
         )
     }
 
@@ -304,10 +291,10 @@ struct ChatsSidebarSectionView: View {
         onSetStarred(targets, batch.shouldStar)
     }
 
-    private func toggleSelectAll(filtered: [ConversationEntity]) {
+    private func toggleSelectAll(listing: Listing) {
         explicitSelection = ChatsSidebarSelectionSupport.selectAllToggled(
             explicitSelection,
-            visibleIDs: filtered.map(\.id)
+            visibleIDs: listing.orderedIDs()
         )
         rangeAnchorID = nil
     }
@@ -319,7 +306,7 @@ struct ChatsSidebarSectionView: View {
            let range = ChatsSidebarSelectionSupport.rangeSelection(
                from: rangeAnchorID,
                to: id,
-               in: orderedVisibleIDs
+               in: listing.orderedIDs()
            ) {
             explicitSelection.formUnion(range)
             rangeAnchorID = id
@@ -356,13 +343,6 @@ struct ChatsSidebarSectionView: View {
         if let rangeAnchorID, !pruned.contains(rangeAnchorID) { self.rangeAnchorID = nil }
     }
 
-    /// Row order as displayed (grouped, starred first) — what a ⇧-click range
-    /// has to follow.
-    private var orderedVisibleIDs: [UUID] {
-        ConversationGrouping.groupedConversations(filteredConversations)
-            .flatMap { $0.value.map(\.id) }
-    }
-
     private func selectionActions(for conversation: ConversationEntity, batch: BatchSelectionState) -> SidebarConversationSelectionActions {
         SidebarConversationSelectionActions(
             toggle: { extendingRange in
@@ -394,24 +374,25 @@ struct ChatsSidebarSectionView: View {
 
     @ViewBuilder
     private func chatsSection(
-        grouped: [(key: String, value: [ConversationEntity])],
-        hasConversations: Bool,
-        batch: BatchSelectionState
+        listing: Listing,
+        batch: BatchSelectionState,
+        providersByID: [String: ProviderConfigEntity],
+        searchResults: ConversationSearchResults?
     ) -> some View {
-        if hasConversations {
-            ForEach(grouped, id: \.key) { period, convs in
+        if !listing.groups.isEmpty {
+            ForEach(listing.groups, id: \.key) { period, convs in
                 // A `Section` header is an AppKit group row. It paints an
                 // opaque control background, which on the system sidebar
                 // material reads as a white bar ("Today") that the rows
                 // below — clear, so the material shows through — do not.
                 periodHeader(period)
                 ForEach(convs) { conversation in
+                    let provider = providersByID[conversation.providerID]
                     SidebarConversationItem(
                         conversation: conversation,
-                        subtitle: "\(providerName(for: conversation)) \u{2022} \(modelName(for: conversation))",
-                        providerIconID: providerIconID(for: conversation),
-                        searchSnippet: searchSnippet(for: conversation),
-                        searchQuery: normalizedConversationSearchQuery,
+                        subtitle: subtitle(for: conversation, provider: provider),
+                        providerIconID: provider?.resolvedProviderIconID,
+                        searchSnippet: searchResults?.snippets[conversation.id],
                         isRegeneratingTitle: regeneratingConversationID == conversation.id,
                         selection: SidebarConversationSelectionState(
                             isSelectionModeActive: isSelectionModeActive,
@@ -433,7 +414,17 @@ struct ChatsSidebarSectionView: View {
                     onDeleteAtOffsets(indexSet, convs)
                 }
             }
-        } else if !searchText.isEmpty {
+            if listing.hasMore {
+                Color.clear
+                    .frame(height: 1)
+                    .id(rowLimit)
+                    .onAppear { rowLimit += Self.rowsPerPage }
+                    .accessibilityHidden(true)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .selectionDisabled()
+            }
+        } else if searchResults != nil {
             sidebarEmptyState(
                 title: "No matching chats",
                 detail: "Try another name or phrase."
