@@ -27,15 +27,18 @@ final class ChatsSidebarSectionViewTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        // In case the list outlives its window: without a query it doesn't search again whenever a later test saves.
+        search.text = ""
         window?.contentView = nil
         window = nil
         search = nil
-        // The list lets go of the store a little later. Until then its files have to stay.
+        // The list lets go of the store a little later, and on macOS 15 not always. Files of an open store have to stay.
         weak var openContainer: ModelContainer?
         openContainer = container
         container = nil
-        try await waitUntil("the store to close") { openContainer == nil }
-        try? FileManager.default.removeItem(at: directory)
+        let deadline = Date(timeIntervalSinceNow: 1)
+        while openContainer != nil, Date() < deadline { try await Task.sleep(for: .milliseconds(5)) }
+        if openContainer == nil { try? FileManager.default.removeItem(at: directory) }
         defaults.removePersistentDomain(forName: defaultsName)
         try await super.tearDown()
     }
