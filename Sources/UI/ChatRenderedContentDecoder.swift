@@ -200,7 +200,8 @@ enum ChatRenderedContentDecoder {
             AudioContent(
                 mimeType: mimeType,
                 data: nil,
-                url: url(from: audio["url"])
+                url: url(from: audio["url"]),
+                title: audio["title"] as? String
             )
         )
     }

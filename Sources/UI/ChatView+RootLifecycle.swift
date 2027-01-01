@@ -5,10 +5,13 @@ extension ChatView {
     func chatLifecycle<Content: View>(_ content: Content) -> some View {
         content
             .onAppear(perform: handleChatAppear)
-            .onDisappear {
+            // The ID is taken while the chat exists. One that was just deleted closes too, and reading it then can crash.
+            .onDisappear { [chatID = conversationEntity.id] in
+                AudioClipPlayer.shared.stop(ifFromChat: chatID)
                 handleChatDisappear()
             }
-            .onChange(of: conversationEntity.id) { _, _ in
+            .onChange(of: conversationEntity.id) { previousID, _ in
+                AudioClipPlayer.shared.stop(ifFromChat: previousID)
                 handleConversationSwitch()
             }
             .background {

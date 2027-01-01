@@ -8,6 +8,7 @@ import SwiftUI
 /// representable into the controller on every `apply`, so the controller never
 /// reaches back into SwiftUI state.
 struct ChatTimelineSharedInputs {
+    let conversationID: UUID
     let maxBubbleWidth: CGFloat
     let columnWidth: CGFloat
     let layoutCenterOffset: CGFloat
@@ -146,6 +147,7 @@ struct ChatTimelineMessageContent: View {
             onExpandCollapsedContent: shared.onExpandCollapsedContent
         )
         .equatable()
+        .environment(\.chatMessageSource, ChatMessageSource(conversationID: shared.conversationID, messageID: item.id))
     }
 }
 
@@ -1913,7 +1915,8 @@ final class ChatTimelineTableController: NSViewController, NSTableViewDataSource
                 isUser: item.isUser,
                 hasSearchActivities: !item.searchActivities.isEmpty,
                 hasThinking: hasThinking,
-                toolChromeRowCount: item.toolCalls.count + item.codeExecutionActivities.count
+                toolChromeRowCount: item.toolCalls.count + item.codeExecutionActivities.count,
+                mediaHeight: GeneratedMediaMetrics.height(of: item, columnWidth: currentColumnWidth)
             )
             estimateCache[key] = estimate
             return estimate

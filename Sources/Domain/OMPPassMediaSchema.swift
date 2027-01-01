@@ -56,6 +56,7 @@ struct OMPPassMediaSchema: Equatable, Sendable {
         /// Where a field sits when it is part of a group: `voice_id` in `voice_setting`.
         struct Group: Equatable, Sendable {
             let name: String
+            let title: String
             let member: String
             /// What the group holds unless told otherwise. Sending one member means sending the group.
             let defaults: [String: JSONValue]
@@ -220,12 +221,12 @@ extension OMPPassMediaSchema {
             }
             return Field(
                 name: "\(group.name).\(member.name)",
-                title: "\(group.title): \(member.title)",
+                title: member.title,
                 help: member.help,
                 format: member.format,
                 isRequired: false,
                 defaultValue: member.defaultValue ?? defaults[member.name],
-                group: Field.Group(name: group.name, member: member.name, defaults: defaults)
+                group: Field.Group(name: group.name, title: group.title, member: member.name, defaults: defaults)
             )
         }
     }
@@ -245,7 +246,7 @@ extension OMPPassMediaSchema {
         let help = (object["description"] ?? branches.lazy.compactMap { $0["description"] }.first)?.stringValue
         return Field(
             name: name,
-            title: title ?? humanized(name),
+            title: title.flatMap { isMadeFromName($0, name) ? nil : $0 } ?? humanized(name),
             help: help?.trimmedNonEmpty,
             format: format(name: name, object: object, branches: branches, reader: reader, category: category),
             // A default makes the field optional whatever the schema says.
@@ -377,15 +378,46 @@ extension OMPPassMediaSchema {
 
     // MARK: Names
 
-    private static let initialisms: Set<String> = ["url", "id", "fps", "cfg", "pbr", "hdr", "bpm", "lora", "srt", "ms", "3d"]
+    private static let initialisms: Set<String> = [
+        "url", "id", "fps", "cfg", "pbr", "hdr", "hd", "sd", "bpm", "srt", "3d", "2d", "ue5", "4k",
+        "mp3", "mp4", "wav", "flac", "ogg", "aac", "pcm", "jpeg", "png", "webp", "gif", "glb", "fbx", "obj", "stl", "usdz",
+    ]
+    private static let spelledOut = ["num": "Number of", "vol": "Volume", "len": "Length", "lora": "LoRA"]
+    private static let smallWords: Set<String> = ["a", "an", "and", "for", "in", "of", "or", "the", "to"]
+    private static let units: Set<String> = ["ms", "seconds", "meters"]
 
-    /// `num_inference_steps` as "Num Inference Steps", for fields without a title.
+    /// `num_inference_steps` as "Number of Inference Steps", and `music_length_ms` as "Music Length (ms)".
     static func humanized(_ name: String) -> String {
-        name.split(whereSeparator: { $0 == "_" || $0 == "-" || $0 == " " })
-            .map { word in
-                initialisms.contains(word.lowercased()) ? word.uppercased() : word.prefix(1).uppercased() + word.dropFirst()
-            }
-            .joined(separator: " ")
+        let words = name.split(whereSeparator: { $0 == "_" || $0 == "-" || $0 == " " }).map(String.init)
+        return words.enumerated().map { index, word in
+            let plain = word.lowercased()
+            if initialisms.contains(plain) { return plain.uppercased() }
+            if let full = spelledOut[plain] { return full }
+            if index > 0, smallWords.contains(plain) { return plain }
+            if index > 0, index == words.count - 1, units.contains(plain) { return "(\(plain))" }
+            return word.prefix(1).uppercased() + word.dropFirst()
+        }
+        .joined(separator: " ")
+    }
+
+    /// Most titles are the field's name with capitals: "Enable Pbr" for `enable_pbr`. Those say nothing of their own.
+    private static func isMadeFromName(_ title: String, _ name: String) -> Bool {
+        let letters = { (text: String) in text.lowercased().filter { $0.isLetter || $0.isNumber } }
+        return letters(title) == letters(name)
+    }
+
+    /// A choice as its menu shows it. `landscape_16_9` is "Landscape 16:9".
+    static func choiceLabel(_ value: String) -> String {
+        guard !value.isEmpty else { return "None" }
+        let words = value.split(separator: "_").map(String.init)
+        // Names, codes and versions that are already written the way they are meant to be.
+        guard value.allSatisfy({ $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "_") }),
+              let first = words.first, words.count > 1 || first.count > 2 else {
+            return words.joined(separator: " ")
+        }
+        let isRatio = words.count > 2 && words.suffix(2).allSatisfy { $0.count <= 2 && $0.allSatisfy(\.isNumber) }
+        guard isRatio else { return humanized(value) }
+        return "\(humanized(words.dropLast(2).joined(separator: "_"))) \(words.suffix(2).joined(separator: ":"))"
     }
 }
 

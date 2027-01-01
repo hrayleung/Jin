@@ -49,13 +49,15 @@ enum ChatTimelineHeightEstimator {
     ///   collapsed-chrome strips rendered ABOVE/BELOW the prose that the text
     ///   heuristic cannot see (search summary row, thinking disclosure
     ///   header, MCP tool + code-exec timeline rows).
+    /// - Parameter mediaHeight: songs and 3D models, whose height is known without reading their files.
     static func estimate(
         text: String,
         columnWidth: CGFloat,
         isUser: Bool = false,
         hasSearchActivities: Bool = false,
         hasThinking: Bool = false,
-        toolChromeRowCount: Int = 0
+        toolChromeRowCount: Int = 0,
+        mediaHeight: CGFloat = 0
     ) -> CGFloat {
         let wrapWidth: CGFloat
         if isUser {
@@ -67,7 +69,7 @@ enum ChatTimelineHeightEstimator {
         if hasSearchActivities { height += searchStripHeight }
         if hasThinking { height += thinkingHeaderHeight }
         height += Double(min(toolChromeRowCount, 20)) * activityRowHeight
-        return height
+        return height + mediaHeight
     }
 
     /// Core wrap-aware estimate against an explicit content width.

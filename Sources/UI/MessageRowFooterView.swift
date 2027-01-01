@@ -218,6 +218,7 @@ struct MessageRowFooterView: View {
             .font(.system(size: JinControlMetrics.iconButtonGlyphSize, weight: .semibold))
             .foregroundStyle(.secondary)
             .frame(width: 20, height: 20)
+            .contentShape(Rectangle())
     }
 
     private func actionIconButton(systemName: String, helpText: String, action: @escaping () -> Void) -> some View {
@@ -226,6 +227,7 @@ struct MessageRowFooterView: View {
                 .font(.system(size: JinControlMetrics.iconButtonGlyphSize, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(helpText)

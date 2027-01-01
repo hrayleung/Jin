@@ -22,6 +22,35 @@ final class AudioWaveformExtractorTests: XCTestCase {
         XCTAssertLessThan(analysis?.duration ?? 0, 1.01)
     }
 
+    /// Songs are read in parts, which must not show in the result.
+    func testAFileOfAnyLengthIsReadIntoAsManyPeaks() throws {
+        let rate = 8_000
+        // Silent, then loud: 40 seconds, several reads long.
+        let samples = (0..<(40 * rate)).map { $0 < 20 * rate ? Int16(0) : Int16($0.isMultiple(of: 2) ? 16_000 : -16_000) }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
+        try makePCM16MonoWAV(samples: samples, sampleRate: rate).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+
+        let analysis = try AudioWaveformExtractor.analyze(contentsOf: file, peakCount: 100)
+        XCTAssertEqual(analysis.duration, 40, accuracy: 0.01)
+        XCTAssertEqual(analysis.rawPeaks.count, 100)
+        XCTAssertEqual(analysis.rawPeaks.prefix(50).max(), 0)
+        XCTAssertGreaterThan(analysis.rawPeaks.suffix(50).min() ?? 0, 0.4)
+        XCTAssertThrowsError(try AudioWaveformExtractor.analyze(contentsOf: file.deletingLastPathComponent().appendingPathComponent("gone.wav"), peakCount: 100))
+    }
+
+    /// A damaged header can claim more samples than fit in a buffer, which would stop the app.
+    func testAFileThatLiesAboutItsLengthDoesNotCrash() throws {
+        var wav = makePCM16MonoWAV(samples: [Int16](repeating: 100, count: 800), sampleRate: 8_000)
+        for offset in [4, 40] { wav.replaceSubrange(offset..<(offset + 4), with: [0xFF, 0xFF, 0xFF, 0xFF]) }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
+        try wav.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        if let analysis = try? AudioWaveformExtractor.analyze(contentsOf: file, peakCount: 1) {
+            XCTAssertEqual(analysis.duration, 0.1, accuracy: 0.05)
+        }
+    }
+
     func testPeaksBuildNormalizedEnvelopeFromSamples() {
         let samples: [Float] = [
             0.0, 0.1, 0.4, 0.2,

@@ -66,7 +66,11 @@ extension OMPPassAdapter {
 
         var parts: [ContentPart] = []
         for (item, download) in zip(items, downloads) {
-            if let caption = item.caption { parts.append(.text("**\(caption)**")) }
+            if case .audio = download.part {
+                // Its player shows the caption.
+            } else if let caption = item.caption {
+                parts.append(.text("**\(caption)**"))
+            }
             parts.append(download.part)
         }
         if downloads.contains(where: { !$0.isSaved }) {

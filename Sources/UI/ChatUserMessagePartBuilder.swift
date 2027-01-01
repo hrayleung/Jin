@@ -136,7 +136,7 @@ extension ChatMessagePreparationSupport {
             }
 
             if attachment.isAudio {
-                parts.append(.audio(AudioContent(mimeType: attachment.mimeType, data: nil, url: attachment.fileURL)))
+                parts.append(.audio(AudioContent(mimeType: attachment.mimeType, url: attachment.fileURL, title: attachment.filename)))
                 continue
             }
 

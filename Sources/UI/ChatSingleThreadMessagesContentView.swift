@@ -122,6 +122,7 @@ struct ChatSingleThreadMessagesContentView: View, Equatable {
         layout: ChatMessageStagePresentationSupport.SingleThreadLayout
     ) -> ChatTimelineSharedInputs {
         ChatTimelineSharedInputs(
+            conversationID: conversationID,
             maxBubbleWidth: layout.bubbleMaxWidth,
             columnWidth: layout.columnWidth,
             layoutCenterOffset: layoutCenterOffset,

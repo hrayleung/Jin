@@ -10,8 +10,6 @@ struct ContentPartView: View {
     var selectionAnchorID: String? = nil
     var persistedHighlights: [MessageHighlightSnapshot] = []
     var selectionActions: MessageTextSelectionActions = .none
-    /// Off for the other formats of a model that is already shown.
-    var showsModelPreview = true
 
     var body: some View {
         switch part {
@@ -41,11 +39,14 @@ struct ContentPartView: View {
         case .video(let video):
             renderedVideo(video)
 
+        case .file(let file) where Model3DFileSupport.isModelFile(mimeType: file.mimeType, filename: file.filename):
+            Model3DCardView(files: [file], isCompact: isUser)
+
         case .file(let file):
             fileContentView(file)
 
         case .audio(let audio):
-            renderedAudio(audio)
+            AudioClipView(audio: audio)
         }
     }
 }

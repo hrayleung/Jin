@@ -154,11 +154,14 @@ struct AudioContent: Codable, Sendable {
     let mimeType: String // audio/mp3, audio/wav
     let data: Data?
     let url: URL?
+    /// What the chat calls it: a stem of a song, or an attached file's name.
+    let title: String?
 
-    init(mimeType: String, data: Data? = nil, url: URL? = nil) {
+    init(mimeType: String, data: Data? = nil, url: URL? = nil, title: String? = nil) {
         self.mimeType = mimeType
         self.data = data
         self.url = url
+        self.title = title
     }
 }
 

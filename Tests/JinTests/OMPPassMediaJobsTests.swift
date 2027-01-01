@@ -91,6 +91,20 @@ final class OMPPassMediaJobsTests: XCTestCase {
         XCTAssertNil(cloud.requests.first { $0.url.host!.hasPrefix("files.") && $0.headers["Authorization"] != nil })
     }
 
+    /// The player shows a stem's name. A heading above each would drown out the players.
+    func testStemsAreTitledInsteadOfCaptioned() async throws {
+        let cloud = try cloud("fal/demucs", category: "audio-to-audio", outputs: { files in
+            ["vocals", "drums"].map { #"{"url": "\#(files)/out/\#($0).mp3", "content_type": "audio/mpeg", "field": "\#($0)"}"# }.joined(separator: ", ")
+        })
+        let recording = ContentPart.audio(AudioContent(mimeType: "audio/mpeg", data: Data("ID3 mix".utf8)))
+        let result = try await reply(cloud, "fal/demucs", [Message(role: .user, content: [recording])])
+        let titles = result.parts.map { part -> String? in
+            guard case .audio(let audio) = part else { return "not a recording" }
+            return audio.title
+        }
+        XCTAssertEqual(titles, ["Vocals", "Drums"])
+    }
+
     func testOptionsAreSentWithTheModelTheyBelongTo() async throws {
         let output: @Sendable (String) -> String = { #"{"url": "\#($0)/out/song.mp3", "field": "audio"}"# }
         for (owner, expected) in [("fal/elevenlabs/music", JSONValue.number(30_000)), ("fal/other", nil)] {
