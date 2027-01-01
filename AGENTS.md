@@ -1,6 +1,6 @@
 # Jin
 
-Native macOS LLM client: SwiftUI + SwiftData, Swift Package Manager. App code is in `Sources/`, XCTest suites are in `Tests/JinTests/`.
+Native macOS LLM client: SwiftUI + SwiftData, Swift Package Manager. App code is in `Sources/`, the C inner loops of chat search are in `Native/`, XCTest suites are in `Tests/JinTests/`.
 
 - Build `swift build` · test `swift test` (one suite: `swift test --filter <Suite>`) · run `swift run Jin`.
 - Conventions are enforced by tests, not prose: `RepositoryConventionsTests`, `ProviderRegistrationCompletenessTests`, `ModelCatalogIntegrityTests`, `AppcastIntegrityTests`, `AgentInstructionReferencesTests`. Keep `swift test` green.

@@ -227,6 +227,30 @@ final class ConversationGroupingTests: XCTestCase {
         XCTAssertEqual(ConversationGrouping.relativeDateString(for: older, now: now, calendar: calendar), "Older")
     }
 
+    /// Days are 23 and 25 hours long when the clocks change, in New York on 8 March and 1 November 2026.
+    func testRelativeDateStringFollowsTheCalendarThroughClockChanges() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+
+        for (month, day) in [(3, 8), (3, 9), (11, 1), (11, 2)] {
+            for hour in [0, 1, 12, 23] {
+                let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour)))
+                let yesterday = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: now))
+                let weekAgo = try XCTUnwrap(calendar.date(byAdding: .day, value: -7, to: now))
+                for minutes in stride(from: -9 * 24 * 60, through: 26 * 60, by: 20) {
+                    let date = now.addingTimeInterval(Double(minutes) * 60)
+                    let expected = calendar.isDate(date, inSameDayAs: now) ? "Today"
+                        : calendar.isDate(date, inSameDayAs: yesterday) ? "Yesterday"
+                        : date > weekAgo ? "Previous 7 Days" : "Older"
+                    XCTAssertEqual(
+                        ConversationGrouping.relativeDateString(for: date, now: now, calendar: calendar), expected,
+                        "\(date) seen from \(now)"
+                    )
+                }
+            }
+        }
+    }
+
     private func message(role: MessageRole, timestamp: Date) throws -> MessageEntity {
         let contentData = try JSONEncoder().encode([ContentPart.text("Test message")])
         return MessageEntity(

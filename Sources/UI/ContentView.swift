@@ -22,7 +22,7 @@ struct ContentView: View {
         MainSidebarVisibility.defaultIsVisible ? .all : .detailOnly
     @State var didBootstrapDefaults = false
     @State var didBootstrapAssistants = false
-    @State var searchText = ""
+    @State private var chatSearch = ConversationSearchModel()
     @State var isAssistantInspectorPresented = false
     @State var assistantContextMenuTargetID: String?
     @State var assistantPendingDeletion: AssistantEntity?
@@ -75,6 +75,7 @@ struct ContentView: View {
             }
             .onAppear {
                 shortcutHintController.isEnabled = showShortcutHints
+                chatSearch.attach(to: modelContext.container)
             }
             .onChange(of: showShortcutHints) { _, enabled in
                 shortcutHintController.isEnabled = enabled
@@ -159,7 +160,7 @@ struct ContentView: View {
             assistantsArea
 
             ChatsSidebarSectionView(
-                searchText: searchText,
+                search: chatSearch,
                 selectedAssistantID: selectedAssistant?.id,
                 regeneratingConversationID: regeneratingConversationID,
                 selection: $selectedConversation,
@@ -196,7 +197,7 @@ struct ContentView: View {
             shortcutsStore: shortcutsStore,
             onNewChat: createNewConversation,
             onHideSidebar: toggleSidebarVisibility,
-            searchText: $searchText,
+            search: chatSearch,
             isChatSelectionModeActive: $isChatSelectionModeActive,
             searchFieldFocus: $isSidebarSearchFieldFocused
         )

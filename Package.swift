@@ -29,6 +29,7 @@ let package = Package(
         .executableTarget(
             name: "Jin",
             dependencies: [
+                "JinSearchKernel",
                 .product(name: "MCP", package: "swift-sdk"),
                 .product(name: "Sparkle", package: "Sparkle"),
                 .product(name: "Alamofire", package: "Alamofire"),
@@ -43,9 +44,11 @@ let package = Package(
                 .process("Resources")
             ]
         ),
+        // The inner loops of chat search. SwiftPM keeps C and Swift in separate targets, and all of Sources/ is Jin.
+        .target(name: "JinSearchKernel", path: "Native/SearchKernel"),
         .testTarget(
             name: "JinTests",
-            dependencies: ["Jin", .product(name: "SwiftMath", package: "SwiftMath")],
+            dependencies: ["Jin", "JinSearchKernel", .product(name: "SwiftMath", package: "SwiftMath")],
             path: "Tests/JinTests"
         )
     ]
